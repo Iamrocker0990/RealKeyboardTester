@@ -1,0 +1,53 @@
+<div class="rounded-[28px] border border-slate-200 bg-white/80 p-6 shadow-[var(--shadow)]">
+  <div>
+    <p class="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">Key inspector</p>
+    <h2 class="mt-2 text-3xl font-semibold tracking-[-0.07em] text-slate-950">Developer view of keyboard events</h2>
+  </div>
+
+  <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Key</div>
+      <div data-field="key" class="mt-2 text-xl font-semibold text-slate-950">—</div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Code</div>
+      <div data-field="code" class="mt-2 text-xl font-semibold text-slate-950">—</div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Location</div>
+      <div data-field="location" class="mt-2 text-xl font-semibold text-slate-950">—</div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Repeat</div>
+      <div data-field="repeat" class="mt-2 text-xl font-semibold text-slate-950">false</div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Shift</div>
+      <div data-field="shift" class="mt-2 text-xl font-semibold text-slate-950">false</div>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Meta</div>
+      <div data-field="meta" class="mt-2 text-xl font-semibold text-slate-950">false</div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  const fields = {
+    key: document.querySelector('[data-field="key"]'),
+    code: document.querySelector('[data-field="code"]'),
+    location: document.querySelector('[data-field="location"]'),
+    repeat: document.querySelector('[data-field="repeat"]'),
+    shift: document.querySelector('[data-field="shift"]'),
+    meta: document.querySelector('[data-field="meta"]'),
+  };
+
+  document.addEventListener('keydown', (event) => {
+    fields.key.textContent = event.key || '—';
+    fields.code.textContent = event.code || '—';
+    fields.location.textContent = event.location === 1 ? 'Left' : event.location === 2 ? 'Right' : event.location === 3 ? 'Numpad' : 'Standard';
+    fields.repeat.textContent = String(event.repeat);
+    fields.shift.textContent = String(event.shiftKey);
+    fields.meta.textContent = String(event.metaKey);
+  });
+</script>

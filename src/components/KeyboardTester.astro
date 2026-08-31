@@ -1,0 +1,391 @@
+---
+const layoutOptions = [
+  { id: 'ansi', name: 'ANSI / Full Size' },
+  { id: 'tkl', name: 'TKL / 87-key' },
+  { id: 'compact75', name: '75%' },
+  { id: 'compact65', name: '65%' },
+  { id: 'compact60', name: '60%' },
+  { id: 'mac', name: 'Mac' },
+];
+
+const keyboardLayouts = {
+  ansi: [
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'PrtSc', 'ScrLk', 'Pause'],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
+  ],
+  tkl: [
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Ctrl', '←', '↓', '→'],
+  ],
+  compact75: [
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
+    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
+  ],
+  compact65: [
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
+    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl'],
+  ],
+  compact60: [
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
+    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl'],
+  ],
+  mac: [
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Delete'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Return'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
+    ['Fn', 'Ctrl', 'Alt', '⌘', 'Space', '⌘', 'Alt', '←', '↑', '↓', '→'],
+  ],
+};
+
+const keyWidths = {
+  Backspace: 'w-28',
+  Tab: 'w-16',
+  Caps: 'w-20',
+  Enter: 'w-24',
+  Shift: 'w-24',
+  Ctrl: 'w-16',
+  Win: 'w-16',
+  Alt: 'w-16',
+  Space: 'w-52',
+  Delete: 'w-16',
+  Return: 'w-20',
+  Fn: 'w-14',
+};
+---
+<div class="main-card">
+  <div class="card-topbar">
+    <div>
+      <div class="card-kicker">Keyboard test</div>
+    </div>
+    <div class="card-controls">
+      <label class="sr-only" for="layout-select">Layout</label>
+      <select id="layout-select" class="layout-select">
+        {layoutOptions.map((option) => <option value={option.id}>{option.name}</option>)}
+      </select>
+      <button id="reset-keyboard" type="button" class="ghost-pill">Reset</button>
+      <button id="pause-keyboard" type="button" class="ghost-pill">Pause</button>
+    </div>
+  </div>
+
+  <div class="card-header">
+    <div>
+      <div class="card-kicker">Live diagnostics</div>
+      <h2 class="card-title">Real-time keyboard state</h2>
+    </div>
+  </div>
+
+  <div class="status-bar" aria-live="polite">
+    <div class="status-chip">
+      <div class="label">Keys pressed</div>
+      <div id="total-presses" class="value">0</div>
+    </div>
+    <div class="status-chip">
+      <div class="label">Stuck keys</div>
+      <div id="issue-count" class="value">0</div>
+    </div>
+    <div class="status-chip">
+      <div class="label">N-key rollover</div>
+      <div id="max-rollover" class="value">0</div>
+    </div>
+    <div class="status-chip">
+      <div class="label">Input latency</div>
+      <div id="input-latency" class="value">—</div>
+    </div>
+  </div>
+
+  <div class="keyboard-stage">
+    <div class="keyboard-surface" id="keyboard-surface" aria-label="Keyboard visualizer" aria-live="polite"></div>
+
+    <aside class="side-stack">
+      <div class="side-box">
+        <div class="label">Currently held</div>
+        <div id="held-keys" class="value">None</div>
+      </div>
+      <div class="side-box">
+        <div class="label">Last key</div>
+        <div id="last-key" class="value">—</div>
+      </div>
+      <div class="side-box">
+        <div class="label">Session duration</div>
+        <div id="duration-label" class="value">00:00</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="legend" aria-label="Key state legend">
+    <span class="legend-item"><span class="legend-swatch" style="background:#3b3f46"></span>Idle</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-pressed-bg)"></span>Pressed</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-confirmed-bg)"></span>Confirmed</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Stuck / chatter</span>
+  </div>
+
+  <div class="report-bar">
+    <div>
+      <div class="card-kicker">Session summary</div>
+      <div id="report-status" class="report-status" aria-live="polite">Run a few keys to generate a report.</div>
+    </div>
+    <div class="card-controls">
+      <button id="copy-report" type="button" class="ghost-pill">Copy summary</button>
+      <button id="export-report" type="button" class="action-pill">Export JSON</button>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ keyboardLayouts, keyWidths }}>
+  const surface = document.getElementById('keyboard-surface');
+  const layoutSelect = document.getElementById('layout-select');
+  const totalPresses = document.getElementById('total-presses');
+  const issueCount = document.getElementById('issue-count');
+  const maxRollover = document.getElementById('max-rollover');
+  const durationLabel = document.getElementById('duration-label');
+  const inputLatency = document.getElementById('input-latency');
+  const heldKeys = document.getElementById('held-keys');
+  const lastKey = document.getElementById('last-key');
+  const state = {
+    layout: 'ansi',
+    keysPressed: 0,
+    active: new Set(),
+    tested: new Set(),
+    suppressedAltGraphCtrl: false,
+    clicked: new Set(),
+    startedAt: Date.now(),
+    maxSimultaneous: 0,
+    stuck: 0,
+    paused: false,
+    lastEventAt: 0,
+    latencySamples: [],
+    unexpected: 0,
+  };
+
+  const labelMap = {
+    Esc: 'Esc', F1: 'F1', F2: 'F2', F3: 'F3', F4: 'F4', F5: 'F5', F6: 'F6', F7: 'F7', F8: 'F8', F9: 'F9', F10: 'F10', F11: 'F11', F12: 'F12',
+    PrtSc: 'PrtSc', ScrLk: 'ScrLk', Pause: 'Pause', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0',
+    '-': '-', '=': '=', '`': '`', '\\': '\\', '[': '[', ']': ']', ';': ';', "'": "'", ',': ',', '.': '.', '/': '/',
+    Backspace: 'Backspace', Tab: 'Tab', Caps: 'Caps', Enter: 'Enter', Shift: 'Shift', Ctrl: 'Ctrl', Win: 'Win', Alt: 'Alt', Space: 'Space', Del: 'Del',
+    Delete: 'Del', Return: 'Return', Fn: 'Fn', '⌘': '⌘', '↑': '↑', '↓': '↓', '←': '←', '→': '→', Q: 'Q', W: 'W', E: 'E', R: 'R', T: 'T', Y: 'Y', U: 'U', I: 'I', O: 'O', P: 'P',
+    A: 'A', S: 'S', D: 'D', F: 'F', G: 'G', H: 'H', J: 'J', K: 'K', L: 'L', Z: 'Z', X: 'X', C: 'C', V: 'V', B: 'B', N: 'N', M: 'M',
+  };
+
+  const codeMap = {
+    Escape: 'Esc', Backquote: '`', Backspace: 'Backspace', Tab: 'Tab', Delete: 'Del', CapsLock: 'Caps', Enter: 'Enter',
+    ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: 'Win', MetaRight: 'Win',
+    AltLeft: 'Alt', AltRight: 'Alt', Space: 'Space', ContextMenu: 'Fn', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+    PrintScreen: 'PrtSc', ScrollLock: 'ScrLk', Pause: 'Pause',
+  };
+
+  const keyMap = {
+    Meta: 'Win',
+    AltGraph: 'Alt',
+    Fn: 'Fn',
+    Function: 'Fn',
+  };
+
+  const sideIndexMap = {
+    ShiftLeft: 0, ShiftRight: 1, ControlLeft: 0, ControlRight: 1,
+    AltLeft: 0, AltRight: 1, MetaLeft: 0, MetaRight: 1,
+  };
+
+  function getEventKey(event) {
+    const label = codeMap[event.code] || keyMap[event.key] || (event.key.length === 1 ? event.key.toUpperCase() : event.key || event.code || 'Key');
+    const sideIndex = sideIndexMap[event.code];
+    return {
+      id: event.keyId || `${label}:${sideIndex === undefined ? 0 : sideIndex}`,
+      label: event.label || label,
+    };
+  }
+
+  function renderKeyboard() {
+    const rows = keyboardLayouts[state.layout];
+    const seenKeys = {};
+    surface.innerHTML = rows.map((row, rowIndex) => {
+      const rowHtml = row.map((key) => {
+        const widthClass = keyWidths[key] || 'w-12';
+        const occurrence = seenKeys[key] || 0;
+        seenKeys[key] = occurrence + 1;
+        const keyId = `${key}:${occurrence}`;
+        const isActive = state.active.has(keyId);
+        const isTested = state.tested.has(keyId);
+        const isClicked = state.clicked.has(keyId);
+        const roleClass = [isActive && 'is-pressed', isClicked && 'is-clicked', !isActive && !isClicked && isTested && 'is-tested']
+          .filter(Boolean)
+          .join(' ');
+        const label = labelMap[key] || key;
+        return `<div class="keycap ${widthClass} ${roleClass}" data-key="${key}" data-key-id="${keyId}" aria-label="${label}" role="img">${label}</div>`;
+      }).join('');
+      return `<div class="keyboard-row ${rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;
+    }).join('');
+  }
+
+  function updateSummary() {
+    const elapsed = Math.max(1, Math.floor((Date.now() - state.startedAt) / 1000));
+    const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const seconds = String(elapsed % 60).padStart(2, '0');
+    durationLabel.textContent = `${minutes}:${seconds}`;
+    totalPresses.textContent = String(state.keysPressed);
+    issueCount.textContent = String(state.stuck);
+    maxRollover.textContent = String(state.maxSimultaneous);
+    heldKeys.textContent = state.active.size
+      ? [...state.active].map((keyId) => keyId.split(':')[0]).join(', ')
+      : 'None';
+    inputLatency.textContent = state.latencySamples.length
+      ? `${Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)} ms`
+      : '—';
+  }
+
+  function isTestingTarget(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return true;
+    return !target.matches('input, select, textarea, a, button:not(.keycap)');
+  }
+
+  function handleKeyDown(event) {
+    if (state.paused || !isTestingTarget(event)) return;
+    event.preventDefault?.();
+
+    if (event.code === 'ControlLeft' && event.getModifierState?.('AltGraph') && !state.active.has('Ctrl:0')) {
+      state.suppressedAltGraphCtrl = true;
+      return;
+    }
+
+    const { id, label: displayKey } = getEventKey(event);
+    const wasActive = state.active.has(id);
+
+    if (event.repeat && wasActive) {
+      lastKey.textContent = displayKey;
+      return;
+    }
+
+    if (state.lastEventAt && event.timeStamp > state.lastEventAt) {
+      const interval = event.timeStamp - state.lastEventAt;
+      if (interval < 2000) state.latencySamples.push(interval);
+      state.latencySamples = state.latencySamples.slice(-32);
+    }
+    state.lastEventAt = event.timeStamp;
+
+    state.keysPressed += 1;
+    state.active.add(id);
+    state.tested.add(id);
+    state.maxSimultaneous = Math.max(state.maxSimultaneous, state.active.size);
+    lastKey.textContent = displayKey;
+
+    if (event.repeat || wasActive) {
+      state.stuck += 1;
+    }
+
+    if (!keyboardLayouts[state.layout].flat().includes(displayKey)) state.unexpected += 1;
+
+    renderKeyboard();
+    updateSummary();
+  }
+
+  function handleKeyUp(event) {
+    if (!isTestingTarget(event)) return;
+    event.preventDefault?.();
+    const { id } = getEventKey(event);
+    if (id === 'Ctrl:0' && state.suppressedAltGraphCtrl) {
+      state.suppressedAltGraphCtrl = false;
+      return;
+    }
+    state.active.delete(id);
+    renderKeyboard();
+    updateSummary();
+  }
+
+  window.addEventListener('keydown', handleKeyDown, { capture: true });
+  window.addEventListener('keyup', handleKeyUp, { capture: true });
+
+  layoutSelect.addEventListener('change', (event) => {
+    state.layout = event.target.value;
+    renderKeyboard();
+  });
+
+  document.getElementById('reset-keyboard').addEventListener('click', () => {
+    state.keysPressed = 0;
+    state.active = new Set();
+    state.tested = new Set();
+    state.clicked = new Set();
+    state.suppressedAltGraphCtrl = false;
+    state.startedAt = Date.now();
+    state.maxSimultaneous = 0;
+    state.stuck = 0;
+    state.lastEventAt = 0;
+    state.latencySamples = [];
+    state.unexpected = 0;
+    lastKey.textContent = '—';
+    renderKeyboard();
+    updateSummary();
+  });
+
+  function getReport() {
+    const tested = state.tested.size;
+    const total = keyboardLayouts[state.layout].flat().length;
+    return {
+      product: 'Real Keyboard Tester',
+      layout: layoutSelect.options[layoutSelect.selectedIndex].text,
+      keysPressed: state.keysPressed,
+      keysTested: tested,
+      coverage: `${Math.round((tested / total) * 100)}%`,
+      maxRollover: state.maxSimultaneous,
+      inputLatencyMs: state.latencySamples.length
+        ? Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)
+        : null,
+      stuckOrChatterEvents: state.stuck,
+      unexpectedKeyEvents: state.unexpected,
+      generatedAt: new Date().toISOString(),
+    };
+  }
+
+  document.getElementById('export-report').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(getReport(), null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'real-keyboard-tester-report.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+    document.getElementById('report-status').textContent = 'JSON report downloaded.';
+  });
+
+  document.getElementById('copy-report').addEventListener('click', async () => {
+    const report = JSON.stringify(getReport(), null, 2);
+    try {
+      await navigator.clipboard.writeText(report);
+      document.getElementById('report-status').textContent = 'Summary copied to clipboard.';
+    } catch {
+      document.getElementById('report-status').textContent = 'Clipboard unavailable. Use Export JSON instead.';
+    }
+  });
+
+  document.getElementById('reset-test-header')?.addEventListener('click', () => {
+    document.getElementById('reset-keyboard').click();
+  });
+
+  document.getElementById('pause-keyboard').addEventListener('click', () => {
+    state.paused = !state.paused;
+    document.getElementById('pause-keyboard').textContent = state.paused ? 'Resume' : 'Pause';
+  });
+
+  renderKeyboard();
+  updateSummary();
+</script>

@@ -1,0 +1,74 @@
+<div class="rounded-[28px] border border-slate-200 bg-white/80 p-6 shadow-[var(--shadow)]">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">Calibration</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-[-0.07em] text-slate-950">Display and keyboard calibration</h2>
+    </div>
+    <div class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-sky-700">Auto-detected estimate</div>
+  </div>
+
+  <div class="mt-6 grid gap-4 lg:grid-cols-2">
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-sm font-semibold text-slate-900">Method 1 — Auto-detect device</div>
+      <p class="mt-2 text-sm leading-6 text-slate-600">Best effort estimate based on browser, viewport, and device hints. This is not a perfect physical DPI reading across all displays.</p>
+      <div class="mt-4 flex items-center gap-3">
+        <div class="rounded-full bg-slate-950 px-3 py-1 text-xs font-medium text-white">1.14x</div>
+        <div class="text-sm text-slate-600">Estimated display scale</div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-sm font-semibold text-slate-900">Method 2 — Keyboard type</div>
+      <p class="mt-2 text-sm leading-6 text-slate-600">Select your keyboard format and align it with the reference to calibrate screen scale relative to a common physical layout.</p>
+      <select id="keyboard-type-select" class="mt-4 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-sky-400 focus:outline-none">
+        <option>Full Size</option>
+        <option>TKL</option>
+        <option>75%</option>
+        <option>65%</option>
+        <option>60%</option>
+        <option>Laptop</option>
+        <option>Mac</option>
+      </select>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-sm font-semibold text-slate-900">Method 3 — Mechanical keyboard feel</div>
+      <p class="mt-2 text-sm leading-6 text-slate-600">Choose a switch profile for a more satisfying typing feel and a calming calibration reference.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button class="switch-profile rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">Red / Linear</button>
+        <button class="switch-profile rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">Blue / Clicky</button>
+        <button class="switch-profile rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">Brown / Tactile</button>
+        <button class="switch-profile rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">Black / Heavy</button>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div class="text-sm font-semibold text-slate-900">Method 4 — Manual object calibration</div>
+      <p class="mt-2 text-sm leading-6 text-slate-600">Place a real object against the screen and adjust the on-screen reference until the dimensions match.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button class="object-option rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">Standard ruler</button>
+        <button class="object-option rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">Credit card</button>
+        <button class="object-option rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">US quarter</button>
+        <button class="object-option rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">US dollar bill</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  const switchProfileButtons = document.querySelectorAll('.switch-profile');
+  switchProfileButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      switchProfileButtons.forEach((item) => item.classList.remove('bg-slate-950', 'text-white'));
+      button.classList.add('bg-slate-950', 'text-white');
+    });
+  });
+
+  const objectButtons = document.querySelectorAll('.object-option');
+  objectButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      objectButtons.forEach((item) => item.classList.remove('bg-slate-950', 'text-white'));
+      button.classList.add('bg-slate-950', 'text-white');
+    });
+  });
+</script>

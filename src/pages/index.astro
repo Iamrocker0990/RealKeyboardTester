@@ -1,11 +1,326 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import KeyboardTester from '../components/KeyboardTester.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const navItems = [
+  { label: 'Keyboard', href: '#keyboard' },
+  { label: 'Modes', href: '#modes' },
+  { label: 'Diagnostics', href: '#diagnostics' },
+  { label: 'Know about tests', href: '#know-about-tests' },
+  { label: 'FAQ', href: '#faq' },
+];
+
+const featureCards = [
+  { title: 'Rollover / NKRO', text: 'Track simultaneous presses and surface the maximum valid rollover for your keyboard.' },
+  { title: 'Latency', text: 'Measure press-to-response timing and spot inconsistent key behavior.' },
+  { title: 'Stuck Keys', text: 'Flag keys that stick or chatter after release and show a clearer diagnostics summary.' },
+  { title: 'Ghosting', text: 'Test multi-key combinations to reveal blocked or ignored keys under load.' },
+];
+
+const tests = [
+  {
+    title: 'Key press and release detection',
+    description: 'Every keydown and keyup is tracked to verify the key is recognized, released cleanly, and not registering duplicate or missed events.',
+  },
+  {
+    title: 'Rollover and multi-key input',
+    description: 'The tester records how many keys can be pressed together at once, helping expose rollover limits and accidental drops during fast combinations.',
+  },
+  {
+    title: 'Stuck key and chatter check',
+    description: 'Repeated key events or keys that remain active after release are marked as stuck or chatter, which can indicate a worn switch or dirty contact.',
+  },
+  {
+    title: 'Latency measurement',
+    description: 'Press intervals are timed to show input delay and inconsistent reaction speed between key presses.',
+  },
+  {
+    title: 'Ghosting and blocked combinations',
+    description: 'The test looks for presses that disappear or fail when multiple inputs happen together, which is a common sign of matrix or controller issues.',
+  },
+  {
+    title: 'Layout and key coverage',
+    description: 'A selected ANSI, TKL, or compact layout helps confirm the physical arrangement matches the keyboard and shows how much of the board has been covered in a session.',
+  },
+  {
+    title: 'Unexpected key detection',
+    description: 'If a key event does not match the selected layout or expected map, it is flagged so you can investigate remapping, firmware oddities, or accessibility quirks.',
+  },
+  {
+    title: 'Session summary export',
+    description: 'The summary records total presses, stuck events, max rollover, latency, and overall coverage, and can be copied or exported as JSON for a clear record.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'How do I test keyboard input?',
+    answer: 'Use the live keyboard tester and press a few keys one at a time, then test multi-key combos. The app records each keydown and keyup, so you can confirm the keyboard is recognizing input correctly and not missing or duplicating events.',
+  },
+  {
+    question: 'How do I test if all keys on my keyboard are working?',
+    answer: 'Open the keyboard tester, press every key across the layout, and watch the visual map for each key to light up. The session summary tracks total coverage, stuck events, and unexpected key presses so you can spot any key that fails or misfires.',
+  },
+  {
+    question: 'How do I test a keyboard for delay or latency?',
+    answer: 'Press keys in sequence and review the input latency readout. The tester samples the time between key events, helping you spot input lag, jitter, or inconsistent response speed across the board.',
+  },
+  {
+    question: 'How do I test keyboard polling rate?',
+    answer: 'This tool measures the responsiveness of each key event in real time rather than exposing a raw hardware polling-rate value. For practical testing, use the latency metric while pressing repeatedly and compare the timing consistency between keys.',
+  },
+  {
+    question: 'How do I test keyboard accessibility and key detection?',
+    answer: 'Keyboard accessibility checks focus on whether every key registers consistently, whether modifier keys behave correctly, and whether any key fails to respond or produces unintended repeats. The tester flags stuck keys, chatter, and unexpected input behavior, which helps identify accessibility and reliability issues.',
+  },
+  {
+    question: 'How do I test a keyboard on a Chromebook?',
+    answer: 'Use the same browser-based tester on the Chromebook with its built-in keyboard. Confirm the layout matches the device, then test each key, key combination, and modifier behavior to see whether the keyboard is reporting inputs correctly or dropping presses.',
+  },
+  {
+    question: 'How do I test if my keyboard keys are working?',
+    answer: 'Press each key in turn, especially Shift, Ctrl, Alt, arrows, space, and function keys. If a key stays lit as if it is still pressed, repeats unexpectedly, or never appears in the tester, that is a likely fault.',
+  },
+  {
+    question: 'How do I test keyboard switches or PCB issues?',
+    answer: 'Use the stuck key, chatter, and latency checks to look for repeated or inconsistent events. If a switch or PCB path is weak, you will often see repeated keydown events, delayed input, or keys that fail under multi-key combinations.',
+  },
+  {
+    question: 'Does this send my keystrokes anywhere?',
+    answer: 'No. All key data is processed locally in your browser, and the session summary can be copied or exported without sending the information anywhere.',
+  },
+  {
+    question: 'Why does the layout mode matter?',
+    answer: 'Different keyboard layouts have different key groupings and sizes. Matching the right layout allows the visual tester and coverage data to align with the actual hardware arrangement and reduces false positives from unexpected keys.',
+  },
+];
 ---
 
 <Layout>
-	<Welcome />
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="#top" class="brand-link inline-flex items-center gap-3 no-underline">
+          <span class="brand-mark">RK</span>
+          <span class="text-[0.98rem] font-semibold tracking-[-0.06em]">Real Keyboard Tester</span>
+        </a>
+
+        <nav class="nav-list" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <a href={item.href} class="nav-link">{item.label}</a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" type="button" class="ghost-pill theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
+            <span class="theme-icon" aria-hidden="true">☾</span>
+            <span class="theme-label">Dark mode</span>
+          </button>
+          <a id="reset-test-header" class="ghost-pill no-underline" href="#keyboard">Reset Test</a>
+          <a class="action-pill no-underline" href="#keyboard">Start Testing</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero">
+        <div class="hero-visual">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Local browser diagnostics</div>
+
+          <div class="pulse-widget hero-pulse-widget" aria-hidden="true">
+            <div class="pulse-board">
+              <span class="pulse-key active">A</span>
+              <span class="pulse-key pulse-delay-1">S</span>
+              <span class="pulse-key pulse-delay-2">D</span>
+              <span class="pulse-key pulse-delay-3">F</span>
+              <span class="pulse-key pulse-delay-4">Space</span>
+            </div>
+            <div class="pulse-status">
+              <span class="pulse-dot"></span>
+              Live input monitor
+            </div>
+          </div>
+
+          <p class="hero-copy">
+            Real-time keyboard diagnostics for rollover, ghosting, stuck keys, chatter, latency, and layout detection — built for focused desktop testing, clear reporting, and mechanical keyboard lovers.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#keyboard" class="action-pill primary-action no-underline">Begin keyboard test</a>
+            <a href="#modes" class="ghost-pill no-underline">View test modes</a>
+          </div>
+        </div>
+
+        <aside class="metric-panel" aria-label="Keyboard health summary">
+          <div class="metric-inner">
+            <div class="metric-header">
+              <div>
+                <div class="metric-label">Status</div>
+                <div class="text-lg font-semibold tracking-[-0.06em]">Keyboard health</div>
+              </div>
+              <span class="pill-success">Healthy</span>
+            </div>
+
+            <div class="metric-row">
+              <span class="metric-label">Keys pressed</span>
+              <span id="hero-keys-pressed" class="metric-value">0</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Potential issues</span>
+              <span id="hero-potential-issues" class="metric-value">0</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Max rollover</span>
+              <span id="hero-max-rollover" class="metric-value">0</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Typing cadence</span>
+              <span id="hero-typing-cadence" class="metric-value">0 WPM</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="keyboard" class="keyboard-shell scroll-mt-28">
+        <KeyboardTester />
+      </section>
+
+      <section id="modes" class="scroll-mt-28">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Test modes</div>
+            <h2 class="card-title">Focused diagnostics for real hardware.</h2>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          {featureCards.map((card) => (
+            <article class="feature-card">
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="summary-box scroll-mt-28" id="diagnostics">
+        <div class="card-kicker">Session summary</div>
+        <h2 class="mt-2 text-3xl font-semibold tracking-[-0.07em]">Results screen built for proof and repair.</h2>
+        <p class="mt-3 max-w-3xl text-base leading-7">
+          The session summary records how many keys were pressed, which keys stuck or repeated, the highest simultaneous rollover reached, the average input latency, and how much of the keyboard layout was covered. You can copy the breakdown or export it as JSON for a clean handoff to a buyer, repair shop, or technician.
+        </p>
+      </section>
+
+      <section id="know-about-tests" class="scroll-mt-28">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Know about tests</div>
+            <h2 class="card-title">Every diagnostic this keyboard checker runs.</h2>
+          </div>
+        </div>
+
+        <div class="knowledge-layout">
+          <div class="knowledge-copy">
+            <p>
+              This keyboard tester is designed to mirror the most common real-world checks people use when evaluating a board: key registration, simultaneous key handling, stuck keys, latency, ghosting, and layout coverage.
+            </p>
+            <div class="test-list">
+              {tests.map((test) => (
+                <article class="test-card">
+                  <h3>{test.title}</h3>
+                  <p>{test.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="scroll-mt-28">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">FAQ</div>
+            <h2 class="card-title">Concise answers, no clutter.</h2>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          {faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>
+                <span>{faq.question}</span>
+                <span>+</span>
+              </summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-bar">
+      <div>All key data stays in your browser — nothing is sent to a server.</div>
+      <a href="#top" class="inline-action no-underline">Explore more tools</a>
+    </footer>
+  </div>
+
+  <script is:inline>
+    const themeToggle = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('rkt-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const setTheme = (theme) => {
+      document.documentElement.dataset.theme = theme;
+      const isDark = theme === 'dark';
+      document.getElementById('theme-color').setAttribute('content', isDark ? '#0b1120' : '#fafafa');
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
+      themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
+    };
+
+    const syncHeroMetrics = () => {
+      const totalPressesEl = document.getElementById('total-presses');
+      const issueCountEl = document.getElementById('issue-count');
+      const maxRolloverEl = document.getElementById('max-rollover');
+      const durationEl = document.getElementById('duration-label');
+
+      const heroKeysPressed = document.getElementById('hero-keys-pressed');
+      const heroPotentialIssues = document.getElementById('hero-potential-issues');
+      const heroMaxRollover = document.getElementById('hero-max-rollover');
+      const heroTypingCadence = document.getElementById('hero-typing-cadence');
+
+      if (!totalPressesEl || !heroKeysPressed) return;
+
+      const totalPresses = Number(totalPressesEl.textContent || 0);
+      const issues = Number(issueCountEl?.textContent || 0);
+      const maxRollover = Number(maxRolloverEl?.textContent || 0);
+      const elapsedText = durationEl?.textContent || '00:00';
+      const [minutes, seconds] = elapsedText.split(':').map(Number);
+      const elapsedMinutes = Math.max((minutes || 0) + (seconds || 0) / 60, 1 / 60);
+      const wpm = Math.max(0, Math.round((totalPresses / elapsedMinutes) / 5));
+
+      heroKeysPressed.textContent = String(totalPresses);
+      heroPotentialIssues.textContent = String(issues);
+      heroMaxRollover.textContent = String(maxRollover);
+      heroTypingCadence.textContent = `${wpm} WPM`;
+    };
+
+    setTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('rkt-theme', nextTheme);
+      setTheme(nextTheme);
+    });
+
+    const heroObserver = new MutationObserver(() => syncHeroMetrics());
+    const liveStats = ['#total-presses', '#issue-count', '#max-rollover', '#duration-label'];
+    liveStats.forEach((selector) => {
+      const node = document.querySelector(selector);
+      if (node) {
+        heroObserver.observe(node, { childList: true, characterData: true, subtree: true });
+      }
+    });
+
+    syncHeroMetrics();
+  </script>
 </Layout>

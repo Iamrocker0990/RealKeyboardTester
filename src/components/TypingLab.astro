@@ -1,0 +1,129 @@
+<div class="rounded-[28px] border border-slate-200 bg-white/80 p-6 shadow-[var(--shadow)]">
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">Typing lab</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-[-0.07em] text-slate-950">Mechanical feel, tuned for browser use</h2>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button class="sound-toggle rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700" data-level="off">Sound: Off</button>
+      <button class="sound-toggle rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700" data-level="low">Low</button>
+      <button class="sound-toggle rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700" data-level="medium">Medium</button>
+      <button class="sound-toggle rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700" data-level="high">High</button>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_260px]">
+    <div class="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+      <div id="typing-editor" tabindex="0" aria-label="Typing practice area" class="min-h-[220px] rounded-[18px] border border-slate-200 bg-white p-5 text-lg leading-8 text-slate-700 shadow-inner outline-none focus:border-sky-400">
+        <p class="text-slate-500">Press any key to test the switch profile and sound.</p>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Switch profile</div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button class="switch-button rounded-full border border-slate-200 bg-slate-950 px-3 py-1.5 text-xs font-medium text-white" data-switch="red">Red / Linear</button>
+          <button class="switch-button rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700" data-switch="blue">Blue / Clicky</button>
+          <button class="switch-button rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700" data-switch="brown">Brown / Tactile</button>
+          <button class="switch-button rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700" data-switch="black">Black / Heavy</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500">Typing stats</div>
+        <div class="mt-3 space-y-2 text-sm text-slate-700">
+          <div class="flex items-center justify-between"><span>WPM</span><span id="typing-wpm" class="font-semibold text-slate-950">0</span></div>
+          <div class="flex items-center justify-between"><span>Accuracy</span><span id="typing-accuracy" class="font-semibold text-slate-950">100%</span></div>
+          <div class="flex items-center justify-between"><span>Total keys</span><span id="typing-total" class="font-semibold text-slate-950">0</span></div>
+          <div class="flex items-center justify-between"><span>Current streak</span><span id="typing-streak" class="font-semibold text-slate-950">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  const typingEditor = document.getElementById('typing-editor');
+  const soundButtons = document.querySelectorAll('.sound-toggle');
+  const switchButtons = document.querySelectorAll('.switch-button');
+  const typingWpm = document.getElementById('typing-wpm');
+  const typingAccuracy = document.getElementById('typing-accuracy');
+  const typingTotal = document.getElementById('typing-total');
+  const typingStreak = document.getElementById('typing-streak');
+
+  const state = {
+    soundLevel: 'off',
+    switchProfile: 'red',
+    started: null,
+    totalKeys: 0,
+    streak: 0,
+    errorCount: 0,
+  };
+
+  function getAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!window.__typingAudioCtx) {
+      window.__typingAudioCtx = new AudioCtx();
+    }
+    return window.__typingAudioCtx;
+  }
+
+  function playSwitchTone() {
+    if (state.soundLevel === 'off') return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    oscillator.type = state.switchProfile === 'blue' ? 'square' : state.switchProfile === 'brown' ? 'triangle' : 'sine';
+    oscillator.frequency.value = state.switchProfile === 'black' ? 70 : state.switchProfile === 'blue' ? 520 : 260;
+    gainNode.gain.value = state.soundLevel === 'low' ? 0.02 : state.soundLevel === 'medium' ? 0.04 : 0.07;
+    oscillator.connect(gainNode).connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + 0.06);
+  }
+
+  soundButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      state.soundLevel = button.dataset.level;
+      soundButtons.forEach((item) => {
+        item.classList.remove('bg-slate-950', 'text-white');
+        item.classList.add('bg-white', 'text-slate-700');
+      });
+      button.classList.remove('bg-white', 'text-slate-700');
+      button.classList.add('bg-slate-950', 'text-white');
+      if (state.soundLevel !== 'off') {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+    });
+  });
+
+  switchButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      state.switchProfile = button.dataset.switch;
+      switchButtons.forEach((item) => item.classList.remove('bg-slate-950', 'text-white'));
+      button.classList.add('bg-slate-950', 'text-white');
+    });
+  });
+
+  typingEditor.addEventListener('keydown', (event) => {
+    if (!state.started) state.started = Date.now();
+    state.totalKeys += 1;
+    state.streak += 1;
+    typingTotal.textContent = String(state.totalKeys);
+    typingStreak.textContent = String(state.streak);
+    const elapsed = Math.max(1, (Date.now() - state.started) / 1000 / 60);
+    const wpm = Math.round((state.totalKeys / 5) / elapsed);
+    typingWpm.textContent = String(wpm);
+    const accuracy = Math.max(0, Math.min(100, Math.round(((state.totalKeys - state.errorCount) / state.totalKeys) * 100 || 100)));
+    typingAccuracy.textContent = `${accuracy}%`;
+    playSwitchTone();
+    event.preventDefault();
+  });
+
+  typingEditor.addEventListener('click', () => {
+    typingEditor.focus();
+  });
+</script>
