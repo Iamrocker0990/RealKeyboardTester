@@ -1,0 +1,27 @@
+---
+const numpadLayout = [
+  ['NumLock', '/', '*', '-'],
+  ['7', '8', '9', '+'],
+  ['4', '5', '6', '+'],
+  ['1', '2', '3', 'Enter'],
+  ['0', '0', '.', 'Enter'],
+];
+---
+
+<div class="numpad-separator"></div>
+<div class="numpad-section" aria-label="Numeric keypad">
+  {numpadLayout.map((row) => (
+    <div class="keyboard-row">
+      {row.map((key) => (
+        <div
+          class="keycap w-12"
+          data-key={key}
+          aria-label={key}
+          role="img"
+        >
+          {key}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>

@@ -1,0 +1,262 @@
+---
+// LanguageSwitcher component for multi-language support
+// Supports: English, Spanish, French, German, Japanese, Chinese (Simplified)
+
+const languages = [
+  { code: 'en', name: 'English', flag: '🇺🇸' },
+  { code: 'es', name: 'Español', flag: '🇪🇸' },
+  { code: 'fr', name: 'Français', flag: '🇫🇷' },
+  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+  { code: 'ja', name: '日本語', flag: '🇯🇵' },
+  { code: 'zh', name: '中文', flag: '🇨🇳' },
+];
+---
+
+<div class="language-switcher">
+  <button
+    id="language-toggle"
+    type="button"
+    class="ghost-pill language-button"
+    aria-label="Change language"
+    aria-expanded="false"
+    aria-controls="language-menu"
+  >
+    <span class="language-icon" aria-hidden="true">🌐</span>
+    <span class="language-label">EN</span>
+  </button>
+
+  <div
+    id="language-menu"
+    class="language-menu"
+    role="menu"
+    hidden
+  >
+    {languages.map((lang) => (
+      <button
+        class="language-option"
+        data-lang={lang.code}
+        role="menuitem"
+        aria-label={`Switch to ${lang.name}`}
+        title={lang.name}
+      >
+        <span class="language-flag">{lang.flag}</span>
+        <span class="language-name">{lang.name}</span>
+        {lang.code === 'en' && <span class="language-check">✓</span>}
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  // Language switcher functionality
+  const languageToggle = document.getElementById('language-toggle');
+  const languageMenu = document.getElementById('language-menu');
+  const languageOptions = document.querySelectorAll('.language-option');
+
+  if (languageToggle && languageMenu) {
+    // Toggle menu on button click
+    languageToggle.addEventListener('click', () => {
+      const isOpen = !languageMenu.hidden;
+      languageMenu.hidden = isOpen;
+      languageToggle.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.language-switcher')) {
+        languageMenu.hidden = true;
+        languageToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Handle language selection
+    languageOptions.forEach((option) => {
+      option.addEventListener('click', () => {
+        const selectedLang = option.getAttribute('data-lang');
+
+        // Update UI
+        const currentLabel = languageToggle.querySelector('.language-label');
+        if (currentLabel) {
+          currentLabel.textContent = selectedLang.toUpperCase();
+        }
+
+        // Update all language options (remove/add checkmark)
+        languageOptions.forEach((opt) => {
+          const check = opt.querySelector('.language-check');
+          if (check) check.remove();
+        });
+        const newCheck = document.createElement('span');
+        newCheck.className = 'language-check';
+        newCheck.textContent = '✓';
+        option.appendChild(newCheck);
+
+        // Store preference
+        localStorage.setItem('preferred-language', selectedLang);
+
+        // Close menu
+        languageMenu.hidden = true;
+        languageToggle.setAttribute('aria-expanded', 'false');
+
+        // Emit custom event for translation
+        window.dispatchEvent(
+          new CustomEvent('language-changed', {
+            detail: { language: selectedLang }
+          })
+        );
+
+        // Note: Translation implementation would go here
+        // This would integrate with a translation service like:
+        // - Google Translate API
+        // - DeepL API
+        // - i18n library (react-i18next, vue-i18n, astro-i18n)
+        console.log(`Language changed to: ${selectedLang}`);
+      });
+    });
+
+    // Restore saved language preference
+    const savedLang = localStorage.getItem('preferred-language') || 'en';
+    const labelElement = languageToggle.querySelector('.language-label');
+    if (labelElement) {
+      labelElement.textContent = savedLang.toUpperCase();
+    }
+  }
+</script>
+
+<style>
+  .language-switcher {
+    position: relative;
+    display: inline-block;
+  }
+
+  .language-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 38px;
+    padding: 0 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    cursor: pointer;
+  }
+
+  .language-button:hover {
+    transform: translateY(-1px);
+    border-color: #a1a1a1;
+  }
+
+  .language-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .language-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .language-label {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    min-width: 2.5rem;
+    text-align: center;
+  }
+
+  .language-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 50;
+    min-width: 180px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    animation: slideDown 0.2s ease;
+  }
+
+  .language-menu[hidden] {
+    display: none;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .language-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .language-option:hover {
+    background: var(--bg-soft);
+  }
+
+  .language-option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .language-flag {
+    font-size: 1.2rem;
+    margin-right: 0.75rem;
+    line-height: 1;
+  }
+
+  .language-name {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .language-check {
+    color: var(--accent);
+    font-weight: 700;
+    margin-left: 0.5rem;
+  }
+
+  /* Dark mode adjustments */
+  :root[data-theme='dark'] .language-menu {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .language-label {
+      display: none;
+    }
+
+    .language-button {
+      padding: 0 0.75rem;
+    }
+
+    .language-menu {
+      right: -0.5rem;
+      left: auto;
+      min-width: 160px;
+    }
+  }
+</style>

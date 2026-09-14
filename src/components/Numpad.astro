@@ -1,0 +1,43 @@
+---
+const numpadKeys = [
+  { label: 'NumLock', row: 1, col: 1, rowSpan: 1, colSpan: 1 },
+  { label: '/', row: 1, col: 2, rowSpan: 1, colSpan: 1 },
+  { label: '*', row: 1, col: 3, rowSpan: 1, colSpan: 1 },
+  { label: '-', row: 1, col: 4, rowSpan: 1, colSpan: 1 },
+
+  { label: '7', row: 2, col: 1, rowSpan: 1, colSpan: 1 },
+  { label: '8', row: 2, col: 2, rowSpan: 1, colSpan: 1 },
+  { label: '9', row: 2, col: 3, rowSpan: 1, colSpan: 1 },
+  { label: '+', row: 2, col: 4, rowSpan: 2, colSpan: 1 },
+
+  { label: '4', row: 3, col: 1, rowSpan: 1, colSpan: 1 },
+  { label: '5', row: 3, col: 2, rowSpan: 1, colSpan: 1 },
+  { label: '6', row: 3, col: 3, rowSpan: 1, colSpan: 1 },
+
+  { label: '1', row: 4, col: 1, rowSpan: 1, colSpan: 1 },
+  { label: '2', row: 4, col: 2, rowSpan: 1, colSpan: 1 },
+  { label: '3', row: 4, col: 3, rowSpan: 1, colSpan: 1 },
+  { label: 'Enter', row: 4, col: 4, rowSpan: 2, colSpan: 1 },
+
+  { label: '0', row: 5, col: 1, rowSpan: 1, colSpan: 1 },
+  { label: '0', row: 5, col: 2, rowSpan: 1, colSpan: 1 },
+  { label: '.', row: 5, col: 3, rowSpan: 1, colSpan: 1 },
+];
+---
+
+<div class="numpad-separator"></div>
+<div class="numpad-section" aria-label="Numeric keypad">
+  {numpadKeys.map((key) => (
+    <div
+      class={`keycap numpad-key ${key.colSpan === 2 ? 'col-span-2' : 'col-span-1'} ${key.rowSpan === 2 ? 'row-span-2' : 'row-span-1'}`}
+      data-key={key.label}
+      data-row={key.row}
+      data-col={key.col}
+      aria-label={key.label}
+      role="img"
+      style={`grid-row: ${key.row} / span ${key.rowSpan}; grid-column: ${key.col} / span ${key.colSpan};`}
+    >
+      {key.label}
+    </div>
+  ))}
+</div>

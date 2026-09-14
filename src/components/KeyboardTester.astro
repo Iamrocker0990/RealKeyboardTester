@@ -1,4 +1,6 @@
 ---
+import Numpad from './Numpad.astro';
+
 const layoutOptions = [
   { id: 'ansi', name: 'ANSI / Full Size' },
   { id: 'tkl', name: 'TKL / 87-key' },
@@ -16,6 +18,13 @@ const keyboardLayouts = {
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
     ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
     ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
+  ],
+  ansi_numpad: [
+    ['NumLock', '/', '*', '-'],
+    ['7', '8', '9', '+'],
+    ['4', '5', '6', '+'],
+    ['1', '2', '3', 'Enter'],
+    ['0', '0', '.', 'Enter'],
   ],
   tkl: [
     ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
@@ -59,7 +68,7 @@ const keyboardLayouts = {
   ],
 };
 
-const keyWidths = {
+const keyWidths: Record<string, string> = {
   Backspace: 'w-28',
   Tab: 'w-16',
   Caps: 'w-20',
@@ -72,6 +81,12 @@ const keyWidths = {
   Delete: 'w-16',
   Return: 'w-20',
   Fn: 'w-14',
+  NumLock: 'w-12',
+  '/': 'w-12',
+  '*': 'w-12',
+  '-': 'w-12',
+  '+': 'w-12 row-span-2',
+  '.': 'w-12',
 };
 ---
 <div class="main-card">
@@ -116,7 +131,13 @@ const keyWidths = {
   </div>
 
   <div class="keyboard-stage">
-    <div class="keyboard-surface" id="keyboard-surface" aria-label="Keyboard visualizer" aria-live="polite"></div>
+    <div class="keyboard-column">
+      <div class="keyboard-surface" id="keyboard-surface" aria-label="Keyboard visualizer" aria-live="polite"></div>
+
+      <div id="numpad-container" class="numpad-container" style="display: none;">
+        <Numpad />
+      </div>
+    </div>
 
     <aside class="side-stack">
       <div class="side-box">
@@ -154,15 +175,7 @@ const keyWidths = {
 </div>
 
 <script define:vars={{ keyboardLayouts, keyWidths }}>
-  const surface = document.getElementById('keyboard-surface');
-  const layoutSelect = document.getElementById('layout-select');
-  const totalPresses = document.getElementById('total-presses');
-  const issueCount = document.getElementById('issue-count');
-  const maxRollover = document.getElementById('max-rollover');
-  const durationLabel = document.getElementById('duration-label');
-  const inputLatency = document.getElementById('input-latency');
-  const heldKeys = document.getElementById('held-keys');
-  const lastKey = document.getElementById('last-key');
+  // Initialize state and DOM references
   const state = {
     layout: 'ansi',
     keysPressed: 0,
@@ -193,6 +206,9 @@ const keyWidths = {
     ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: 'Win', MetaRight: 'Win',
     AltLeft: 'Alt', AltRight: 'Alt', Space: 'Space', ContextMenu: 'Fn', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
     PrintScreen: 'PrtSc', ScrollLock: 'ScrLk', Pause: 'Pause',
+    NumLock: 'NumLock', NumpadDivide: '/', NumpadMultiply: '*', NumpadSubtract: '-', NumpadAdd: '+',
+    Numpad7: '7', Numpad8: '8', Numpad9: '9', Numpad4: '4', Numpad5: '5', Numpad6: '6',
+    Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad0: '0', NumpadDecimal: '.',
   };
 
   const keyMap = {
@@ -211,15 +227,26 @@ const keyWidths = {
     const label = codeMap[event.code] || keyMap[event.key] || (event.key.length === 1 ? event.key.toUpperCase() : event.key || event.code || 'Key');
     const sideIndex = sideIndexMap[event.code];
     return {
-      id: event.keyId || `${label}:${sideIndex === undefined ? 0 : sideIndex}`,
-      label: event.label || label,
+      id: `${label}:${sideIndex === undefined ? 0 : sideIndex}`,
+      label,
     };
   }
+
+  const surface = document.getElementById('keyboard-surface');
+  const layoutSelect = document.getElementById('layout-select');
+  const totalPresses = document.getElementById('total-presses');
+  const issueCount = document.getElementById('issue-count');
+  const maxRollover = document.getElementById('max-rollover');
+  const durationLabel = document.getElementById('duration-label');
+  const inputLatency = document.getElementById('input-latency');
+  const heldKeys = document.getElementById('held-keys');
+  const lastKey = document.getElementById('last-key');
+  const reportStatus = document.getElementById('report-status');
 
   function renderKeyboard() {
     const rows = keyboardLayouts[state.layout];
     const seenKeys = {};
-    surface.innerHTML = rows.map((row, rowIndex) => {
+    let mainKeyboardHtml = rows.map((row, rowIndex) => {
       const rowHtml = row.map((key) => {
         const widthClass = keyWidths[key] || 'w-12';
         const occurrence = seenKeys[key] || 0;
@@ -236,6 +263,47 @@ const keyWidths = {
       }).join('');
       return `<div class="keyboard-row ${rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;
     }).join('');
+
+    surface.innerHTML = mainKeyboardHtml;
+
+    // Show/hide numpad container based on layout
+    const numpadContainer = document.getElementById('numpad-container');
+    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+      numpadContainer.style.display = 'block';
+      renderNumpadKeys();
+    } else {
+      numpadContainer.style.display = 'none';
+    }
+  }
+
+  function renderNumpadKeys() {
+    const numpadContainer = document.getElementById('numpad-container');
+    if (!numpadContainer) return;
+
+    const numpadSection = numpadContainer.querySelector('.numpad-section');
+    if (!numpadSection) return;
+
+    const numpadKeys = numpadSection.querySelectorAll('.numpad-key');
+    const numpadSeenKeys = {};
+
+    numpadKeys.forEach((keyElement) => {
+      const key = keyElement.getAttribute('data-key');
+      const occurrence = numpadSeenKeys[key] || 0;
+      numpadSeenKeys[key] = occurrence + 1;
+      const keyId = `${key}:${occurrence}`;
+
+      const isActive = state.active.has(keyId);
+      const isTested = state.tested.has(keyId);
+      const isClicked = state.clicked.has(keyId);
+
+      // Remove all state classes
+      keyElement.classList.remove('is-pressed', 'is-tested', 'is-clicked');
+
+      // Add appropriate state class
+      if (isActive) keyElement.classList.add('is-pressed');
+      if (isClicked) keyElement.classList.add('is-clicked');
+      if (!isActive && !isClicked && isTested) keyElement.classList.add('is-tested');
+    });
   }
 
   function updateSummary() {
@@ -297,6 +365,9 @@ const keyWidths = {
     if (!keyboardLayouts[state.layout].flat().includes(displayKey)) state.unexpected += 1;
 
     renderKeyboard();
+    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+      renderNumpadKeys();
+    }
     updateSummary();
   }
 
@@ -310,6 +381,9 @@ const keyWidths = {
     }
     state.active.delete(id);
     renderKeyboard();
+    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+      renderNumpadKeys();
+    }
     updateSummary();
   }
 
@@ -319,6 +393,9 @@ const keyWidths = {
   layoutSelect.addEventListener('change', (event) => {
     state.layout = event.target.value;
     renderKeyboard();
+    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+      renderNumpadKeys();
+    }
   });
 
   document.getElementById('reset-keyboard').addEventListener('click', () => {
@@ -335,18 +412,27 @@ const keyWidths = {
     state.unexpected = 0;
     lastKey.textContent = '—';
     renderKeyboard();
+    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+      renderNumpadKeys();
+    }
     updateSummary();
   });
 
   function getReport() {
     const tested = state.tested.size;
-    const total = keyboardLayouts[state.layout].flat().length;
+    let totalKeys = keyboardLayouts[state.layout].flat().length;
+
+    // Include numpad keys in total count for ANSI layout
+    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+      totalKeys += keyboardLayouts.ansi_numpad.flat().length;
+    }
+
     return {
       product: 'Real Keyboard Tester',
       layout: layoutSelect.options[layoutSelect.selectedIndex].text,
       keysPressed: state.keysPressed,
       keysTested: tested,
-      coverage: `${Math.round((tested / total) * 100)}%`,
+      coverage: `${Math.round((tested / totalKeys) * 100)}%`,
       maxRollover: state.maxSimultaneous,
       inputLatencyMs: state.latencySamples.length
         ? Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)
@@ -358,22 +444,23 @@ const keyWidths = {
   }
 
   document.getElementById('export-report').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(getReport(), null, 2)], { type: 'application/json' });
+    const report = getReport();
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = 'real-keyboard-tester-report.json';
     link.click();
     URL.revokeObjectURL(link.href);
-    document.getElementById('report-status').textContent = 'JSON report downloaded.';
+    reportStatus.textContent = 'JSON report downloaded.';
   });
 
   document.getElementById('copy-report').addEventListener('click', async () => {
     const report = JSON.stringify(getReport(), null, 2);
     try {
       await navigator.clipboard.writeText(report);
-      document.getElementById('report-status').textContent = 'Summary copied to clipboard.';
+      reportStatus.textContent = 'Summary copied to clipboard.';
     } catch {
-      document.getElementById('report-status').textContent = 'Clipboard unavailable. Use Export JSON instead.';
+      reportStatus.textContent = 'Clipboard unavailable. Use Export JSON instead.';
     }
   });
 
@@ -387,5 +474,8 @@ const keyWidths = {
   });
 
   renderKeyboard();
+  if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+    renderNumpadKeys();
+  }
   updateSummary();
 </script>

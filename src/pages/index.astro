@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import KeyboardTester from '../components/KeyboardTester.astro';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import PulseGlowShowcase from '../components/PulseGlowShowcase.astro';
 
 const navItems = [
   { label: 'Keyboard', href: '#keyboard' },
@@ -112,6 +114,7 @@ const faqs = [
         </nav>
 
         <div class="flex items-center gap-2">
+          <LanguageSwitcher />
           <button id="theme-toggle" type="button" class="ghost-pill theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
             <span class="theme-icon" aria-hidden="true">☾</span>
             <span class="theme-label">Dark mode</span>
@@ -127,19 +130,7 @@ const faqs = [
         <div class="hero-visual">
           <div class="eyebrow"><span class="eyebrow-dot"></span> Local browser diagnostics</div>
 
-          <div class="pulse-widget hero-pulse-widget" aria-hidden="true">
-            <div class="pulse-board">
-              <span class="pulse-key active">A</span>
-              <span class="pulse-key pulse-delay-1">S</span>
-              <span class="pulse-key pulse-delay-2">D</span>
-              <span class="pulse-key pulse-delay-3">F</span>
-              <span class="pulse-key pulse-delay-4">Space</span>
-            </div>
-            <div class="pulse-status">
-              <span class="pulse-dot"></span>
-              Live input monitor
-            </div>
-          </div>
+          <PulseGlowShowcase />
 
           <p class="hero-copy">
             Real-time keyboard diagnostics for rollover, ghosting, stuck keys, chatter, latency, and layout detection — built for focused desktop testing, clear reporting, and mechanical keyboard lovers.
@@ -163,19 +154,19 @@ const faqs = [
 
             <div class="metric-row">
               <span class="metric-label">Keys pressed</span>
-              <span id="hero-keys-pressed" class="metric-value">0</span>
+              <span id="hero-keys-pressed" class="metric-value" role="status" aria-live="polite" aria-label="Total keys pressed">0</span>
             </div>
             <div class="metric-row">
               <span class="metric-label">Potential issues</span>
-              <span id="hero-potential-issues" class="metric-value">0</span>
+              <span id="hero-potential-issues" class="metric-value" role="status" aria-live="polite" aria-label="Potential keyboard issues detected">0</span>
             </div>
             <div class="metric-row">
               <span class="metric-label">Max rollover</span>
-              <span id="hero-max-rollover" class="metric-value">0</span>
+              <span id="hero-max-rollover" class="metric-value" role="status" aria-live="polite" aria-label="Maximum simultaneous key rollover">0</span>
             </div>
             <div class="metric-row">
               <span class="metric-label">Typing cadence</span>
-              <span id="hero-typing-cadence" class="metric-value">0 WPM</span>
+              <span id="hero-typing-cadence" class="metric-value" role="status" aria-live="polite" aria-label="Average typing speed in words per minute">0 WPM</span>
             </div>
           </div>
         </aside>
@@ -264,20 +255,13 @@ const faqs = [
     </footer>
   </div>
 
-  <script is:inline>
-    const themeToggle = document.getElementById('theme-toggle');
-    const savedTheme = localStorage.getItem('rkt-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const setTheme = (theme) => {
-      document.documentElement.dataset.theme = theme;
-      const isDark = theme === 'dark';
-      document.getElementById('theme-color').setAttribute('content', isDark ? '#0b1120' : '#fafafa');
-      themeToggle.setAttribute('aria-pressed', String(isDark));
-      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      themeToggle.querySelector('.theme-icon').textContent = isDark ? '☀' : '☾';
-      themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
-    };
+  <script>
+    import { initTheme } from '../scripts/theme';
 
+    // Initialize theme toggle
+    initTheme();
+
+    // Sync hero metrics with keyboard tester
     const syncHeroMetrics = () => {
       const totalPressesEl = document.getElementById('total-presses');
       const issueCountEl = document.getElementById('issue-count');
@@ -304,13 +288,6 @@ const faqs = [
       heroMaxRollover.textContent = String(maxRollover);
       heroTypingCadence.textContent = `${wpm} WPM`;
     };
-
-    setTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
-    themeToggle.addEventListener('click', () => {
-      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('rkt-theme', nextTheme);
-      setTheme(nextTheme);
-    });
 
     const heroObserver = new MutationObserver(() => syncHeroMetrics());
     const liveStats = ['#total-presses', '#issue-count', '#max-rollover', '#duration-label'];
