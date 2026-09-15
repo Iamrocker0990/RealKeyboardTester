@@ -1,0 +1,1006 @@
+---
+---
+
+<section class="layout-lab" aria-labelledby="layout-lab-title">
+  <div class="layout-lab__shell">
+    <header class="layout-lab__header">
+      <p class="layout-lab__eyebrow">Keyboard layout lab</p>
+      <h1 id="layout-lab-title" class="layout-lab__title">Switch layouts, test every key</h1>
+      <p class="layout-lab__intro">
+        Pick a form factor and start typing. Keys glow while held and remain marked once released.
+      </p>
+    </header>
+
+    <div class="layout-lab__toolbar">
+      <div class="layout-lab__toggle" id="layout-lab-toggle" role="group" aria-label="Keyboard layout"></div>
+      <div class="layout-lab__stats" aria-live="polite">
+        <span>Layout <strong id="layout-lab-layout">—</strong></span>
+        <span>Tested <strong class="layout-lab__tested" id="layout-lab-tested">0</strong> / <strong id="layout-lab-total">0</strong></span>
+        <span>Last key <strong id="layout-lab-last">—</strong></span>
+      </div>
+      <button class="layout-lab__reset" id="layout-lab-reset" type="button">Reset this layout</button>
+    </div>
+
+    <div class="layout-lab__board-stage">
+      <div class="layout-lab__board" id="layout-lab-board" aria-label="Keyboard layout visualizer"></div>
+    </div>
+
+    <div class="layout-lab__diagnostics status-bar" aria-live="polite">
+      <div class="status-chip">
+        <div class="label">Keys pressed</div>
+        <div id="total-presses" class="value">0</div>
+      </div>
+      <div class="status-chip">
+        <div class="label">Stuck / chatter</div>
+        <div id="issue-count" class="value">0</div>
+      </div>
+      <div class="status-chip">
+        <div class="label">N-key rollover</div>
+        <div id="max-rollover" class="value">0</div>
+      </div>
+      <div class="status-chip">
+        <div class="label">Input latency</div>
+        <div id="input-latency" class="value">—</div>
+      </div>
+    </div>
+
+    <div class="layout-lab__live-state">
+      <div class="layout-lab__live-card">
+        <span>Currently held</span>
+        <strong id="held-keys">None</strong>
+      </div>
+      <div class="layout-lab__live-card">
+        <span>Last key</span>
+        <strong id="last-key">—</strong>
+      </div>
+      <div class="layout-lab__live-card">
+        <span>Session duration</span>
+        <strong id="duration-label">00:00</strong>
+      </div>
+    </div>
+
+    <div class="layout-lab__report report-bar">
+      <div>
+        <div class="card-kicker">Session summary</div>
+        <div id="report-status" class="report-status" aria-live="polite">Run a few keys to generate a report.</div>
+      </div>
+      <div class="card-controls">
+        <button id="pause-keyboard" type="button" class="ghost-pill">Pause</button>
+        <button id="copy-report" type="button" class="ghost-pill">Copy summary</button>
+        <button id="export-report" type="button" class="action-pill">Export JSON</button>
+      </div>
+    </div>
+
+    <footer class="layout-lab__footer">
+      <div class="layout-lab__legend" aria-label="Key state legend">
+        <span><i class="layout-lab__swatch layout-lab__swatch--idle"></i>Untested</span>
+        <span><i class="layout-lab__swatch layout-lab__swatch--pressed"></i>Pressed</span>
+        <span><i class="layout-lab__swatch layout-lab__swatch--tested"></i>Tested</span>
+      </div>
+      <div class="layout-lab__notes">
+        <span>Detection uses <code>KeyboardEvent.code</code>, independent of keyboard language.</span>
+        <span class="layout-lab__fn-note">Fn is hardware-only and may not emit a browser key event.</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const key = (code, label, width = 1, options = {}) => ({
+    code,
+    label,
+    width,
+    ...options,
+  });
+
+  const ghost = (width = 1) => key(`ghost-${crypto.randomUUID()}`, '', width, { ghost: true });
+
+  const functionRow = [
+    key('Escape', 'esc'),
+    key('F1', 'F1'), key('F2', 'F2'), key('F3', 'F3'), key('F4', 'F4'),
+    key('F5', 'F5'), key('F6', 'F6'), key('F7', 'F7'), key('F8', 'F8'),
+    key('F9', 'F9'), key('F10', 'F10'), key('F11', 'F11'), key('F12', 'F12'),
+    key('PrintScreen', 'prt sc'), key('ScrollLock', 'scr lk'), key('Pause', 'pause'),
+  ];
+
+  const numberRow = [
+    key('Backquote', '`'), key('Digit1', '1'), key('Digit2', '2'), key('Digit3', '3'),
+    key('Digit4', '4'), key('Digit5', '5'), key('Digit6', '6'), key('Digit7', '7'),
+    key('Digit8', '8'), key('Digit9', '9'), key('Digit0', '0'), key('Minus', '-'),
+    key('Equal', '='), key('Backspace', 'back⌫', 2),
+  ];
+
+  const qwertyRow = [
+    key('Tab', 'tab', 1.5), key('KeyQ', 'Q'), key('KeyW', 'W'), key('KeyE', 'E'),
+    key('KeyR', 'R'), key('KeyT', 'T'), key('KeyY', 'Y'), key('KeyU', 'U'),
+    key('KeyI', 'I'), key('KeyO', 'O'), key('KeyP', 'P'), key('BracketLeft', '['),
+    key('BracketRight', ']'), key('Backslash', '\\', 1.5),
+  ];
+
+  const homeRow = [
+    key('CapsLock', 'caps', 1.75), key('KeyA', 'A'), key('KeyS', 'S'), key('KeyD', 'D'),
+    key('KeyF', 'F'), key('KeyG', 'G'), key('KeyH', 'H'), key('KeyJ', 'J'),
+    key('KeyK', 'K'), key('KeyL', 'L'), key('Semicolon', ';'), key('Quote', "'"),
+    key('Enter', 'enter', 2.25),
+  ];
+
+  const bottomRow = (rightShiftWidth) => [
+    key('ShiftLeft', 'shift', 2.25), key('KeyZ', 'Z'), key('KeyX', 'X'), key('KeyC', 'C'),
+    key('KeyV', 'V'), key('KeyB', 'B'), key('KeyN', 'N'), key('KeyM', 'M'),
+    key('Comma', ','), key('Period', '.'), key('Slash', '/'), key('ShiftRight', 'shift', rightShiftWidth),
+  ];
+
+  const modifierRow = (spaceWidth, includeFn = false) => [
+    key('ControlLeft', 'ctrl', 1.25), key('MetaLeft', 'win', 1.25), key('AltLeft', 'alt', 1.25),
+    key('Space', '', spaceWidth),
+    key('AltRight', 'alt', 1.25),
+    includeFn ? key('Fn', 'fn', 1.25, { hardwareOnly: true }) : key('MetaRight', 'win', 1.25),
+    key('ContextMenu', 'menu', 1.25),
+    key('ControlRight', 'ctrl', 1.25),
+  ];
+
+  const compact75ModifierRow = [
+    key('ControlLeft', 'ctrl', 1.25),
+    key('MetaLeft', 'win', 1.25),
+    key('AltLeft', 'alt', 1.25),
+    key('Space', '', 6.25),
+    key('Fn', 'fn', 1.25, { hardwareOnly: true }),
+    key('ControlRight', 'ctrl', 1.25),
+  ];
+
+  const compact65ModifierRow = [
+    key('ControlLeft', 'ctrl', 1.25),
+    key('AltLeft', 'alt', 1.25),
+    key('Space', '', 7),
+    key('AltRight', 'alt', 1.25),
+    key('Fn', 'fn', 1.25, { hardwareOnly: true }),
+    key('ControlRight', 'ctrl', 1.25),
+  ];
+
+  const navigationRows = [
+    [key('Insert', 'ins'), key('Home', 'home'), key('PageUp', 'pg up')],
+    [key('Delete', 'del'), key('End', 'end'), key('PageDown', 'pg dn')],
+    [ghost(), ghost(), ghost()],
+    [ghost(), key('ArrowUp', '↑'), ghost()],
+    [key('ArrowLeft', '←'), key('ArrowDown', '↓'), key('ArrowRight', '→')],
+  ];
+
+  const numpadKeys = [
+    key('NumLock', 'num'), key('NumpadDivide', '/'), key('NumpadMultiply', '*'), key('NumpadSubtract', '-'),
+    key('Numpad7', '7'), key('Numpad8', '8'), key('Numpad9', '9'), key('NumpadAdd', '+', 1, { rowSpan: 2 }),
+    key('Numpad4', '4'), key('Numpad5', '5'), key('Numpad6', '6'),
+    key('Numpad1', '1'), key('Numpad2', '2'), key('Numpad3', '3'), key('NumpadEnter', 'enter', 1, { rowSpan: 2 }),
+    key('Numpad0', '0', 2), key('NumpadDecimal', '.'),
+  ];
+
+  const layouts = {
+    full: {
+      label: 'Full-Size',
+      blocks: [
+        { type: 'rows', rows: [functionRow, numberRow, qwertyRow, homeRow, bottomRow(2.75), modifierRow(6.25)] },
+        { type: 'gutter' },
+        { type: 'rows', rows: navigationRows },
+        { type: 'gutter' },
+        { type: 'numpad', keys: numpadKeys },
+      ],
+    },
+    tkl: {
+      label: 'TKL',
+      blocks: [
+        { type: 'rows', rows: [functionRow, numberRow, qwertyRow, homeRow, bottomRow(2.75), modifierRow(6.25)] },
+        { type: 'gutter' },
+        { type: 'rows', rows: navigationRows },
+      ],
+    },
+    75: {
+      label: '75%',
+      blocks: [
+        {
+          type: 'rows',
+          rows: [
+            [...functionRow.slice(0, 13), ghost()],
+            [...numberRow, key('Delete', 'del')],
+            [...qwertyRow, key('PageUp', 'pg up')],
+            [...homeRow, key('PageDown', 'pg dn')],
+            [...bottomRow(1.75), key('ArrowUp', '↑')],
+            [...compact75ModifierRow, key('ArrowLeft', '←'), key('ArrowDown', '↓'), key('ArrowRight', '→')],
+          ],
+        },
+      ],
+    },
+    65: {
+      label: '65%',
+      blocks: [{
+        type: 'rows',
+        rows: [
+          [key('Escape', 'esc'), ...numberRow],
+          [...qwertyRow, key('Delete', 'del')],
+          [...homeRow, key('Home', 'home')],
+          [...bottomRow(1.75), key('PageUp', 'pg up'), key('ArrowUp', '↑')],
+          [...compact65ModifierRow, key('PageDown', 'pg dn'), key('ArrowLeft', '←'), key('ArrowDown', '↓'), key('ArrowRight', '→')],
+        ],
+      }],
+    },
+    60: {
+      label: '60%',
+      blocks: [{
+        type: 'rows',
+        rows: [
+          [key('Escape', 'esc'), ...numberRow],
+          qwertyRow,
+          homeRow,
+          bottomRow(2.75),
+          modifierRow(6.25, true),
+        ],
+      }],
+    },
+  };
+
+  const board = document.getElementById('layout-lab-board');
+  const toggle = document.getElementById('layout-lab-toggle');
+  const layoutLabel = document.getElementById('layout-lab-layout');
+  const testedLabel = document.getElementById('layout-lab-tested');
+  const totalLabel = document.getElementById('layout-lab-total');
+  const lastLabel = document.getElementById('layout-lab-last');
+  const resetButton = document.getElementById('layout-lab-reset');
+  const totalPresses = document.getElementById('total-presses');
+  const issueCount = document.getElementById('issue-count');
+  const maxRollover = document.getElementById('max-rollover');
+  const inputLatency = document.getElementById('input-latency');
+  const heldKeys = document.getElementById('held-keys');
+  const lastKey = document.getElementById('last-key');
+  const durationLabel = document.getElementById('duration-label');
+  const reportStatus = document.getElementById('report-status');
+  const pauseButton = document.getElementById('pause-keyboard');
+  const copyReportButton = document.getElementById('copy-report');
+  const exportReportButton = document.getElementById('export-report');
+  const layoutOrder = ['full', 'tkl', '75', '65', '60'];
+  const testedByLayout = Object.fromEntries(layoutOrder.map((id) => [id, new Set()]));
+  const pressedCodes = new Set();
+  const totalByLayout = {};
+  let keysPressed = 0;
+  let stuckEvents = 0;
+  let maxSimultaneous = 0;
+  let lastEventAt = 0;
+  let latencySamples = [];
+  let startedAt = Date.now();
+  let paused = false;
+  let currentLayout = 'full';
+
+  const allBlocks = (layout) => layout.blocks.flatMap((block) => (
+    block.type === 'rows' ? block.rows.flat() : block.type === 'numpad' ? block.keys : []
+  ));
+
+  layoutOrder.forEach((id) => {
+    const layout = layouts[id];
+    totalByLayout[id] = new Set(allBlocks(layout).filter((item) => item && !item.ghost && !item.hardwareOnly).map((item) => item.code)).size;
+    const button = document.createElement('button');
+    button.className = 'layout-lab__toggle-button';
+    button.type = 'button';
+    button.textContent = layout.label;
+    button.dataset.layout = id;
+    button.addEventListener('click', () => switchLayout(id));
+    toggle.appendChild(button);
+  });
+
+  function setKeyWidth(element, width) {
+    element.style.setProperty('--layout-lab-key-width', `${width}`);
+  }
+
+  function renderKey(item) {
+    const element = document.createElement('div');
+    element.className = `layout-lab__key${item?.label === '' ? ' layout-lab__key--center' : ''}`;
+    setKeyWidth(element, item?.width || 1);
+
+    if (!item || item.ghost) {
+      element.classList.add('layout-lab__key--ghost');
+      element.setAttribute('aria-hidden', 'true');
+      return element;
+    }
+
+    element.dataset.code = item.code;
+    element.title = item.hardwareOnly ? `${item.label} (hardware-only)` : item.code;
+    element.textContent = item.label;
+    if (item.hardwareOnly) element.classList.add('layout-lab__key--hardware');
+    if (item.rowSpan) element.style.gridRow = `span ${item.rowSpan}`;
+    return element;
+  }
+
+  function renderRows(block) {
+    const blockElement = document.createElement('div');
+    blockElement.className = 'layout-lab__block';
+    block.rows.forEach((row) => {
+      const rowElement = document.createElement('div');
+      rowElement.className = 'layout-lab__row';
+      row.forEach((item) => rowElement.appendChild(renderKey(item)));
+      blockElement.appendChild(rowElement);
+    });
+    return blockElement;
+  }
+
+  function renderNumpad(block) {
+    const blockElement = document.createElement('div');
+    blockElement.className = 'layout-lab__numpad';
+    const coordinates = [
+      [1, 1], [1, 2], [1, 3], [1, 4],
+      [2, 1], [2, 2], [2, 3], [2, 4],
+      [3, 1], [3, 2], [3, 3],
+      [4, 1], [4, 2], [4, 3], [4, 4],
+      [5, 1], [5, 3],
+    ];
+    block.keys.forEach((item, index) => {
+      const element = renderKey(item);
+      const [row, column] = coordinates[index];
+      element.style.gridRow = `${row}${item.rowSpan ? ` / span ${item.rowSpan}` : ''}`;
+      element.style.gridColumn = `${column}${item.width > 1 ? ` / span ${item.width}` : ''}`;
+      blockElement.appendChild(element);
+    });
+    return blockElement;
+  }
+
+  function renderLayout() {
+    board.innerHTML = '';
+    board.dataset.layout = currentLayout;
+    const upperRow = document.createElement('div');
+    upperRow.className = 'layout-lab__upper-row';
+    const numpadRow = document.createElement('div');
+    numpadRow.className = 'layout-lab__numpad-row';
+
+    layouts[currentLayout].blocks.forEach((block) => {
+      if (block.type === 'gutter') {
+        const gutter = document.createElement('div');
+        gutter.className = 'layout-lab__gutter';
+        upperRow.appendChild(gutter);
+      } else if (block.type === 'rows') {
+        upperRow.appendChild(renderRows(block));
+      } else {
+        numpadRow.appendChild(renderNumpad(block));
+      }
+    });
+    board.appendChild(upperRow);
+    if (numpadRow.childElementCount > 0) board.appendChild(numpadRow);
+
+    testedByLayout[currentLayout].forEach((code) => {
+      board.querySelector(`[data-code="${CSS.escape(code)}"]`)?.classList.add('layout-lab__key--tested');
+    });
+  }
+
+  function updateStats() {
+    layoutLabel.textContent = layouts[currentLayout].label;
+    testedLabel.textContent = String(testedByLayout[currentLayout].size);
+    totalLabel.textContent = String(totalByLayout[currentLayout]);
+  }
+
+  function switchLayout(layout) {
+    releaseAll();
+    currentLayout = layout;
+    toggle.querySelectorAll('button').forEach((button) => {
+      button.classList.toggle('layout-lab__toggle-button--active', button.dataset.layout === currentLayout);
+    });
+    renderLayout();
+    updateStats();
+    updateDiagnostics();
+  }
+
+  function releaseAll() {
+    pressedCodes.forEach((code) => {
+      board.querySelector(`[data-code="${CSS.escape(code)}"]`)?.classList.remove('layout-lab__key--pressed');
+    });
+    pressedCodes.clear();
+    updateDiagnostics();
+  }
+
+  function updateDiagnostics() {
+    const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const seconds = String(elapsed % 60).padStart(2, '0');
+    totalPresses.textContent = String(keysPressed);
+    issueCount.textContent = String(stuckEvents);
+    maxRollover.textContent = String(maxSimultaneous);
+    inputLatency.textContent = latencySamples.length
+      ? `${Math.round(latencySamples.reduce((sum, sample) => sum + sample, 0) / latencySamples.length)} ms`
+      : '—';
+    heldKeys.textContent = pressedCodes.size ? [...pressedCodes].join(', ') : 'None';
+    durationLabel.textContent = `${minutes}:${seconds}`;
+  }
+
+  function eventLabel(event) {
+    return event.code === 'Space' ? 'Space' : event.code.replace(/^(Key|Digit)/, '');
+  }
+
+  window.addEventListener('keydown', (event) => {
+    if (paused) return;
+    const element = board.querySelector(`[data-code="${CSS.escape(event.code)}"]`);
+    if (!element) return;
+    event.preventDefault();
+    if (pressedCodes.has(event.code)) {
+      stuckEvents += 1;
+      updateDiagnostics();
+      return;
+    }
+    if (lastEventAt && event.timeStamp > lastEventAt) {
+      const interval = event.timeStamp - lastEventAt;
+      if (interval < 2000) latencySamples = [...latencySamples, interval].slice(-32);
+    }
+    lastEventAt = event.timeStamp;
+    keysPressed += 1;
+    maxSimultaneous = Math.max(maxSimultaneous, pressedCodes.size + 1);
+    element.classList.add('layout-lab__key--pressed');
+    pressedCodes.add(event.code);
+    lastLabel.textContent = event.code;
+    lastKey.textContent = eventLabel(event);
+    updateDiagnostics();
+  }, { capture: true });
+
+  window.addEventListener('keyup', (event) => {
+    const element = board.querySelector(`[data-code="${CSS.escape(event.code)}"]`);
+    if (!element) return;
+    event.preventDefault();
+    element.classList.remove('layout-lab__key--pressed');
+    element.classList.add('layout-lab__key--tested');
+    testedByLayout[currentLayout].add(event.code);
+    pressedCodes.delete(event.code);
+    updateStats();
+    updateDiagnostics();
+  }, { capture: true });
+
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAll();
+  });
+
+  resetButton.addEventListener('click', () => {
+    testedByLayout[currentLayout].clear();
+    board.querySelectorAll('.layout-lab__key--tested').forEach((element) => element.classList.remove('layout-lab__key--tested'));
+    releaseAll();
+    updateStats();
+    keysPressed = 0;
+    stuckEvents = 0;
+    maxSimultaneous = 0;
+    lastEventAt = 0;
+    latencySamples = [];
+    startedAt = Date.now();
+    lastLabel.textContent = '—';
+    lastKey.textContent = '—';
+    reportStatus.textContent = 'Run a few keys to generate a report.';
+    updateDiagnostics();
+  });
+
+  pauseButton.addEventListener('click', () => {
+    paused = !paused;
+    pauseButton.textContent = paused ? 'Resume' : 'Pause';
+    if (paused) releaseAll();
+  });
+
+  function getReport() {
+    const tested = testedByLayout[currentLayout].size;
+    return {
+      product: 'Real Keyboard Tester',
+      layout: layouts[currentLayout].label,
+      keysPressed,
+      keysTested: tested,
+      coverage: `${Math.round((tested / totalByLayout[currentLayout]) * 100)}%`,
+      maxRollover: maxSimultaneous,
+      inputLatencyMs: latencySamples.length
+        ? Math.round(latencySamples.reduce((sum, sample) => sum + sample, 0) / latencySamples.length)
+        : null,
+      stuckOrChatterEvents: stuckEvents,
+      generatedAt: new Date().toISOString(),
+    };
+  }
+
+  exportReportButton.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(getReport(), null, 2)], { type: 'application/json' }));
+    link.download = 'real-keyboard-tester-report.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+    reportStatus.textContent = 'JSON report downloaded.';
+  });
+
+  copyReportButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(getReport(), null, 2));
+      reportStatus.textContent = 'Summary copied to clipboard.';
+    } catch {
+      reportStatus.textContent = 'Clipboard unavailable. Use Export JSON instead.';
+    }
+  });
+
+  switchLayout(currentLayout);
+  updateDiagnostics();
+  window.setInterval(updateDiagnostics, 1000);
+</script>
+
+<style is:global>
+  .layout-lab {
+    min-height: 100%;
+    padding: clamp(1.5rem, 4vw, 2.5rem) 1rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  .layout-lab__shell {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+  }
+
+  .layout-lab__header {
+    margin-bottom: clamp(1rem, 2vw, 1.4rem);
+  }
+
+  .layout-lab__eyebrow {
+    margin: 0 0 0.45rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .layout-lab__title {
+    margin: 0 0 0.45rem;
+    color: var(--text);
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    letter-spacing: -0.055em;
+  }
+
+  .layout-lab__intro {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .layout-lab__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+    padding: 0.65rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--panel) 94%, var(--bg-soft));
+  }
+
+  .layout-lab__toggle {
+    display: inline-flex;
+    gap: 0.2rem;
+    flex-wrap: wrap;
+    padding: 0.18rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 0.6rem;
+    background: var(--bg-soft);
+  }
+
+  .layout-lab__toggle-button,
+  .layout-lab__reset {
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--text-muted);
+    font: 500 0.75rem/1.2 var(--font-mono);
+    cursor: pointer;
+  }
+
+  .layout-lab__toggle-button {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .layout-lab__toggle-button:hover,
+  .layout-lab__toggle-button:focus-visible,
+  .layout-lab__reset:hover,
+  .layout-lab__reset:focus-visible {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .layout-lab__toggle-button--active {
+    background: var(--accent);
+    color: var(--panel-strong);
+  }
+
+  .layout-lab__stats {
+    display: flex;
+    gap: clamp(0.65rem, 2vw, 1.15rem);
+    flex: 1 1 auto;
+    justify-content: center;
+    color: var(--text-muted);
+    font: 0.74rem/1.4 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .layout-lab__stats strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .layout-lab__stats .layout-lab__tested {
+    color: var(--success);
+  }
+
+  .layout-lab__reset {
+    padding: 0.5rem 0.65rem;
+    border-color: var(--panel-border);
+    background: var(--bg-soft);
+  }
+
+  .layout-lab__board-stage {
+    container-type: inline-size;
+    container-name: layout-lab-stage;
+    min-width: 0;
+    overflow: visible;
+    padding: clamp(0.65rem, 2.5vw, 1.35rem);
+    border: 1px solid var(--panel-border);
+    border-radius: 1rem;
+    background:
+      linear-gradient(145deg, color-mix(in srgb, var(--keyboard-frame) 92%, var(--panel) 8%), var(--keyboard-frame));
+    box-shadow: var(--shadow);
+  }
+
+  .layout-lab__board {
+    --layout-lab-unit: clamp(0.72rem, calc((100cqw - 1.4rem) / 18.6), 2.75rem);
+    --layout-lab-gap: clamp(1px, calc(var(--layout-lab-unit) * 0.1), 4px);
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    gap: clamp(0.2rem, calc(var(--layout-lab-unit) * 0.22), 0.5rem);
+    padding: clamp(0.45rem, 1vw, 0.65rem);
+    border: 1px solid color-mix(in srgb, var(--panel-border) 72%, transparent);
+    border-radius: 0.75rem;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--keyboard-deck) 96%, white 4%), var(--keyboard-deck));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+    isolation: isolate;
+  }
+
+  .layout-lab__board[data-layout="full"] {
+    --layout-lab-unit: clamp(0.72rem, calc((100cqw - 1.4rem) / 26.7), 2.75rem);
+  }
+
+  .layout-lab__board[data-layout="tkl"] {
+    --layout-lab-unit: clamp(0.78rem, calc((100cqw - 1.4rem) / 21.7), 2.75rem);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: clamp(0.65rem, 1.6vw, 1rem);
+    border: 2px solid color-mix(in srgb, var(--panel-border) 76%, var(--accent) 24%);
+    border-radius: clamp(0.85rem, 1.4vw, 1.25rem);
+    background:
+      linear-gradient(180deg, var(--keyboard-frame), var(--keyboard-deck));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--panel-border) 42%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--keyboard-deck) 92%, var(--panel-border) 8%),
+      inset 0 0 0 1px color-mix(in srgb, var(--panel-border) 64%, transparent),
+      0 0.7rem 1.5rem color-mix(in srgb, var(--text) 16%, transparent);
+  }
+
+  .layout-lab__board[data-layout="75"] {
+    --layout-lab-unit: clamp(0.9rem, calc((100cqw - 1.4rem) / 18.6), 2.75rem);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: clamp(0.6rem, 1.5vw, 0.95rem);
+    border: 2px solid color-mix(in srgb, var(--panel-border) 76%, var(--accent) 24%);
+    border-radius: clamp(0.8rem, 1.35vw, 1.15rem);
+    background: linear-gradient(180deg, var(--keyboard-frame), var(--keyboard-deck));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--panel-border) 42%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--keyboard-deck) 92%, var(--panel-border) 8%),
+      inset 0 0 0 1px color-mix(in srgb, var(--panel-border) 64%, transparent),
+      0 0.7rem 1.5rem color-mix(in srgb, var(--text) 16%, transparent);
+  }
+
+  .layout-lab__board[data-layout="65"] {
+    --layout-lab-unit: clamp(0.9rem, calc((100cqw - 1.4rem) / 18.9), 2.75rem);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: clamp(0.6rem, 1.5vw, 0.95rem);
+    border: 2px solid color-mix(in srgb, var(--panel-border) 76%, var(--accent) 24%);
+    border-radius: clamp(0.8rem, 1.35vw, 1.15rem);
+    background: linear-gradient(180deg, var(--keyboard-frame), var(--keyboard-deck));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--panel-border) 42%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--keyboard-deck) 92%, var(--panel-border) 8%),
+      inset 0 0 0 1px color-mix(in srgb, var(--panel-border) 64%, transparent),
+      0 0.7rem 1.5rem color-mix(in srgb, var(--text) 16%, transparent);
+  }
+
+  .layout-lab__board[data-layout="60"] {
+    --layout-lab-unit: clamp(0.92rem, calc((100cqw - 1.4rem) / 17.8), 2.75rem);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: clamp(0.6rem, 1.5vw, 0.95rem);
+    border: 2px solid color-mix(in srgb, var(--panel-border) 76%, var(--accent) 24%);
+    border-radius: clamp(0.8rem, 1.35vw, 1.15rem);
+    background: linear-gradient(180deg, var(--keyboard-frame), var(--keyboard-deck));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--panel-border) 42%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--keyboard-deck) 92%, var(--panel-border) 8%),
+      inset 0 0 0 1px color-mix(in srgb, var(--panel-border) 64%, transparent),
+      0 0.7rem 1.5rem color-mix(in srgb, var(--text) 16%, transparent);
+  }
+
+  .layout-lab__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-lab-gap);
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .layout-lab__upper-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(0.2rem, calc(var(--layout-lab-unit) * 0.22), 0.5rem);
+    width: 100%;
+  }
+
+  .layout-lab__numpad-row {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: clamp(0.75rem, 2vw, 1.35rem);
+    padding-top: clamp(0.65rem, 1.5vw, 1rem);
+    border-top: 1px solid color-mix(in srgb, var(--panel-border) 80%, transparent);
+  }
+
+  .layout-lab__row {
+    display: flex;
+    gap: var(--layout-lab-gap);
+    align-items: stretch;
+    min-height: var(--layout-lab-unit);
+  }
+
+  .layout-lab__gutter {
+    flex: 0 0 clamp(0.25rem, calc(var(--layout-lab-unit) * 0.42), 1.25rem);
+  }
+
+  .layout-lab__key {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: calc(var(--layout-lab-unit) * var(--layout-lab-key-width) + (var(--layout-lab-key-width) - 1) * var(--layout-lab-gap));
+    height: var(--layout-lab-unit);
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 0.2rem clamp(0.12rem, 0.38vw, 0.45rem);
+    overflow: hidden;
+    border: 1px solid var(--key-border);
+    border-bottom-width: 2px;
+    border-radius: clamp(0.18rem, 0.45vw, 0.4rem);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--key-bg) 91%, white 9%), var(--key-bg));
+    box-shadow: var(--key-shadow);
+    color: var(--key-text);
+    font: 600 clamp(0.56rem, 0.74vw, 0.78rem)/1 var(--font-mono);
+    letter-spacing: -0.03em;
+    user-select: none;
+    transition: transform 80ms ease, background 120ms ease, border-color 120ms ease;
+  }
+
+  .layout-lab__key--center {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .layout-lab__key--ghost {
+    visibility: hidden;
+  }
+
+  .layout-lab__key--hardware {
+    opacity: 0.66;
+  }
+
+  .layout-lab__key--pressed {
+    transform: translateY(2px);
+    border-color: var(--warning);
+    background: var(--warning);
+    color: var(--panel-strong);
+  }
+
+  .layout-lab__key--tested {
+    border-color: var(--success);
+    background: color-mix(in srgb, var(--success) 20%, var(--key-bg));
+    color: var(--success);
+  }
+
+  .layout-lab__key--tested.layout-lab__key--pressed {
+    border-color: var(--warning);
+    background: var(--warning);
+    color: var(--panel-strong);
+  }
+
+  .layout-lab__numpad {
+    display: grid;
+    grid-template-columns: repeat(4, var(--layout-lab-unit));
+    grid-template-rows: repeat(5, var(--layout-lab-unit));
+    gap: var(--layout-lab-gap);
+    flex: 0 0 auto;
+    align-self: flex-start;
+  }
+
+  .layout-lab__numpad .layout-lab__key {
+    width: auto;
+  }
+
+  .layout-lab__diagnostics {
+    margin-top: 1rem;
+  }
+
+  .layout-lab__live-state {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+  }
+
+  .layout-lab__live-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--panel) 88%, var(--bg-soft));
+    color: var(--text-muted);
+    font: 0.75rem/1.3 var(--font-mono);
+  }
+
+  .layout-lab__live-card strong {
+    overflow: hidden;
+    color: var(--text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .layout-lab__report {
+    margin-top: 0.65rem;
+  }
+
+  .layout-lab__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.9rem;
+    color: var(--text-muted);
+    font: 0.72rem/1.5 var(--font-mono);
+  }
+
+  .layout-lab__notes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.2rem 1rem;
+    text-align: right;
+  }
+
+  .layout-lab__fn-note {
+    color: var(--text-soft);
+  }
+
+  .layout-lab__legend {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .layout-lab__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .layout-lab__swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem;
+  }
+
+  .layout-lab__swatch--idle {
+    border: 1px solid var(--key-border);
+    background: var(--key-bg);
+  }
+
+  .layout-lab__swatch--pressed {
+    background: var(--warning);
+  }
+
+  .layout-lab__swatch--tested {
+    border: 1px solid var(--success);
+    background: color-mix(in srgb, var(--success) 20%, var(--key-bg));
+  }
+
+  @media (max-width: 720px) {
+    .layout-lab {
+      padding-inline: 0.75rem;
+    }
+
+    .layout-lab__toolbar {
+      align-items: stretch;
+    }
+
+    .layout-lab__stats {
+      order: 3;
+      width: 100%;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .layout-lab__board-stage {
+      padding: 0.55rem;
+    }
+
+    .layout-lab__board {
+      padding: 0.35rem;
+      justify-content: flex-start;
+    }
+
+    .layout-lab__key {
+      justify-content: center;
+      padding-inline: 0.08rem;
+      letter-spacing: -0.06em;
+    }
+
+    .layout-lab__notes {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .layout-lab__live-state {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .layout-lab__toolbar {
+      padding: 0.5rem;
+    }
+
+    .layout-lab__toggle {
+      width: 100%;
+    }
+
+    .layout-lab__toggle-button {
+      flex: 1 1 auto;
+      padding-inline: 0.35rem;
+    }
+
+    .layout-lab__reset {
+      width: 100%;
+    }
+
+    .layout-lab__key {
+      border-bottom-width: 1px;
+    }
+
+    .layout-lab__footer {
+      display: block;
+    }
+
+    .layout-lab__legend {
+      margin-bottom: 0.45rem;
+    }
+
+    .layout-lab__notes {
+      display: grid;
+      gap: 0.25rem;
+    }
+  }
+</style>

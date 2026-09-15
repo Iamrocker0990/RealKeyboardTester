@@ -12,12 +12,12 @@ const layoutOptions = [
 
 const keyboardLayouts = {
   ansi: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'PrtSc', 'ScrLk', 'Pause'],
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', '', 'PrtSc', 'ScrLk', 'Pause'],
     ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', '', 'Ins', 'Home', 'PgUp'],
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '', 'End', 'PgDn', 'Delete'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '', '←', '↓', '→'],
   ],
   ansi_numpad: [
     ['NumLock', '/', '*', '-'],
@@ -27,32 +27,30 @@ const keyboardLayouts = {
     ['0', '0', '.', 'Enter'],
   ],
   tkl: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', '', 'PrtSc', 'ScrLk', 'Pause'],
     ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', '', 'Ins', 'Home', 'PgUp'],
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Ctrl', '←', '↓', '→'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '', 'End', 'PgDn', 'Delete'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Ctrl', '', '←', '↓', '→'],
   ],
   compact75: [
     ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
     ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
-    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', '', 'Del'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter', '', 'PgUp'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '', '↑', 'PgDn'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '', '←', '↓', '→'],
   ],
   compact65: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
-    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl'],
+    ['Esc', '`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', '', 'Del'],
+    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter', '', 'Home'],
+    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '', '↑', 'End'],
+    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '', '←', '↓', '→'],
   ],
   compact60: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
+    ['Esc', '`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
     ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
     ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
@@ -79,6 +77,12 @@ const keyWidths: Record<string, string> = {
   Alt: 'w-16',
   Space: 'w-52',
   Delete: 'w-16',
+  Del: 'w-16',
+  Ins: 'w-16',
+  Home: 'w-16',
+  End: 'w-16',
+  PgUp: 'w-16',
+  PgDn: 'w-16',
   Return: 'w-20',
   Fn: 'w-14',
   NumLock: 'w-12',
@@ -197,7 +201,7 @@ const keyWidths: Record<string, string> = {
     PrtSc: 'PrtSc', ScrLk: 'ScrLk', Pause: 'Pause', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0',
     '-': '-', '=': '=', '`': '`', '\\': '\\', '[': '[', ']': ']', ';': ';', "'": "'", ',': ',', '.': '.', '/': '/',
     Backspace: 'Backspace', Tab: 'Tab', Caps: 'Caps', Enter: 'Enter', Shift: 'Shift', Ctrl: 'Ctrl', Win: 'Win', Alt: 'Alt', Space: 'Space', Del: 'Del',
-    Delete: 'Del', Return: 'Return', Fn: 'Fn', '⌘': '⌘', '↑': '↑', '↓': '↓', '←': '←', '→': '→', Q: 'Q', W: 'W', E: 'E', R: 'R', T: 'T', Y: 'Y', U: 'U', I: 'I', O: 'O', P: 'P',
+    Delete: 'Del', Del: 'Del', Insert: 'Ins', Ins: 'Ins', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn', Return: 'Return', Fn: 'Fn', '⌘': '⌘', '↑': '↑', '↓': '↓', '←': '←', '→': '→', Q: 'Q', W: 'W', E: 'E', R: 'R', T: 'T', Y: 'Y', U: 'U', I: 'I', O: 'O', P: 'P',
     A: 'A', S: 'S', D: 'D', F: 'F', G: 'G', H: 'H', J: 'J', K: 'K', L: 'L', Z: 'Z', X: 'X', C: 'C', V: 'V', B: 'B', N: 'N', M: 'M',
   };
 
@@ -205,7 +209,7 @@ const keyWidths: Record<string, string> = {
     Escape: 'Esc', Backquote: '`', Backspace: 'Backspace', Tab: 'Tab', Delete: 'Del', CapsLock: 'Caps', Enter: 'Enter',
     ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: 'Win', MetaRight: 'Win',
     AltLeft: 'Alt', AltRight: 'Alt', Space: 'Space', ContextMenu: 'Fn', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-    PrintScreen: 'PrtSc', ScrollLock: 'ScrLk', Pause: 'Pause',
+    PrintScreen: 'PrtSc', ScrollLock: 'ScrLk', Pause: 'Pause', Insert: 'Ins', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
     NumLock: 'NumLock', NumpadDivide: '/', NumpadMultiply: '*', NumpadSubtract: '-', NumpadAdd: '+',
     Numpad7: '7', Numpad8: '8', Numpad9: '9', Numpad4: '4', Numpad5: '5', Numpad6: '6',
     Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad0: '0', NumpadDecimal: '.',
@@ -246,8 +250,10 @@ const keyWidths: Record<string, string> = {
   function renderKeyboard() {
     const rows = keyboardLayouts[state.layout];
     const seenKeys = {};
+    const hasFunctionRow = ['ansi', 'tkl', 'compact75', 'mac'].includes(state.layout);
     let mainKeyboardHtml = rows.map((row, rowIndex) => {
       const rowHtml = row.map((key) => {
+        if (!key) return '<span class="keyboard-spacer" aria-hidden="true"></span>';
         const widthClass = keyWidths[key] || 'w-12';
         const occurrence = seenKeys[key] || 0;
         seenKeys[key] = occurrence + 1;
@@ -261,13 +267,18 @@ const keyWidths: Record<string, string> = {
         const label = labelMap[key] || key;
         return `<div class="keycap ${widthClass} ${roleClass}" data-key="${key}" data-key-id="${keyId}" aria-label="${label}" role="img">${label}</div>`;
       }).join('');
-      return `<div class="keyboard-row ${rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;
+      return `<div class="keyboard-row ${hasFunctionRow && rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;
     }).join('');
 
     surface.innerHTML = mainKeyboardHtml;
+    surface.className = `keyboard-surface layout-${state.layout}`;
 
     // Show/hide numpad container based on layout
     const numpadContainer = document.getElementById('numpad-container');
+    document.querySelector('.keyboard-column')?.classList.toggle(
+      'has-numpad',
+      state.layout === 'ansi' && Boolean(keyboardLayouts.ansi_numpad)
+    );
     if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
       numpadContainer.style.display = 'block';
       renderNumpadKeys();
@@ -362,7 +373,7 @@ const keyWidths: Record<string, string> = {
       state.stuck += 1;
     }
 
-    if (!keyboardLayouts[state.layout].flat().includes(displayKey)) state.unexpected += 1;
+    if (!keyboardLayouts[state.layout].flat().filter(Boolean).includes(displayKey)) state.unexpected += 1;
 
     renderKeyboard();
     if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
@@ -420,11 +431,11 @@ const keyWidths: Record<string, string> = {
 
   function getReport() {
     const tested = state.tested.size;
-    let totalKeys = keyboardLayouts[state.layout].flat().length;
+    let totalKeys = keyboardLayouts[state.layout].flat().filter(Boolean).length;
 
     // Include numpad keys in total count for ANSI layout
     if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
-      totalKeys += keyboardLayouts.ansi_numpad.flat().length;
+      totalKeys += keyboardLayouts.ansi_numpad.flat().filter(Boolean).length;
     }
 
     return {

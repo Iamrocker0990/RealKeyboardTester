@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import KeyboardTester from '../components/KeyboardTester.astro';
+import KeyboardLayoutTester from '../components/KeyboardLayoutTester.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import PulseGlowShowcase from '../components/PulseGlowShowcase.astro';
 
@@ -113,14 +113,33 @@ const faqs = [
           ))}
         </nav>
 
-        <div class="flex items-center gap-2">
+        <div class="header-actions">
           <LanguageSwitcher />
-          <button id="theme-toggle" type="button" class="ghost-pill theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
-            <span class="theme-icon" aria-hidden="true">☾</span>
-            <span class="theme-label">Dark mode</span>
-          </button>
-          <a id="reset-test-header" class="ghost-pill no-underline" href="#keyboard">Reset Test</a>
-          <a class="action-pill no-underline" href="#keyboard">Start Testing</a>
+          <label class="toggle-switch" aria-label="Toggle dark mode">
+            <input type="checkbox" id="theme-toggle" class="toggle-input" />
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-track-icon toggle-track-icon-sun">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M23 12h-3M4 12H1M20.5 3.5l-2 2M5.5 18.5l-2 2M20.5 20.5l-2-2M5.5 5.5l-2-2"/></g></svg>
+              </span>
+              <span class="toggle-track-icon toggle-track-icon-moon">
+                <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+              </span>
+              <span class="toggle-thumb">
+                <svg class="toggle-thumb-icon toggle-thumb-icon-sun" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="5" fill="#ffb703"/>
+                  <g stroke="#ffb703" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 1v3M12 20v3M23 12h-3M4 12H1M20.5 3.5l-2 2M5.5 18.5l-2 2M20.5 20.5l-2-2M5.5 5.5l-2-2"/>
+                  </g>
+                </svg>
+                <svg class="toggle-thumb-icon toggle-thumb-icon-moon" viewBox="0 0 24 24">
+                  <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#8ea0b8"/>
+                </svg>
+              </span>
+            </span>
+          </label>
+          <a href="#keyboard" class="action-pill no-underline header-start-testing">
+            <span>Start Testing</span>
+          </a>
         </div>
       </div>
     </header>
@@ -173,7 +192,7 @@ const faqs = [
       </section>
 
       <section id="keyboard" class="keyboard-shell scroll-mt-28">
-        <KeyboardTester />
+        <KeyboardLayoutTester />
       </section>
 
       <section id="modes" class="scroll-mt-28">
