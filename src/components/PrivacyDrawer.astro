@@ -1,0 +1,231 @@
+---
+// PrivacyDrawer.astro
+// Right-side privacy drawer opened from the trust strip and hero badge.
+// Uses a native <dialog> so focus trapping and Esc-to-close are built in.
+---
+
+<dialog id="privacy-drawer" class="privacy-drawer" aria-labelledby="privacy-drawer-title">
+  <div class="privacy-drawer-head">
+    <span class="privacy-drawer-kicker">
+      <span class="privacy-drawer-dot" aria-hidden="true"></span>
+      Privacy by design
+    </span>
+    <button type="button" class="privacy-drawer-close" data-close-privacy aria-label="Close privacy details">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <h2 id="privacy-drawer-title" class="privacy-drawer-title">Your keystrokes stay yours.</h2>
+
+  <ul class="privacy-drawer-list">
+    <li>Every key event is processed locally in your browser.</li>
+    <li>Keystrokes are never stored or sent to any server.</li>
+    <li>No account or sign-up is required to run any test.</li>
+  </ul>
+
+  <div class="privacy-drawer-verify">
+    <span class="privacy-drawer-verify-label">Verify it yourself</span>
+    <span class="privacy-drawer-verify-text">Open DevTools &rarr; Network tab and type. You&rsquo;ll see no requests.</span>
+  </div>
+
+  <a href="/privacy-policy" class="privacy-drawer-link">Read the full Privacy Policy <span aria-hidden="true">&rarr;</span></a>
+</dialog>
+
+<style>
+  .privacy-drawer {
+    position: fixed;
+    inset: 0;
+    margin: 0 0 0 auto;
+    width: min(380px, 92vw);
+    max-width: 92vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 1.5rem 1.5rem 2rem;
+    border: none;
+    border-left: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: -12px 0 40px rgba(2, 6, 23, 0.35);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .privacy-drawer[open] {
+    animation: privacy-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .privacy-drawer::backdrop {
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .privacy-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .privacy-drawer-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .privacy-drawer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+  }
+
+  .privacy-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .privacy-drawer-close:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .privacy-drawer-title {
+    margin: 0 0 1.1rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .privacy-drawer-list {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0 0 1.4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .privacy-drawer-list li {
+    position: relative;
+    padding-left: 1.5rem;
+    color: var(--text-soft);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .privacy-drawer-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  .privacy-drawer-verify {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    margin-bottom: 1.4rem;
+  }
+
+  .privacy-drawer-verify-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+
+  .privacy-drawer-verify-text {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+
+  .privacy-drawer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .privacy-drawer-link:hover {
+    text-decoration: underline;
+  }
+
+  @keyframes privacy-slide-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .privacy-drawer[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const drawer = document.getElementById('privacy-drawer') as HTMLDialogElement | null;
+  const openers = document.querySelectorAll<HTMLElement>('[data-open-privacy]');
+  const closers = document.querySelectorAll<HTMLElement>('[data-close-privacy]');
+
+  openers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (drawer && !drawer.open) drawer.showModal();
+    });
+  });
+
+  closers.forEach((btn) => {
+    btn.addEventListener('click', () => drawer?.close());
+  });
+
+  // Close only when the click lands outside the panel (i.e. on the backdrop),
+  // not when clicking the panel's own padding.
+  drawer?.addEventListener('click', (event) => {
+    if (!drawer) return;
+    const rect = drawer.getBoundingClientRect();
+    const inside =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom;
+    if (!inside) drawer.close();
+  });
+</script>

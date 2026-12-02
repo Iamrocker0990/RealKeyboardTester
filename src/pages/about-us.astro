@@ -1,0 +1,152 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalPage from '../components/LegalPage.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout
+  title="About Us — Real Keyboard Tester"
+  description="About Real Keyboard Tester, a browser-based toolkit for checking keyboard registration, switch chatter, key-event timing, and rollover."
+  currentPath="/about-us/"
+>
+  <LegalPage
+    eyebrow="About the project"
+    title="About Real Keyboard Tester"
+    introduction="A practical set of browser-based tools for seeing how a keyboard responds—whether you're checking a new board, troubleshooting an issue, or simply curious about your setup."
+  >
+    <section class="about-overview">
+      <div class="section-kicker">The toolkit</div>
+      <h2>Useful signals, right in your browser</h2>
+      <p>
+        Real Keyboard Tester brings together focused checks for key registration, input timing, repeated inputs associated with switch chatter, and simultaneous key rollover. A sound lab also lets you preview synthesized switch sounds. No separate app is needed to try the browser tools.
+      </p>
+    </section>
+
+    <section class="about-toolkit">
+      <div class="section-kicker">Explore the tools</div>
+      <h2>Four ways to inspect a keyboard</h2>
+      <div class="feature-grid">
+        <a class="feature-item" href="/">
+          <span class="feature-icon"><Icon name="keyboard" size={21} /></span>
+          <span class="feature-copy">
+            <strong>Key registration</strong>
+            <span>See which key events the browser receives as you type.</span>
+          </span>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="feature-item" href="/rollover-test">
+          <span class="feature-icon"><Icon name="gamepad" size={21} /></span>
+          <span class="feature-copy">
+            <strong>Key rollover</strong>
+            <span>Try simultaneous key presses and view what registers together.</span>
+          </span>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="feature-item" href="/typing-lab">
+          <span class="feature-icon"><Icon name="headphones" size={21} /></span>
+          <span class="feature-copy">
+            <strong>Switch sound lab</strong>
+            <span>Listen to locally synthesized switch sound profiles.</span>
+          </span>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="feature-item" href="/key-inspector">
+          <span class="feature-icon"><Icon name="binary" size={21} /></span>
+          <span class="feature-copy">
+            <strong>Key event inspector</strong>
+            <span>Inspect browser event properties for a pressed key.</span>
+          </span>
+          <span class="feature-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="about-limits">
+      <div class="section-kicker">A note on results</div>
+      <h2>Browser observations, not a hardware verdict</h2>
+      <p>
+        These tools show what a browser receives and when it receives it. Results depend on the browser, device, operating system, and keyboard setup, so they can help with basic troubleshooting but are not a complete inspection or diagnosis of the hardware.
+      </p>
+    </section>
+  </LegalPage>
+</Layout>
+
+<style>
+  .section-kicker {
+    margin-bottom: 0.6rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+  }
+
+  .feature-item {
+    display: grid;
+    grid-template-columns: 2.45rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.8rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--info-border, var(--panel-border));
+    border-radius: 9px;
+    background: var(--info-bg, var(--bg-soft));
+    color: inherit;
+    text-decoration: none !important;
+    transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+  }
+
+  .feature-item:hover,
+  .feature-item:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--info-bg, var(--bg-soft)) 80%, var(--accent) 8%);
+  }
+
+  .feature-icon {
+    display: grid;
+    width: 2.35rem;
+    height: 2.35rem;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--info-border, var(--panel-border)));
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--accent) 9%, var(--info-bg, var(--bg-soft)));
+    color: var(--accent);
+  }
+
+  .feature-copy {
+    display: grid;
+    gap: 0.28rem;
+  }
+
+  .feature-copy strong {
+    color: var(--info-text, var(--text));
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+
+  .feature-copy > span {
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.77rem;
+    line-height: 1.55;
+  }
+
+  .feature-arrow {
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 640px) {
+    .feature-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

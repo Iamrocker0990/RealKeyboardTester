@@ -1,0 +1,526 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalPage from '../components/LegalPage.astro';
+import Icon from '../components/Icon.astro';
+
+const issuesUrl = 'https://github.com/Iamrocker0990/RealKeyboardTester/issues';
+---
+
+<Layout
+  title="Contact Us — Real Keyboard Tester"
+  description="Prepare a support question, bug report, or feature request for the Real Keyboard Tester project."
+  currentPath="/contact-us/"
+>
+  <LegalPage
+    eyebrow="Project support"
+    title="Contact Us"
+    introduction="Have a question, found a bug, or want to suggest a feature? Prepare a draft here, then review and post it yourself on the project issue tracker."
+  >
+    <div class="contact-layout">
+      <aside class="contact-guidance" aria-label="Before you contact the project">
+        <div class="section-kicker">Support route</div>
+        <h2>Issues are the public contact route</h2>
+        <p>
+          There is no verified public support email or private submission service. The project's GitHub issue tracker is the available route for questions, bug reports, and feature requests.
+        </p>
+        <a
+          class="issues-link"
+          href={issuesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Visit GitHub Issues</span>
+          <Icon name="arrow-right" size={17} />
+        </a>
+
+        <div class="public-warning" role="note">
+          <span class="warning-symbol" aria-hidden="true">!</span>
+          <div>
+            <strong>GitHub issues are public</strong>
+            <p>
+              Remove your email address and other personal details before posting. Never include passwords or actual keystrokes, especially sensitive text.
+            </p>
+          </div>
+        </div>
+
+        <p class="contact-expectation">
+          This page does not submit anything. Your draft is prepared in this browser only; you choose what to copy and post.
+        </p>
+      </aside>
+
+      <section class="contact-form-panel" aria-labelledby="message-form-heading">
+        <div class="form-heading">
+          <div>
+            <div class="section-kicker">Draft builder</div>
+            <h2 id="message-form-heading">Prepare a message</h2>
+          </div>
+          <span class="local-badge"><span aria-hidden="true"></span> Local only</span>
+        </div>
+        <form id="contact-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="contact-name">Name <span>(optional)</span></label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" />
+            </div>
+            <div class="form-field">
+              <label for="contact-email">Email <span>(optional)</span></label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="contact-subject">Subject <span class="required-mark">Required</span></label>
+            <input id="contact-subject" name="subject" type="text" maxlength="120" required />
+          </div>
+
+          <div class="form-field">
+            <label for="contact-message">Message <span class="required-mark">Required</span></label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="6"
+              maxlength="3000"
+              required
+              aria-describedby="message-count"
+            ></textarea>
+            <div id="message-count" class="field-hint" aria-live="polite">0 / 3000 characters</div>
+          </div>
+
+          <button class="prepare-button" type="submit">
+            Prepare reviewable draft
+            <Icon name="arrow-right" size={17} />
+          </button>
+        </form>
+
+        <p id="form-status" class="form-status" role="status" aria-live="polite">
+          Nothing is sent when you fill out this form.
+        </p>
+
+        <div id="draft-panel" class="draft-panel" hidden>
+          <div class="draft-title-row">
+            <div>
+              <div class="section-kicker">Not sent</div>
+              <h3>Review before you copy</h3>
+            </div>
+            <button id="copy-draft" class="copy-button" type="button">
+              <Icon name="file-text" size={16} />
+              Copy draft
+            </button>
+          </div>
+          <p class="draft-reminder">
+            This draft may contain the name or email you entered. Remove any personal details you do not want visible in a public issue.
+          </p>
+          <label class="sr-only" for="issue-draft">Reviewable GitHub issue draft</label>
+          <textarea id="issue-draft" rows="10" readonly spellcheck="false"></textarea>
+          <a class="draft-issues-link" href={issuesUrl} target="_blank" rel="noopener noreferrer">
+            Open the issue tracker when you're ready
+          </a>
+        </div>
+      </section>
+    </div>
+  </LegalPage>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const status = document.querySelector<HTMLElement>('#form-status');
+  const draftPanel = document.querySelector<HTMLDivElement>('#draft-panel');
+  const draftField = document.querySelector<HTMLTextAreaElement>('#issue-draft');
+  const copyButton = document.querySelector<HTMLButtonElement>('#copy-draft');
+  const messageField = document.querySelector<HTMLTextAreaElement>('#contact-message');
+  const messageCount = document.querySelector<HTMLElement>('#message-count');
+
+  if (form && status && draftPanel && draftField && copyButton && messageField && messageCount) {
+    let hasPreparedDraft = false;
+
+    form.addEventListener(
+      'invalid',
+      () => {
+        status.textContent = 'Please check the required fields and correct any invalid values.';
+      },
+      true
+    );
+
+    messageField.addEventListener('input', () => {
+      messageCount.textContent = `${messageField.value.length} / 3000 characters`;
+    });
+
+    form.addEventListener('input', () => {
+      if (!hasPreparedDraft) return;
+      hasPreparedDraft = false;
+      draftPanel.hidden = true;
+      status.textContent = 'Your form changed. Prepare a new draft to include the updates. Nothing has been sent.';
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) {
+        status.textContent = 'Please check the required fields and correct any invalid values.';
+        return;
+      }
+
+      const fields = new FormData(form);
+      const name = String(fields.get('name') ?? '').trim();
+      const email = String(fields.get('email') ?? '').trim();
+      const subject = String(fields.get('subject') ?? '').trim();
+      const message = String(fields.get('message') ?? '').trim();
+      const details = [
+        name ? `Name: ${name}` : '',
+        email ? `Email: ${email}` : '',
+      ].filter(Boolean);
+
+      draftField.value = [
+        subject,
+        '',
+        message,
+        '',
+        '---',
+        'Optional details (review and remove personal information before posting):',
+        ...(details.length ? details : ['None provided']),
+      ].join('\n');
+
+      hasPreparedDraft = true;
+      draftPanel.hidden = false;
+      status.textContent = 'Draft prepared in this page only. It has not been sent; review it before copying or posting.';
+    });
+
+    copyButton.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(draftField.value);
+        status.textContent = 'Draft copied to your clipboard. It has not been sent; you still need to review and post it yourself.';
+      } catch {
+        draftField.focus();
+        draftField.select();
+        status.textContent = 'Automatic copying is unavailable. The draft is selected; copy it manually. It has not been sent.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 1.15rem;
+    align-items: start;
+  }
+
+  .contact-guidance,
+  .contact-form-panel {
+    min-width: 0;
+    padding: clamp(1.15rem, 3vw, 1.6rem);
+    border: 1px solid var(--info-border, var(--panel-border));
+    border-radius: 12px;
+    background: var(--info-card, var(--panel));
+  }
+
+  .section-kicker {
+    margin-bottom: 0.55rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .contact-layout h2,
+  .contact-layout h3 {
+    margin: 0;
+    color: var(--info-text, var(--text));
+    font-size: 1.2rem;
+    font-weight: 680;
+    letter-spacing: -0.035em;
+  }
+
+  .contact-layout h3 {
+    font-size: 0.98rem;
+  }
+
+  .contact-guidance > p,
+  .draft-reminder {
+    margin: 0.7rem 0 0;
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.83rem;
+    line-height: 1.7;
+  }
+
+  .issues-link,
+  .draft-issues-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--info-accent, var(--accent));
+    font-size: 0.82rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .issues-link {
+    margin-top: 1.15rem;
+  }
+
+  .issues-link:hover,
+  .draft-issues-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .public-warning {
+    display: grid;
+    grid-template-columns: 1.7rem minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, #f59e0b 38%, var(--info-border, var(--panel-border)));
+    border-radius: 9px;
+    background: color-mix(in srgb, #f59e0b 7%, var(--info-bg, var(--bg-soft)));
+  }
+
+  .warning-symbol {
+    display: grid;
+    width: 1.55rem;
+    height: 1.55rem;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, #f59e0b 17%, transparent);
+    color: #b45309;
+    font-weight: 800;
+  }
+
+  :global(:root[data-theme='dark']) .warning-symbol {
+    color: #fbbf24;
+  }
+
+  .public-warning strong {
+    color: var(--info-text, var(--text));
+    font-size: 0.8rem;
+  }
+
+  .public-warning p {
+    margin: 0.35rem 0 0;
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.77rem;
+    line-height: 1.65;
+  }
+
+  .contact-guidance .contact-expectation {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--info-border, var(--panel-border));
+    font-size: 0.76rem;
+  }
+
+  .form-heading,
+  .draft-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .local-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.55rem;
+    border: 1px solid var(--info-border, var(--panel-border));
+    border-radius: 6px;
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.67rem;
+    white-space: nowrap;
+  }
+
+  .local-badge span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  #contact-form {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.35rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .form-field {
+    display: grid;
+    gap: 0.42rem;
+    min-width: 0;
+  }
+
+  .form-field label {
+    color: var(--info-text, var(--text));
+    font-size: 0.76rem;
+    font-weight: 620;
+  }
+
+  .form-field label span:not(.required-mark) {
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.68rem;
+    font-weight: 450;
+  }
+
+  .required-mark {
+    margin-left: 0.3rem;
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.65rem;
+    font-weight: 450;
+  }
+
+  .form-field input,
+  .form-field textarea,
+  #issue-draft {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--info-border, var(--panel-border));
+    border-radius: 7px;
+    background: var(--info-bg, var(--bg-soft));
+    color: var(--info-text, var(--text));
+    font-size: 0.82rem;
+    line-height: 1.55;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .form-field input {
+    min-height: 42px;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .form-field textarea,
+  #issue-draft {
+    resize: vertical;
+    padding: 0.7rem;
+  }
+
+  .form-field input:focus,
+  .form-field textarea:focus,
+  #issue-draft:focus {
+    border-color: var(--info-accent, var(--accent));
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--info-accent, var(--accent)) 15%, transparent);
+  }
+
+  .form-field input:invalid:not(:placeholder-shown),
+  .form-field textarea:invalid:not(:placeholder-shown) {
+    border-color: var(--danger);
+  }
+
+  .field-hint {
+    justify-self: end;
+    color: var(--info-muted, var(--text-muted));
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+
+  .prepare-button,
+  .copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 42px;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--info-accent, var(--accent));
+    border-radius: 7px;
+    background: var(--info-accent, var(--accent));
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 650;
+    transition: background 150ms ease, transform 150ms ease;
+  }
+
+  .prepare-button {
+    justify-self: start;
+  }
+
+  .prepare-button:hover,
+  .copy-button:hover {
+    transform: translateY(-1px);
+    background: color-mix(in srgb, var(--info-accent, var(--accent)) 82%, #000);
+  }
+
+  .prepare-button:focus-visible,
+  .copy-button:focus-visible,
+  .issues-link:focus-visible,
+  .draft-issues-link:focus-visible {
+    outline: 2px solid var(--info-secondary, #702bff);
+    outline-offset: 3px;
+  }
+
+  .form-status {
+    min-height: 1.3rem;
+    margin: 0.75rem 0 0;
+    color: var(--info-muted, var(--text-muted));
+    font-size: 0.73rem;
+    line-height: 1.6;
+  }
+
+  .draft-panel {
+    margin-top: 0.85rem;
+    padding: 1rem;
+    border: 1px solid var(--info-border, var(--panel-border));
+    border-radius: 9px;
+    background: var(--info-bg, var(--bg-soft));
+  }
+
+  .copy-button {
+    min-height: 36px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .draft-reminder {
+    margin: 0.65rem 0;
+    font-size: 0.73rem;
+  }
+
+  #issue-draft {
+    min-height: 180px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .draft-issues-link {
+    margin-top: 0.75rem;
+    font-size: 0.74rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 760px) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 460px) {
+    .form-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-heading {
+      align-items: flex-start;
+    }
+  }
+</style>

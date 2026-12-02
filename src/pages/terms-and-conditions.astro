@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalPage from '../components/LegalPage.astro';
+---
+
+<Layout
+  title="Terms & Conditions — Real Keyboard Tester"
+  description="Terms for using Real Keyboard Tester, including permitted use, test limitations, availability, exports, and external links."
+  currentPath="/terms-and-conditions/"
+>
+  <LegalPage
+    eyebrow="Terms of use"
+    title="Terms & Conditions"
+    introduction="Please read these plain-language terms for using the Real Keyboard Tester site and its browser-based keyboard diagnostics."
+    sections={[
+      { id: 'acceptance', label: 'Acceptance' },
+      { id: 'permitted-use', label: 'Using the tools' },
+      { id: 'results-limits', label: 'Results & limits' },
+      { id: 'your-responsibility', label: 'Your responsibility' },
+      { id: 'availability-warranty', label: 'Availability' },
+      { id: 'exports-links', label: 'Exports & links' },
+    ]}
+  >
+    <section id="acceptance" tabindex="-1">
+      <h2 aria-label="Section 1: Acceptance">
+        <span class="section-number" aria-hidden="true">01</span>
+        <span>Acceptance</span>
+      </h2>
+      <p>
+        By accessing or using Real Keyboard Tester, you agree to these terms. If you do not agree, do not use the site. These terms apply to the website and the diagnostic tools provided through it.
+      </p>
+    </section>
+
+    <section id="permitted-use" tabindex="-1">
+      <h2 aria-label="Section 2: Using the tools">
+        <span class="section-number" aria-hidden="true">02</span>
+        <span>Using the tools</span>
+      </h2>
+      <p>
+        The tools are provided for personal keyboard checks, learning, and general troubleshooting. Use them lawfully and responsibly. Do not misuse the site, interfere with its operation, or attempt to disrupt access for other visitors.
+      </p>
+    </section>
+
+    <section id="results-limits" tabindex="-1">
+      <h2 aria-label="Section 3: Diagnostic results have limits">
+        <span class="section-number" aria-hidden="true">03</span>
+        <span>Diagnostic results have limits</span>
+      </h2>
+      <p>
+        Results are informational observations of events received by your browser. They can vary with your browser, device, operating system, keyboard connection, and test conditions. A browser-based check cannot fully inspect keyboard hardware, confirm a fault, or guarantee that a keyboard is working correctly.
+      </p>
+      <div class="legal-note">
+        <p><strong>Important:</strong> do not rely on a test result as a professional repair assessment or as the sole basis for an important decision.</p>
+      </div>
+    </section>
+
+    <section id="your-responsibility" tabindex="-1">
+      <h2 aria-label="Section 4: Your responsibility">
+        <span class="section-number" aria-hidden="true">04</span>
+        <span>Your responsibility</span>
+      </h2>
+      <p>
+        You decide whether the tools and results are appropriate for your situation and are responsible for actions you take based on them. Before sharing an exported report, review it and remove information you do not want to disclose.
+      </p>
+    </section>
+
+    <section id="availability-warranty" tabindex="-1">
+      <h2 aria-label="Section 5: Availability, warranties, and liability">
+        <span class="section-number" aria-hidden="true">05</span>
+        <span>Availability, warranties, and liability</span>
+      </h2>
+      <p>
+        The site and its features are provided on an “as available” and “as is” basis. Availability, operation, and results are not guaranteed to be uninterrupted, error-free, or suitable for every purpose. To the extent permitted by applicable law, the project disclaims implied warranties and is not liable for indirect or consequential loss arising from use of, or inability to use, the site. Nothing in these terms limits rights that cannot be limited under applicable law.
+      </p>
+    </section>
+
+    <section id="exports-links" tabindex="-1">
+      <h2 aria-label="Section 6: Exports and external links">
+        <span class="section-number" aria-hidden="true">06</span>
+        <span>Exports and external links</span>
+      </h2>
+      <p>
+        Any report you choose to export is generated in your browser. You control whether you save or share it. The site may link to third-party websites, including GitHub; their content, availability, and practices are outside the project's control, and their own terms may apply when you use them.
+      </p>
+    </section>
+  </LegalPage>
+</Layout>

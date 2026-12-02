@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalPage from '../components/LegalPage.astro';
+---
+
+<Layout
+  title="Privacy Policy — Real Keyboard Tester"
+  description="Learn how Real Keyboard Tester handles keyboard tests, browser preferences, local exports, and ordinary website requests."
+  currentPath="/privacy-policy/"
+>
+  <LegalPage
+    eyebrow="Privacy"
+    title="Privacy Policy"
+    introduction="A clear account of how browser-based keyboard checks work, what the site saves on your device, and what ordinary website requests may share."
+    sections={[
+      { id: 'keyboard-data', label: 'Test activity' },
+      { id: 'device-storage', label: 'Local storage' },
+      { id: 'cookies', label: 'Cookies' },
+      { id: 'network-requests', label: 'Network requests' },
+      { id: 'exports', label: 'Exports' },
+      { id: 'privacy-contact', label: 'Questions' },
+    ]}
+  >
+    <section id="keyboard-data" tabindex="-1">
+      <h2 aria-label="Section 1: Test activity stays in the browser">
+        <span class="section-number" aria-hidden="true">01</span>
+        <span>Test activity stays in the browser</span>
+      </h2>
+      <p>
+        The keyboard tools handle key events and calculate diagnostic results in the current browser page. The application does not send tested keystrokes or test results to its own server, and no account is required. Results held in the page are temporary and are cleared when you leave or refresh it.
+      </p>
+      <div class="legal-note">
+        <p>
+          <strong>In short:</strong> normal testing happens locally in the page. A report is created only when you choose an export or copy action.
+        </p>
+      </div>
+    </section>
+
+    <section id="device-storage" tabindex="-1">
+      <h2 aria-label="Section 2: Preferences saved on this device">
+        <span class="section-number" aria-hidden="true">02</span>
+        <span>Preferences saved on this device</span>
+      </h2>
+      <p>
+        The site uses browser local storage for interface preferences such as the selected theme, sound volume and profile, language, and animation choice. These settings remain in that browser until changed or removed; they are separate from test keystrokes and diagnostic results. You can clear them using your browser's site-data controls, though the site may return to its default settings.
+      </p>
+    </section>
+
+    <section id="cookies" tabindex="-1">
+      <h2 aria-label="Section 3: Cookies">
+        <span class="section-number" aria-hidden="true">03</span>
+        <span>Cookies</span>
+      </h2>
+      <p>
+        The application code reviewed for this policy does not set browser cookies for its core features. The website is hosted online; hosting infrastructure may use technical mechanisms outside the application code to deliver and protect the service. Check your browser's site settings for current cookie or storage information.
+      </p>
+    </section>
+
+    <section id="network-requests" tabindex="-1">
+      <h2 aria-label="Section 4: Hosting and connection hints">
+        <span class="section-number" aria-hidden="true">04</span>
+        <span>Hosting and connection hints</span>
+      </h2>
+      <p>
+        Opening the site requires a request to its web host, which may receive ordinary connection information such as your IP address and requested page under its own practices. The page also includes preconnect hints for Google Fonts origins; the current page source does not load an external font stylesheet, but a browser may begin a connection in response to those hints. If external resources are requested, their providers handle those requests under their own policies.
+      </p>
+    </section>
+
+    <section id="exports" tabindex="-1">
+      <h2 aria-label="Section 5: Exports and sharing">
+        <span class="section-number" aria-hidden="true">05</span>
+        <span>Exports and sharing</span>
+      </h2>
+      <p>
+        If you choose to download or copy a diagnostic report, it is prepared in your browser. The site does not upload the report as part of that action. You decide whether to save it or share it elsewhere; once shared, the recipient's handling applies.
+      </p>
+    </section>
+
+    <section id="privacy-contact" tabindex="-1">
+      <h2 aria-label="Section 6: Questions about privacy">
+        <span class="section-number" aria-hidden="true">06</span>
+        <span>Questions about privacy</span>
+      </h2>
+      <p>
+        For a privacy question, contact the project through its
+        <a href="https://github.com/Iamrocker0990/RealKeyboardTester/issues" target="_blank" rel="noopener noreferrer">GitHub issue tracker</a>.
+        Issues are public. Do not include passwords, personal information, or the contents of keystrokes.
+      </p>
+    </section>
+  </LegalPage>
+</Layout>

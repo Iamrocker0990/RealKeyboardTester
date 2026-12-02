@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0e17" />
+      <stop offset="50%" stop-color="#0e1526" />
+      <stop offset="100%" stop-color="#080c14" />
+    </linearGradient>
+    <linearGradient id="cyan-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#c084fc" />
+    </linearGradient>
+    <linearGradient id="key-active" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <pattern id="grid-dots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#334155" opacity="0.35" />
+    </pattern>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg-grad)" />
+  <rect width="1200" height="630" fill="url(#grid-dots)" />
+
+  <!-- Outer Ambient Glow Border -->
+  <rect x="20" y="20" width="1160" height="590" rx="24" fill="none" stroke="#1e293b" stroke-width="2" />
+  <rect x="20" y="20" width="1160" height="590" rx="24" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.25" />
+
+  <!-- Brand Badge Top -->
+  <g transform="translate(80, 75)">
+    <rect width="210" height="38" rx="19" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <circle cx="22" cy="19" r="6" fill="#10b981" filter="url(#glow)" />
+    <text x="38" y="24" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="1">100% CLIENT-SIDE</text>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="80" y="185" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5">
+    Keyboard Tester
+  </text>
+  
+  <text x="80" y="245" fill="url(#cyan-glow)" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.5">
+    Online Keyboard Tester &amp; Mechanical Switch Diagnostics
+  </text>
+
+  <text x="80" y="300" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="400">
+    Test every key online • Detect switch chatter (&lt;25ms) • Verify N-Key Rollover &amp; Latency
+  </text>
+
+  <!-- Keyboard Silhouette Graphic -->
+  <g transform="translate(80, 345)">
+    <!-- Chassis -->
+    <rect width="1040" height="175" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+
+    <!-- Row 1: Function / Number keys -->
+    <rect x="20" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="38" y="44" fill="#64748b" font-family="monospace" font-size="13">Esc</text>
+    <rect x="90" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="110" y="44" fill="#64748b" font-family="monospace" font-size="13">1</text>
+    <rect x="155" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="175" y="44" fill="#64748b" font-family="monospace" font-size="13">2</text>
+    <rect x="220" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="240" y="44" fill="#64748b" font-family="monospace" font-size="13">3</text>
+    <rect x="285" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="305" y="44" fill="#64748b" font-family="monospace" font-size="13">4</text>
+    <rect x="350" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="370" y="44" fill="#64748b" font-family="monospace" font-size="13">5</text>
+    <rect x="415" y="20" width="55" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="435" y="44" fill="#64748b" font-family="monospace" font-size="13">6</text>
+
+    <!-- Glowing WASD Cluster -->
+    <rect x="490" y="20" width="58" height="38" rx="6" fill="url(#key-active)" stroke="#7dd3fc" stroke-width="1.5" filter="url(#glow)" />
+    <text x="512" y="45" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="16">W</text>
+    
+    <rect x="425" y="68" width="58" height="38" rx="6" fill="url(#key-active)" stroke="#7dd3fc" stroke-width="1.5" />
+    <text x="449" y="93" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="16">A</text>
+    <rect x="490" y="68" width="58" height="38" rx="6" fill="url(#key-active)" stroke="#7dd3fc" stroke-width="1.5" />
+    <text x="514" y="93" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="16">S</text>
+    <rect x="555" y="68" width="58" height="38" rx="6" fill="url(#key-active)" stroke="#7dd3fc" stroke-width="1.5" />
+    <text x="578" y="93" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="16">D</text>
+
+    <!-- Spacebar -->
+    <rect x="330" y="116" width="380" height="40" rx="8" fill="url(#key-active)" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="475" y="141" fill="#ffffff" font-family="monospace" font-size="14" font-weight="600" letter-spacing="2">SPACEBAR</text>
+
+    <!-- Side Highlights -->
+    <rect x="750" y="20" width="120" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="770" y="44" fill="#10b981" font-family="monospace" font-size="13">✓ NKRO 100%</text>
+
+    <rect x="750" y="68" width="120" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="770" y="92" fill="#38bdf8" font-family="monospace" font-size="13">⚡ &lt; 1ms Latency</text>
+
+    <rect x="750" y="116" width="120" height="38" rx="6" fill="#1e293b" stroke="#334155" />
+    <text x="770" y="140" fill="#a855f7" font-family="monospace" font-size="13">🎧 MX Sound Lab</text>
+
+    <rect x="885" y="20" width="135" height="134" rx="10" fill="#0b1329" stroke="#1d4ed8" stroke-width="1" />
+    <text x="905" y="60" fill="#93c5fd" font-family="sans-serif" font-size="14" font-weight="bold">Supports:</text>
+    <text x="905" y="85" fill="#cbd5e1" font-family="sans-serif" font-size="13">• Windows &amp; Mac</text>
+    <text x="905" y="110" fill="#cbd5e1" font-family="sans-serif" font-size="13">• Chromebooks</text>
+    <text x="905" y="135" fill="#cbd5e1" font-family="sans-serif" font-size="13">• Mechanical &amp; MIDI</text>
+  </g>
+
+  <!-- Footer Branding -->
+  <text x="80" y="580" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">
+    realkeyboardtest.com • Free &amp; Private Hardware Testing Engine
+  </text>
+</svg>

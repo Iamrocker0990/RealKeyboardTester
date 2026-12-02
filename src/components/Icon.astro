@@ -1,0 +1,45 @@
+---
+import { getIconDef, type IconName } from '../scripts/icons';
+
+interface Props {
+  name: IconName;
+  size?: number | string;
+  class?: string;
+  color?: string;
+  ariaLabel?: string;
+  ariaHidden?: boolean;
+}
+
+const {
+  name,
+  size = 20,
+  class: className = '',
+  color,
+  ariaLabel,
+  ariaHidden = !ariaLabel,
+} = Astro.props;
+
+const icon = getIconDef(name);
+const width = typeof size === 'number' ? `${size}px` : size;
+const height = typeof size === 'number' ? `${size}px` : size;
+---
+
+{icon ? (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox={icon.viewBox}
+    width={width}
+    height={height}
+    fill={icon.type === 'fill' ? 'currentColor' : 'none'}
+    stroke={icon.type === 'stroke' ? 'currentColor' : 'none'}
+    stroke-width={icon.strokeWidth || undefined}
+    stroke-linecap={icon.strokeWidth ? 'round' : undefined}
+    stroke-linejoin={icon.strokeWidth ? 'round' : undefined}
+    class={`inline-block shrink-0 align-middle ${className}`}
+    style={color ? `color: ${color};` : undefined}
+    aria-hidden={ariaHidden ? 'true' : undefined}
+    aria-label={ariaLabel}
+    role={ariaLabel ? 'img' : undefined}
+    set:html={icon.body}
+  />
+) : null}

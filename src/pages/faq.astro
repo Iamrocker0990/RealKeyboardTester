@@ -1,0 +1,120 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+
+const allFaqs = [
+  {
+    category: 'Testing & Usage',
+    q: 'How do I test if all keys on my keyboard are working?',
+    a: 'Open our Virtual Keyboard Tester on the homepage. Press every key across your keyboard row by row (Esc through function keys, numbers, QWERTY rows, modifiers, arrow keys, and numpad). Every working switch will turn light blue ("Confirmed"). The counter tracks your exact coverage percentage (e.g., 104/104 keys).',
+  },
+  {
+    category: 'Hardware & Chatter',
+    q: 'How does Real Keyboard Tester detect switch chatter?',
+    a: 'Switch chatter occurs when worn-out or dirty contact leaves bounce rapidly, sending duplicate keypresses. Our engine monitors the millisecond delta between key events on the exact same switch. Any keydown event re-triggering in under 25ms without a clean press interval is flagged as switch chatter.',
+  },
+  {
+    category: 'Browser Limitations',
+    q: 'Why do some keys like F5, F11, or Ctrl+W behave differently?',
+    a: 'Web browsers reserve certain system hotkeys for native functions (e.g., F5 refreshes the tab, F11 toggles fullscreen, Ctrl+W closes the window, Cmd+Q quits on Mac). While our engine uses event.preventDefault() to intercept most inputs, browsers strictly protect specific system shortcuts for security reasons.',
+  },
+  {
+    category: 'Operating Systems',
+    q: 'How do I test an Apple Mac keyboard layout?',
+    a: 'Select the "Apple Mac Layout" option in the layout selector dropdown. In Mac mode, Windows keys correspond to the ⌘ Command key, Alt maps to ⌥ Option, and Delete functions as the macOS Backspace key.',
+  },
+  {
+    category: 'Operating Systems',
+    q: 'Can I test a keyboard on a Chromebook?',
+    a: 'Yes. Chromebook keyboards use standard USB and Bluetooth HID signals. The top function row functions normally, and the Search/Launcher key corresponds to the Meta/Win key.',
+  },
+  {
+    category: 'Privacy & Security',
+    q: 'Does this site send my keystrokes to a server or store passwords?',
+    a: 'Never. Real Keyboard Tester runs 100% client-side inside your local browser runtime. There are no server endpoints recording keystrokes, no database logs, and no analytics tracking what you type. All diagnostic data is destroyed the moment you refresh or close the tab unless you explicitly click "Export JSON Proof".',
+  },
+  {
+    category: 'Gaming & Performance',
+    q: 'What is the latency difference between Bluetooth, 2.4GHz, and Wired?',
+    a: 'Standard Bluetooth 4.0/5.0 has a polling rate of 125Hz–133Hz, resulting in 7.5ms–8ms baseline input delay. Dedicated 2.4GHz wireless dongles (e.g., Razer HyperSpeed, Logitech Lightspeed) poll at 1,000Hz (1ms delay), which is identical to high-end wired USB-C connections.',
+  },
+  {
+    category: 'Testing & Usage',
+    q: 'What is the fastest way to reset a test session?',
+    a: 'You can click the "Reset Test" button in the header or on the keyboard tester, or press the Esc key on your keyboard to instantly clear all confirmed keys.',
+  },
+];
+---
+
+<Layout
+  title="Keyboard Tester FAQ — Online Keyboard Testing & Hardware Troubleshooting"
+  description="Frequently asked questions about online keyboard testing, diagnosing mechanical switch chatter, Mac and Chromebook keyboard layouts, and privacy."
+  keywords="keyboard tester, keyboard tester online, online keyboard tester, chromebook keyboard tester, mac keyboard tester, keyboard tester mac, keyboard tester website, mechanical keyboard tester"
+  currentPath="/faq"
+  faqSchema={allFaqs}
+>
+  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+
+  <section class="py-8">
+    <div class="eyebrow mb-3">
+      <span class="eyebrow-dot"></span>
+      <span>Help Center &bull; Technical Specifications</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+      Frequently Answered Questions
+    </h1>
+    <p class="text-[var(--text-soft)] text-base max-w-2xl mt-2 leading-relaxed">
+      Concise, accurate technical guidance on keyboard testing, switch diagnostics, browser shortcuts, and privacy verification.
+    </p>
+
+    <!-- Search filter -->
+    <div class="mt-6 max-w-md">
+      <input
+        type="search"
+        id="faq-search-input"
+        class="w-full px-4 py-2.5 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)] text-[var(--text)] text-sm focus:border-[var(--accent)] outline-none"
+        placeholder="Filter questions (e.g. chatter, mac, privacy)..."
+        aria-label="Filter FAQ questions"
+      />
+    </div>
+  </section>
+
+  <!-- FAQ List -->
+  <section class="space-y-4 mb-12" id="faq-container">
+    {allFaqs.map((faq) => (
+      <details class="faq-item faq-card" data-category={faq.category}>
+        <summary class="flex items-center justify-between cursor-pointer p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)]">
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)] block mb-0.5">{faq.category}</span>
+            <span class="font-bold text-sm sm:text-base text-[var(--text)]">{faq.q}</span>
+          </div>
+          <span class="faq-plus text-lg text-[var(--text-muted)] font-mono ml-4">+</span>
+        </summary>
+        <div class="p-4 pt-2 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed bg-[var(--bg-soft)] rounded-b-xl border-x border-b border-[var(--panel-border)] -mt-1">
+          {faq.a}
+        </div>
+      </details>
+    ))}
+  </section>
+
+  <!-- Bottom Ad Slot -->
+  <AdSlot slot="bottom" className="my-8" />
+</Layout>
+
+<script>
+  const searchInput = document.getElementById('faq-search-input') as HTMLInputElement;
+  const faqCards = document.querySelectorAll('.faq-card');
+
+  searchInput?.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase().trim();
+
+    faqCards.forEach((card) => {
+      const text = card.textContent?.toLowerCase() || '';
+      if (!query || text.includes(query)) {
+        (card as HTMLElement).style.display = 'block';
+      } else {
+        (card as HTMLElement).style.display = 'none';
+      }
+    });
+  });
+</script>

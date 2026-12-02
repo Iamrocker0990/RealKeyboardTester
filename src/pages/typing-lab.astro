@@ -1,0 +1,358 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+
+const switchSpecs = [
+  {
+    name: 'Cherry MX Blue',
+    type: 'Clicky & Tactile',
+    force: '50 cN (60 cN peak)',
+    travel: '2.2mm pre / 4.0mm total',
+    sound: 'Loud, crisp tactile snap',
+    bestFor: 'Typists, programmers, deliberate keypress confirmation',
+    color: '#0070f3',
+  },
+  {
+    name: 'Cherry MX Red',
+    type: 'Smooth Linear',
+    force: '45 cN',
+    travel: '2.0mm pre / 4.0mm total',
+    sound: 'Quiet, soft bottom-out thock',
+    bestFor: 'Fast-paced FPS gaming, double-tapping, streaming',
+    color: '#ee0000',
+  },
+  {
+    name: 'Cherry MX Brown',
+    type: 'Gentle Tactile',
+    force: '45 cN (55 cN peak)',
+    travel: '2.0mm pre / 4.0mm total',
+    sound: 'Medium tactile thock (office-friendly)',
+    bestFor: 'Hybrid gaming and office typing, quiet environments',
+    color: '#8b5a2b',
+  },
+  {
+    name: 'Cherry MX Black',
+    type: 'Heavy Linear',
+    force: '60 cN',
+    travel: '2.0mm pre / 4.0mm total',
+    sound: 'Deep, dampened mechanical thock',
+    bestFor: 'Heavy-handed typists, preventing accidental misclicks',
+    color: '#171717',
+  },
+];
+---
+
+<Layout
+  title="Mechanical Keyboard Tester & Sound Lab — Switch Acoustics & Typing Test"
+  description="Interactive mechanical keyboard tester with switch sound simulation. Test typing speed and acoustics for Cherry MX Blue, Red, Brown, and Black switches."
+  keywords="keyboard tester typing, mechanical keyboard tester, online keyboard tester, keyboard sound simulator, typing test with switch sounds"
+  currentPath="/typing-lab"
+>
+  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+
+  <!-- Page Header -->
+  <section class="py-8">
+    <div class="eyebrow mb-3">
+      <span class="eyebrow-dot"></span>
+      <span>Procedural Web Audio Engine &bull; Zero Audio Lag</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+      Mechanical Typing &amp; Switch Sound Lab
+    </h1>
+    <p class="text-[var(--text-soft)] text-base max-w-2xl mt-2 leading-relaxed">
+      Experience true mechanical switch acoustics in your browser. Choose switch profiles, toggle haptic sounds, and test your typing speed with real-time WPM and accuracy metrics.
+    </p>
+  </section>
+
+  <!-- Interactive Sound & Typing Stage -->
+  <section class="grid gap-8 lg:grid-cols-[1fr_320px] mb-12">
+    <!-- Left: Typing Editor -->
+    <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-6 shadow-[var(--shadow)]">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5 pb-4 border-b border-[var(--panel-border)]">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Switch Acoustics</span>
+          <div class="text-lg font-bold text-[var(--text)] mt-0.5" id="active-profile-name">Cherry MX Blue (Clicky)</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggle-sound-mute" class="ghost-pill" type="button">
+            <span id="sound-mute-icon">🔊</span>
+            <span id="sound-mute-label">Sound On</span>
+          </button>
+          <button id="reset-typing-session" class="ghost-pill" type="button">Reset Practice</button>
+        </div>
+      </div>
+
+      <!-- Practice Text Display & Input Area -->
+      <div class="space-y-4">
+        <div class="p-4 rounded-xl bg-[var(--bg-soft)] border border-[var(--panel-border)] text-sm sm:text-base leading-relaxed text-[var(--text-soft)] select-none" id="prompt-display">
+          The quick brown fox jumps over the lazy dog. Precision mechanical switches deliver tactile feedback and satisfying acoustic resonance with every clean keystroke.
+        </div>
+
+        <textarea
+          id="typing-input"
+          class="w-full h-36 p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)] text-[var(--text)] font-mono text-base focus:border-[var(--accent)] outline-none resize-none leading-relaxed"
+          placeholder="Click here and begin typing to hear the switches..."
+          aria-label="Typing practice input"
+        ></textarea>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <span>Tip: Keep sound enabled for real-time acoustic feedback</span>
+        <span id="char-counter">0 characters</span>
+      </div>
+    </div>
+
+    <!-- Right: Switch Selector & Live Telemetry -->
+    <div class="flex flex-col gap-6">
+      <!-- Switch Profiles -->
+      <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Select Switch Profile</h2>
+        <div class="grid gap-2">
+          <button type="button" class="switch-opt-btn active" data-switch="blue">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">Cherry MX Blue</span>
+              <span class="text-xs text-[var(--accent)] font-mono">Clicky</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mt-1">Sharp click leaf + medium thock</p>
+          </button>
+
+          <button type="button" class="switch-opt-btn" data-switch="red">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">Cherry MX Red</span>
+              <span class="text-xs text-red-500 font-mono">Linear</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mt-1">Smooth stroke + quiet bottom out</p>
+          </button>
+
+          <button type="button" class="switch-opt-btn" data-switch="brown">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">Cherry MX Brown</span>
+              <span class="text-xs text-amber-600 font-mono">Tactile</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mt-1">Tactile bump without loud click</p>
+          </button>
+
+          <button type="button" class="switch-opt-btn" data-switch="black">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">Cherry MX Black</span>
+              <span class="text-xs text-slate-400 font-mono">Heavy</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mt-1">Stiff linear + deep heavy thock</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Typing Stats -->
+      <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Live Performance</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-[var(--bg-soft)] text-center">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Speed</span>
+            <div id="stat-wpm" class="text-2xl font-bold font-mono text-[var(--accent)] mt-1">0</div>
+            <span class="text-[10px] text-[var(--text-muted)]">WPM</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--bg-soft)] text-center">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Accuracy</span>
+            <div id="stat-acc" class="text-2xl font-bold font-mono text-emerald-500 mt-1">100%</div>
+            <span class="text-[10px] text-[var(--text-muted)]">Precision</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--bg-soft)] text-center">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Keys Pressed</span>
+            <div id="stat-keys" class="text-xl font-bold font-mono text-[var(--text)] mt-1">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--bg-soft)] text-center">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Max Streak</span>
+            <div id="stat-streak" class="text-xl font-bold font-mono text-amber-500 mt-1">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mid-Page Ad Slot -->
+  <AdSlot slot="inline" className="my-8" />
+
+  <!-- Switch Technical Reference Matrix -->
+  <section class="mb-14">
+    <div class="section-header">
+      <div class="card-kicker">Hardware Specifications</div>
+      <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">Mechanical Switch Comparison Reference</h2>
+      <p class="text-sm text-[var(--text-soft)] mt-1">Technical specifications and recommended usage for popular mechanical switch profiles.</p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mt-6">
+      {switchSpecs.map((sw) => (
+        <div class="p-5 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-3 h-3 rounded-full" style={`background: ${sw.color}`}></span>
+              <h3 class="font-bold text-base text-[var(--text)]">{sw.name}</h3>
+            </div>
+            <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-[var(--bg-soft)] text-[var(--text-soft)] mb-3">{sw.type}</span>
+
+            <div class="space-y-2 text-xs text-[var(--text-soft)]">
+              <div>
+                <strong class="text-[var(--text)]">Actuation Force:</strong> {sw.force}
+              </div>
+              <div>
+                <strong class="text-[var(--text)]">Travel Distance:</strong> {sw.travel}
+              </div>
+              <div>
+                <strong class="text-[var(--text)]">Acoustics:</strong> {sw.sound}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[var(--panel-border)] text-xs text-[var(--text-muted)]">
+            <strong class="text-[var(--text)]">Best For:</strong> {sw.bestFor}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Bottom Ad Slot -->
+  <AdSlot slot="bottom" className="my-8" />
+</Layout>
+
+<style>
+  .switch-opt-btn {
+    text-align: left;
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .switch-opt-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .switch-opt-btn.active {
+    background: var(--panel);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+</style>
+
+<script>
+  import { soundEngine, type SwitchProfile } from '../scripts/sound-engine';
+
+  const typingInput = document.getElementById('typing-input') as HTMLTextAreaElement;
+  const promptDisplay = document.getElementById('prompt-display') as HTMLElement;
+  const activeProfileName = document.getElementById('active-profile-name') as HTMLElement;
+  const soundMuteBtn = document.getElementById('toggle-sound-mute') as HTMLButtonElement;
+  const soundMuteIcon = document.getElementById('sound-mute-icon') as HTMLElement;
+  const soundMuteLabel = document.getElementById('sound-mute-label') as HTMLElement;
+  const resetBtn = document.getElementById('reset-typing-session') as HTMLButtonElement;
+
+  const statWpm = document.getElementById('stat-wpm') as HTMLElement;
+  const statAcc = document.getElementById('stat-acc') as HTMLElement;
+  const statKeys = document.getElementById('stat-keys') as HTMLElement;
+  const statStreak = document.getElementById('stat-streak') as HTMLElement;
+  const charCounter = document.getElementById('char-counter') as HTMLElement;
+
+  const switchButtons = document.querySelectorAll('.switch-opt-btn');
+
+  const typingState = {
+    startTime: null as number | null,
+    totalKeys: 0,
+    errors: 0,
+    currentStreak: 0,
+    maxStreak: 0,
+  };
+
+  // Sound switch profile handling
+  switchButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const profile = btn.getAttribute('data-switch') as SwitchProfile;
+      if (profile) {
+        soundEngine.setProfile(profile);
+        const nameMap: Record<string, string> = {
+          blue: 'Cherry MX Blue (Clicky)',
+          red: 'Cherry MX Red (Linear)',
+          brown: 'Cherry MX Brown (Tactile)',
+          black: 'Cherry MX Black (Heavy)',
+        };
+        if (activeProfileName) activeProfileName.textContent = nameMap[profile] || profile;
+        soundEngine.playKeySound('Space', profile);
+      }
+    });
+  });
+
+  // Sound Mute Toggle
+  const syncMuteUI = () => {
+    const isMuted = soundEngine.getMuted();
+    if (soundMuteIcon) soundMuteIcon.textContent = isMuted ? '🔇' : '🔊';
+    if (soundMuteLabel) soundMuteLabel.textContent = isMuted ? 'Sound Off' : 'Sound On';
+  };
+
+  soundMuteBtn?.addEventListener('click', () => {
+    soundEngine.toggleMute();
+    syncMuteUI();
+  });
+  window.addEventListener('sound-state-change', syncMuteUI);
+  syncMuteUI();
+
+  // Typing logic & acoustics
+  typingInput?.addEventListener('keydown', (e) => {
+    soundEngine.playKeySound(e.key);
+
+    if (!typingState.startTime && e.key.length === 1) {
+      typingState.startTime = Date.now();
+    }
+  });
+
+  typingInput?.addEventListener('input', () => {
+    const text = typingInput.value;
+    const prompt = promptDisplay.textContent || '';
+    typingState.totalKeys = text.length;
+
+    if (charCounter) charCounter.textContent = `${text.length} characters`;
+
+    // Compute accuracy
+    let correct = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === prompt[i]) {
+        correct++;
+        typingState.currentStreak++;
+        typingState.maxStreak = Math.max(typingState.maxStreak, typingState.currentStreak);
+      } else {
+        typingState.currentStreak = 0;
+      }
+    }
+
+    const accuracy = text.length > 0 ? Math.round((correct / text.length) * 100) : 100;
+
+    // Compute WPM
+    let wpm = 0;
+    if (typingState.startTime) {
+      const elapsedMinutes = Math.max((Date.now() - typingState.startTime) / 60000, 0.05);
+      wpm = Math.round((text.length / 5) / elapsedMinutes);
+    }
+
+    if (statWpm) statWpm.textContent = String(wpm);
+    if (statAcc) statAcc.textContent = `${accuracy}%`;
+    if (statKeys) statKeys.textContent = String(typingState.totalKeys);
+    if (statStreak) statStreak.textContent = String(typingState.maxStreak);
+  });
+
+  // Reset
+  resetBtn?.addEventListener('click', () => {
+    if (typingInput) typingInput.value = '';
+    typingState.startTime = null;
+    typingState.totalKeys = 0;
+    typingState.currentStreak = 0;
+    typingState.maxStreak = 0;
+    if (statWpm) statWpm.textContent = '0';
+    if (statAcc) statAcc.textContent = '100%';
+    if (statKeys) statKeys.textContent = '0';
+    if (statStreak) statStreak.textContent = '0';
+    if (charCounter) charCounter.textContent = '0 characters';
+    typingInput?.focus();
+  });
+</script>

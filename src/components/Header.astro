@@ -1,0 +1,1062 @@
+---
+import Icon from './Icon.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import type { IconName } from '../scripts/icons';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: IconName;
+  desc: string;
+}
+
+const navItems: NavItem[] = [
+  { label: 'Tester', href: '/', icon: 'keyboard', desc: 'Virtual Keyboard Tester' },
+  { label: 'Sound Lab', href: '/typing-lab', icon: 'headphones', desc: 'Typing Speed Test' },
+  { label: 'Rollover', href: '/rollover-test', icon: 'gamepad', desc: 'NKRO & Gaming Chords' },
+  { label: 'Inspector', href: '/key-inspector', icon: 'binary', desc: 'Developer Keycode Tool' },
+  { label: 'Guides', href: '/guides', icon: 'book', desc: 'Repair & Cleaning Fixes' },
+  { label: 'FAQ', href: '/faq', icon: 'help', desc: 'Answers & Privacy' },
+];
+
+const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? currentPath.slice(0, -1) : currentPath;
+---
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <!-- Brand -->
+    <a href="/" class="brand-link inline-flex items-center gap-2.5 no-underline">
+      <img
+        class="brand-logo"
+        src="/favicon-96x96.png?v=20261130-2"
+        alt="Real Keyboard Tester Logo"
+        width="32"
+        height="32"
+        decoding="async"
+      />
+      <span class="brand-name">
+        <span class="brand-name-full">Real Keyboard Tester</span>
+        <span class="brand-name-short">Keyboard Tester</span>
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="nav-list desktop-nav" aria-label="Main navigation">
+      {navItems.map((item) => {
+        const isActive = normalizedPath === item.href || (item.href !== '/' && normalizedPath.startsWith(item.href));
+        return (
+          <a
+            href={item.href}
+            class={`nav-link ${isActive ? 'active' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-controls">
+      <!-- Sound Control Dropdown -->
+      <div class="sound-dropdown-wrap" id="header-sound-wrapper">
+        <button
+          id="header-sound-toggle"
+          type="button"
+          class="ghost-pill sound-toggle-btn"
+          aria-label="Key sound volume controls"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="header-sound-dropdown"
+          title="Adjust key sound volume"
+        >
+          <span class="sound-icon" aria-hidden="true">🔊</span>
+          <span class="sound-label hidden md:inline">Sound</span>
+          <svg
+            class="sound-chevron"
+            viewBox="0 0 16 16"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+
+        <div
+          id="header-sound-dropdown"
+          class="sound-dropdown"
+          role="dialog"
+          aria-label="Key sound volume"
+          hidden
+        >
+          <div class="sound-dropdown-header">
+            <span class="sound-dropdown-title">Key Volume</span>
+            <span id="header-volume-value" class="sound-volume-badge">60%</span>
+          </div>
+
+          <div class="sound-volume-controls">
+            <button
+              id="header-volume-down"
+              type="button"
+              class="sound-step-btn"
+              aria-label="Decrease key volume"
+              title="Decrease volume"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 8h10" />
+              </svg>
+            </button>
+
+            <input
+              id="header-volume-slider"
+              type="range"
+              class="sound-volume-slider"
+              min="0"
+              max="100"
+              step="5"
+              value="60"
+              aria-label="Key sound volume percentage"
+            />
+
+            <button
+              id="header-volume-up"
+              type="button"
+              class="sound-step-btn"
+              aria-label="Increase key volume"
+              title="Increase volume"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3v10M3 8h10" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="sound-dropdown-footer">
+            <button
+              id="header-sound-mute"
+              type="button"
+              class="sound-footer-btn"
+              aria-pressed="false"
+            >
+              <span class="sound-mute-icon" aria-hidden="true">🔇</span>
+              <span class="sound-mute-text">Mute</span>
+            </button>
+            <button
+              id="header-sound-test"
+              type="button"
+              class="sound-footer-btn"
+              title="Preview key click sound"
+            >
+              <span aria-hidden="true">⌨</span>
+              <span>Test Key</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <LanguageSwitcher />
+
+      <!-- Theme Toggle -->
+      <button
+        id="theme-toggle"
+        type="button"
+        class="ghost-pill theme-toggle"
+        aria-label="Switch dark/light mode"
+        title="Switch theme"
+      >
+        <span class="theme-icon" aria-hidden="true">☾</span>
+        <span class="theme-label hidden md:inline">Dark</span>
+      </button>
+
+      <!-- Mobile Hamburger Button -->
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="mobile-menu-btn"
+        aria-label="Open mobile menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <svg class="hamburger-svg" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" class="line-top"></line>
+          <line x1="3" y1="12" x2="21" y2="12" class="line-mid"></line>
+          <line x1="3" y1="18" x2="21" y2="18" class="line-bot"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Overlay & Panel -->
+  <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
+    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
+    
+    <aside class="mobile-nav-content" aria-label="Mobile navigation menu">
+      <!-- Drawer Header -->
+      <div class="mobile-nav-header">
+        <div class="flex items-center gap-2">
+          <img
+            class="brand-logo-sm"
+            src="/favicon-96x96.png?v=20261130-2"
+            alt="Real Keyboard Tester Logo"
+            width="26"
+            height="26"
+            decoding="async"
+          />
+          <span class="font-bold text-sm tracking-tight text-[var(--text)]">Navigation</span>
+        </div>
+        <button id="mobile-menu-close" type="button" class="drawer-close-btn" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Links List -->
+      <nav class="mobile-nav-links" aria-label="Mobile site links">
+        {navItems.map((item) => {
+          const isActive = normalizedPath === item.href || (item.href !== '/' && normalizedPath.startsWith(item.href));
+          return (
+            <a
+              href={item.href}
+              class={`mobile-nav-link ${isActive ? 'active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <span class="mobile-link-icon" aria-hidden="true">{item.icon}</span>
+              <div class="mobile-link-text">
+                <span class="mobile-link-title">{item.label}</span>
+                <span class="mobile-link-desc">{item.desc}</span>
+              </div>
+              {isActive && <span class="mobile-link-active-dot" aria-hidden="true"></span>}
+            </a>
+          );
+        })}
+      </nav>
+
+      <!-- Drawer Footer Controls -->
+      <div class="mobile-nav-footer">
+        <div class="drawer-quick-actions">
+          <!-- Drawer Sound Toggle -->
+          <button id="drawer-sound-toggle" type="button" class="drawer-action-btn">
+            <span class="drawer-sound-icon">🔊</span>
+            <span class="drawer-sound-text">Sound: Active</span>
+          </button>
+
+          <!-- Drawer Theme Toggle -->
+          <button id="drawer-theme-toggle" type="button" class="drawer-action-btn">
+            <span class="drawer-theme-icon">☾</span>
+            <span class="drawer-theme-text">Switch Theme</span>
+          </button>
+        </div>
+
+        <div class="drawer-privacy-note">
+          <span class="privacy-dot-sm"></span>
+          <span>100% Client-Side &bull; Zero Keystroke Logging</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    border-bottom: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .site-header-inner {
+    width: min(1440px, calc(100% - 32px));
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    gap: 0.75rem;
+  }
+
+  /* Brand */
+  .brand-link {
+    color: var(--text);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-logo {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    object-fit: contain;
+  }
+
+  .brand-logo-sm {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    object-fit: contain;
+  }
+
+  .brand-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .brand-name-full {
+    display: inline;
+  }
+
+  .brand-name-short {
+    display: none;
+  }
+
+  @media (max-width: 480px) {
+    .brand-name-full {
+      display: none;
+    }
+    .brand-name-short {
+      display: inline;
+    }
+  }
+
+  /* Desktop Nav */
+  .desktop-nav {
+    display: none;
+  }
+
+  @media (min-width: 860px) {
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.25rem;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--panel-border);
+    }
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 0.75rem;
+    border-radius: 6px;
+    color: var(--text-soft);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background: var(--panel-border);
+  }
+
+  .nav-link.active {
+    color: var(--accent);
+    background: var(--panel);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Controls */
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .ghost-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ghost-pill:hover {
+    border-color: #a1a1a1;
+    transform: translateY(-1px);
+  }
+
+  /* Sound Volume Dropdown */
+  .sound-dropdown-wrap {
+    position: relative;
+  }
+
+  .sound-chevron {
+    flex-shrink: 0;
+    opacity: 0.7;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .sound-toggle-btn[aria-expanded='true'] {
+    border-color: var(--accent);
+    background: var(--bg-soft);
+  }
+
+  .sound-toggle-btn[aria-expanded='true'] .sound-chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+
+  .sound-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 248px;
+    padding: 0.85rem;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    box-shadow: var(--shadow);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .sound-dropdown[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 480px) {
+    .sound-dropdown {
+      right: -52px;
+      width: min(240px, calc(100vw - 24px));
+    }
+  }
+
+  .sound-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sound-dropdown-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .sound-volume-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+  }
+
+  .sound-volume-badge.is-muted {
+    color: var(--text-muted);
+  }
+
+  .sound-volume-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sound-step-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+  }
+
+  .sound-step-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .sound-step-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .sound-step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .sound-volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--accent) 0%,
+      var(--accent) var(--vol-pct, 60%),
+      var(--panel-border) var(--vol-pct, 60%),
+      var(--panel-border) 100%
+    );
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .sound-volume-slider.is-muted {
+    opacity: 0.55;
+  }
+
+  .sound-volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .sound-volume-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+
+  .sound-volume-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .sound-dropdown-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--panel-border);
+  }
+
+  .sound-footer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 32px;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .sound-footer-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .sound-footer-btn[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Mobile Hamburger Button */
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+  }
+
+  .mobile-menu-btn:hover {
+    border-color: var(--accent);
+    background: var(--bg-soft);
+  }
+
+  .mobile-menu-btn:active {
+    transform: scale(0.95);
+  }
+
+  @media (min-width: 860px) {
+    .mobile-menu-btn {
+      display: none !important;
+    }
+  }
+
+  /* Mobile Drawer Container */
+  .mobile-nav-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0.3s ease;
+  }
+
+  .mobile-nav-drawer.is-open {
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* Backdrop */
+  .mobile-nav-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .mobile-nav-drawer.is-open .mobile-nav-backdrop {
+    opacity: 1;
+  }
+
+  /* Drawer Panel */
+  .mobile-nav-content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(340px, 86vw);
+    height: 100%;
+    height: 100dvh;
+    background: var(--panel);
+    border-left: 1px solid var(--panel-border);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-nav-drawer.is-open .mobile-nav-content {
+    transform: translateX(0);
+  }
+
+  /* Drawer Header */
+  .mobile-nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--panel-border);
+    flex-shrink: 0;
+  }
+
+  .drawer-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .drawer-close-btn:hover {
+    color: var(--text);
+    border-color: #a1a1a1;
+  }
+
+  /* Drawer Links */
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem;
+    flex-grow: 1;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    min-height: 48px;
+  }
+
+  .mobile-nav-link:hover {
+    background: var(--bg-soft);
+    border-color: var(--panel-border);
+  }
+
+  .mobile-nav-link.active {
+    background: var(--bg-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .mobile-link-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-link-text {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .mobile-link-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .mobile-link-desc {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .mobile-link-active-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Drawer Footer */
+  .mobile-nav-footer {
+    padding: 1.25rem;
+    border-top: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .drawer-quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .drawer-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.5rem;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+
+  .drawer-action-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .drawer-privacy-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .privacy-dot-sm {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+</style>
+
+<script>
+  import { soundEngine } from '../scripts/sound-engine';
+
+  // Sound sync across header dropdown and mobile drawer
+  const soundWrapper = document.getElementById('header-sound-wrapper');
+  const soundBtn = document.getElementById('header-sound-toggle');
+  const soundIcon = soundBtn?.querySelector('.sound-icon');
+  const soundLabel = soundBtn?.querySelector('.sound-label');
+  const soundDropdown = document.getElementById('header-sound-dropdown');
+
+  const volumeValue = document.getElementById('header-volume-value');
+  const volumeDownBtn = document.getElementById('header-volume-down') as HTMLButtonElement | null;
+  const volumeUpBtn = document.getElementById('header-volume-up') as HTMLButtonElement | null;
+  const volumeSlider = document.getElementById('header-volume-slider') as HTMLInputElement | null;
+  const soundMuteBtn = document.getElementById('header-sound-mute');
+  const soundMuteIcon = soundMuteBtn?.querySelector('.sound-mute-icon');
+  const soundMuteText = soundMuteBtn?.querySelector('.sound-mute-text');
+  const soundTestBtn = document.getElementById('header-sound-test');
+
+  const drawerSoundBtn = document.getElementById('drawer-sound-toggle');
+  const drawerSoundIcon = drawerSoundBtn?.querySelector('.drawer-sound-icon');
+  const drawerSoundText = drawerSoundBtn?.querySelector('.drawer-sound-text');
+
+  const openSoundDropdown = () => {
+    if (!soundDropdown || !soundBtn) return;
+    soundDropdown.hidden = false;
+    soundBtn.setAttribute('aria-expanded', 'true');
+  };
+
+  const closeSoundDropdown = () => {
+    if (!soundDropdown || !soundBtn) return;
+    soundDropdown.hidden = true;
+    soundBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  const toggleSoundDropdown = () => {
+    if (!soundDropdown) return;
+    if (soundDropdown.hidden) {
+      openSoundDropdown();
+    } else {
+      closeSoundDropdown();
+    }
+  };
+
+  const updateSoundUI = () => {
+    const isMuted = soundEngine.getMuted();
+    const volume = soundEngine.getVolume();
+    const pct = Math.round(volume * 100);
+    const isSilent = isMuted || pct === 0;
+
+    if (soundIcon) soundIcon.textContent = isSilent ? '🔇' : '🔊';
+    if (soundLabel) soundLabel.textContent = isMuted ? 'Muted' : 'Sound';
+
+    if (volumeValue) {
+      volumeValue.textContent = isMuted ? 'Muted' : `${pct}%`;
+      volumeValue.classList.toggle('is-muted', isSilent);
+    }
+
+    if (volumeSlider) {
+      volumeSlider.value = String(pct);
+      volumeSlider.style.setProperty('--vol-pct', `${isMuted ? 0 : pct}%`);
+      volumeSlider.classList.toggle('is-muted', isMuted);
+    }
+
+    if (volumeDownBtn) {
+      volumeDownBtn.disabled = !isMuted && pct <= 0;
+    }
+
+    if (volumeUpBtn) {
+      volumeUpBtn.disabled = !isMuted && pct >= 100;
+    }
+
+    if (soundMuteBtn) {
+      soundMuteBtn.setAttribute('aria-pressed', String(isMuted));
+    }
+    if (soundMuteIcon) soundMuteIcon.textContent = isMuted ? '🔊' : '🔇';
+    if (soundMuteText) soundMuteText.textContent = isMuted ? 'Unmute' : 'Mute';
+
+    if (drawerSoundIcon) drawerSoundIcon.textContent = isSilent ? '🔇' : '🔊';
+    if (drawerSoundText) drawerSoundText.textContent = isMuted ? 'Sound: Muted' : `Sound: ${pct}%`;
+    drawerSoundBtn?.setAttribute('aria-pressed', String(!isSilent));
+  };
+
+  soundBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleSoundDropdown();
+  });
+
+  volumeDownBtn?.addEventListener('click', () => {
+    const nextVol = soundEngine.adjustVolume(-0.1);
+    updateSoundUI();
+    if (nextVol > 0) {
+      soundEngine.playKeySound('KeyA');
+    }
+  });
+
+  volumeUpBtn?.addEventListener('click', () => {
+    soundEngine.adjustVolume(0.1);
+    updateSoundUI();
+    soundEngine.playKeySound('KeyA');
+  });
+
+  volumeSlider?.addEventListener('input', () => {
+    const nextVol = Number(volumeSlider.value) / 100;
+    soundEngine.setVolume(nextVol);
+    updateSoundUI();
+  });
+
+  volumeSlider?.addEventListener('change', () => {
+    if (!soundEngine.getMuted() && soundEngine.getVolume() > 0) {
+      soundEngine.playKeySound('KeyA');
+    }
+  });
+
+  soundMuteBtn?.addEventListener('click', () => {
+    const muted = soundEngine.toggleMute();
+    updateSoundUI();
+    if (!muted) {
+      soundEngine.playKeySound('KeyA');
+    }
+  });
+
+  soundTestBtn?.addEventListener('click', () => {
+    if (soundEngine.getMuted()) {
+      soundEngine.setMuted(false);
+    }
+    soundEngine.playKeySound('Space');
+    updateSoundUI();
+  });
+
+  drawerSoundBtn?.addEventListener('click', () => {
+    soundEngine.toggleMute();
+    updateSoundUI();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (soundDropdown && !soundDropdown.hidden && soundWrapper && !soundWrapper.contains(e.target as Node)) {
+      closeSoundDropdown();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && soundDropdown && !soundDropdown.hidden) {
+      closeSoundDropdown();
+      soundBtn?.focus();
+    }
+  });
+
+  window.addEventListener('sound-state-change', updateSoundUI);
+  updateSoundUI();
+
+  // Mobile Drawer Controller
+  const menuToggle = document.getElementById('mobile-menu-toggle');
+  const menuDrawer = document.getElementById('mobile-nav-drawer');
+  const menuBackdrop = document.getElementById('mobile-nav-backdrop');
+  const menuClose = document.getElementById('mobile-menu-close');
+  const drawerLinks = document.querySelectorAll('.mobile-nav-link');
+  const drawerThemeBtn = document.getElementById('drawer-theme-toggle');
+
+  const openDrawer = () => {
+    if (!menuDrawer) return;
+    menuDrawer.classList.add('is-open');
+    menuDrawer.setAttribute('aria-hidden', 'false');
+    menuToggle?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+  };
+
+  const closeDrawer = () => {
+    if (!menuDrawer) return;
+    menuDrawer.classList.remove('is-open');
+    menuDrawer.setAttribute('aria-hidden', 'true');
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  };
+
+  menuToggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = menuDrawer?.classList.contains('is-open');
+    if (isOpen) closeDrawer();
+    else openDrawer();
+  });
+
+  menuClose?.addEventListener('click', closeDrawer);
+  menuBackdrop?.addEventListener('click', closeDrawer);
+
+  // Close when tapping any link inside the drawer
+  drawerLinks.forEach((link) => {
+    link.addEventListener('click', closeDrawer);
+  });
+
+  // Close drawer on Escape key
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuDrawer?.classList.contains('is-open')) {
+      closeDrawer();
+      menuToggle?.focus();
+    }
+  });
+
+  // Auto-close when window expands to desktop size
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 860 && menuDrawer?.classList.contains('is-open')) {
+      closeDrawer();
+    }
+  });
+
+  // Drawer theme toggle sync with main theme button
+  drawerThemeBtn?.addEventListener('click', () => {
+    document.getElementById('theme-toggle')?.click();
+  });
+</script>

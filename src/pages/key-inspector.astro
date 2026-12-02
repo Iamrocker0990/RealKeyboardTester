@@ -1,0 +1,228 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+---
+
+<Layout
+  title="Keycode & Keyboard Event Inspector — W3C JavaScript Event Diagnostics"
+  description="Developer key inspector for W3C KeyboardEvent properties. Real-time DOM diagnostics for event.key, event.code, keyCode, location, and modifiers."
+  keywords="keyboard tester, keyboard tester website, keycode inspector, javascript keyboard event, event code keycode"
+  currentPath="/key-inspector"
+>
+  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+
+  <section class="py-8">
+    <div class="eyebrow mb-3">
+      <span class="eyebrow-dot"></span>
+      <span>Web Developer &bull; W3C KeyboardEvent Inspector</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+      Keycode &amp; Keyboard Event Inspector
+    </h1>
+    <p class="text-[var(--text-soft)] text-base max-w-2xl mt-2 leading-relaxed">
+      Real-time inspection of W3C `KeyboardEvent` telemetry for frontend developers, game programmers, and firmware modders. Press any key to inspect DOM properties and export payload JSON.
+    </p>
+  </section>
+
+  <!-- Big Active Key Card -->
+  <section class="mb-8">
+    <div class="p-8 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] text-center shadow-[var(--shadow)] flex flex-col items-center justify-center min-h-[220px]">
+      <span class="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)] mb-2">JavaScript Keycode / Which</span>
+      <div id="inspector-keycode-big" class="text-6xl sm:text-7xl font-extrabold font-mono text-[var(--accent)] tracking-tight leading-none my-2">—</div>
+      <div id="inspector-keyname-sub" class="text-lg font-semibold text-[var(--text)] mt-1">Press any key to inspect</div>
+      <div id="inspector-code-sub" class="text-xs font-mono text-[var(--text-muted)] mt-1">e.code: —</div>
+    </div>
+  </section>
+
+  <!-- Detailed Property Cards -->
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    <div class="p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)]">
+      <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-1">event.key</span>
+      <div id="field-key" class="text-xl font-bold font-mono text-[var(--text)]">—</div>
+      <span class="text-[10px] text-[var(--text-muted)] mt-1 block">Printed character or identifier</span>
+    </div>
+
+    <div class="p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)]">
+      <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-1">event.code</span>
+      <div id="field-code" class="text-xl font-bold font-mono text-[var(--text)]">—</div>
+      <span class="text-[10px] text-[var(--text-muted)] mt-1 block">Physical switch scan code</span>
+    </div>
+
+    <div class="p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)]">
+      <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-1">event.location</span>
+      <div id="field-location" class="text-xl font-bold font-mono text-[var(--text)]">—</div>
+      <span class="text-[10px] text-[var(--text-muted)] mt-1 block">0:Standard, 1:Left, 2:Right, 3:Numpad</span>
+    </div>
+
+    <div class="p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)]">
+      <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-1">event.repeat</span>
+      <div id="field-repeat" class="text-xl font-bold font-mono text-[var(--text)]">—</div>
+      <span class="text-[10px] text-[var(--text-muted)] mt-1 block">Operating system key repeat</span>
+    </div>
+  </section>
+
+  <!-- Modifiers & Event Timeline -->
+  <section class="grid gap-8 lg:grid-cols-[300px_1fr] mb-12">
+    <!-- Modifiers Status -->
+    <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-5">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Modifier Flags</h2>
+      <div class="space-y-2.5 font-mono text-xs">
+        <div class="flex justify-between items-center p-2 rounded-lg bg-[var(--bg-soft)]">
+          <span class="text-[var(--text-muted)]">Shift</span>
+          <span id="mod-shift" class="font-bold text-[var(--text-muted)]">false</span>
+        </div>
+        <div class="flex justify-between items-center p-2 rounded-lg bg-[var(--bg-soft)]">
+          <span class="text-[var(--text-muted)]">Control</span>
+          <span id="mod-ctrl" class="font-bold text-[var(--text-muted)]">false</span>
+        </div>
+        <div class="flex justify-between items-center p-2 rounded-lg bg-[var(--bg-soft)]">
+          <span class="text-[var(--text-muted)]">Alt / Option</span>
+          <span id="mod-alt" class="font-bold text-[var(--text-muted)]">false</span>
+        </div>
+        <div class="flex justify-between items-center p-2 rounded-lg bg-[var(--bg-soft)]">
+          <span class="text-[var(--text-muted)]">Meta / Cmd / Win</span>
+          <span id="mod-meta" class="font-bold text-[var(--text-muted)]">false</span>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-[var(--panel-border)]">
+        <button id="copy-json-btn" class="w-full ghost-pill text-center justify-center" type="button">Copy Event JSON</button>
+      </div>
+    </div>
+
+    <!-- Real-Time Event Stream Log -->
+    <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Event Stream History</h2>
+        <button id="clear-stream-btn" class="text-xs text-[var(--text-muted)] hover:text-[var(--accent)]" type="button">Clear</button>
+      </div>
+
+      <div id="inspector-stream" class="h-64 overflow-y-auto space-y-1.5 font-mono text-xs">
+        <div class="text-[var(--text-muted)] italic p-2">Press keys to stream keydown and keyup events...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mid-Page Ad Slot -->
+  <AdSlot slot="inline" className="my-8" />
+
+  <!-- Developer API Reference -->
+  <section class="mb-14 p-6 sm:p-8 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)]">
+    <div class="card-kicker">Web Standards</div>
+    <h2 class="text-xl font-bold tracking-tight text-[var(--text)] mt-1 mb-3">Understanding `event.code` vs `event.key`</h2>
+    <p class="text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed">
+      In modern web browsers, <code>event.code</code> represents the physical key position on a standard US QWERTY keyboard regardless of user language layout, making it the preferred property for gaming controls (WASD). Conversely, <code>event.key</code> represents the actual interpreted character produced (taking into account Shift, CapsLock, and international layouts), making it ideal for text processing and hotkeys.
+    </p>
+  </section>
+
+  <!-- Bottom Ad Slot -->
+  <AdSlot slot="bottom" className="my-8" />
+</Layout>
+
+<script>
+  import { soundEngine } from '../scripts/sound-engine';
+
+  const bigCode = document.getElementById('inspector-keycode-big');
+  const keynameSub = document.getElementById('inspector-keyname-sub');
+  const codeSub = document.getElementById('inspector-code-sub');
+
+  const fKey = document.getElementById('field-key');
+  const fCode = document.getElementById('field-code');
+  const fLoc = document.getElementById('field-location');
+  const fRep = document.getElementById('field-repeat');
+
+  const modShift = document.getElementById('mod-shift');
+  const modCtrl = document.getElementById('mod-ctrl');
+  const modAlt = document.getElementById('mod-alt');
+  const modMeta = document.getElementById('mod-meta');
+
+  const stream = document.getElementById('inspector-stream');
+  const copyBtn = document.getElementById('copy-json-btn');
+  const clearBtn = document.getElementById('clear-stream-btn');
+
+  let lastEventObject: Record<string, unknown> = {};
+
+  const locationNames = ['Standard (0)', 'Left (1)', 'Right (2)', 'Numpad (3)'];
+
+  function handleEvent(e: KeyboardEvent, type: 'keydown' | 'keyup') {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (!['F5', 'F12'].includes(e.key)) e.preventDefault?.();
+
+    if (type === 'keydown') {
+      soundEngine.playKeySound(e.key);
+    }
+
+    const keyWhich = e.which || e.keyCode;
+    if (bigCode) bigCode.textContent = String(keyWhich);
+    if (keynameSub) keynameSub.textContent = `Key: "${e.key}"`;
+    if (codeSub) codeSub.textContent = `e.code: "${e.code}"`;
+
+    if (fKey) fKey.textContent = `"${e.key}"`;
+    if (fCode) fCode.textContent = `"${e.code}"`;
+    if (fLoc) fLoc.textContent = locationNames[e.location] || String(e.location);
+    if (fRep) fRep.textContent = String(e.repeat);
+
+    const updateMod = (el: HTMLElement | null, active: boolean) => {
+      if (!el) return;
+      el.textContent = String(active);
+      el.className = active ? 'font-bold text-[var(--accent)]' : 'font-bold text-[var(--text-muted)]';
+    };
+
+    updateMod(modShift, e.shiftKey);
+    updateMod(modCtrl, e.ctrlKey);
+    updateMod(modAlt, e.altKey);
+    updateMod(modMeta, e.metaKey);
+
+    lastEventObject = {
+      type,
+      key: e.key,
+      code: e.code,
+      keyCode: keyWhich,
+      which: keyWhich,
+      location: e.location,
+      repeat: e.repeat,
+      modifiers: {
+        shift: e.shiftKey,
+        ctrl: e.ctrlKey,
+        alt: e.altKey,
+        meta: e.metaKey,
+      },
+      timeStamp: e.timeStamp,
+    };
+
+    // Append to stream
+    if (stream) {
+      const item = document.createElement('div');
+      item.className = 'flex justify-between items-center py-1 px-2 rounded bg-[var(--bg-soft)] border border-[var(--panel-border)]';
+      item.innerHTML = `
+        <span class="${type === 'keydown' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'} font-semibold">${type}</span>
+        <span>${e.code}</span>
+        <span class="text-[var(--text-muted)]">${e.key}</span>
+        <span class="text-[var(--text-muted)]">${Math.round(e.timeStamp)}ms</span>
+      `;
+      stream.prepend(item);
+      if (stream.children.length > 25) {
+        stream.removeChild(stream.lastChild!);
+      }
+    }
+  }
+
+  window.addEventListener('keydown', (e) => handleEvent(e, 'keydown'), { capture: true });
+  window.addEventListener('keyup', (e) => handleEvent(e, 'keyup'), { capture: true });
+
+  clearBtn?.addEventListener('click', () => {
+    if (stream) stream.innerHTML = '<div class="text-[var(--text-muted)] italic p-2">Stream cleared. Press keys to inspect...</div>';
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(lastEventObject, null, 2));
+      if (copyBtn) copyBtn.textContent = 'Copied JSON!';
+      setTimeout(() => {
+        if (copyBtn) copyBtn.textContent = 'Copy Event JSON';
+      }, 1500);
+    } catch {
+      alert('Could not copy JSON.');
+    }
+  });
+</script>

@@ -1,8 +1,114 @@
 ---
 import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
-const title = 'Real Keyboard Tester — Test Every Key Online';
-const description = 'Test your keyboard, detect key issues, check rollover, calibrate your layout, and enjoy a satisfying mechanical typing experience online.';
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  currentPath?: string;
+  ogImage?: string;
+  ogType?: string;
+  faqSchema?: Array<{ q: string; a: string }>;
+}
+
+const {
+  title = 'Keyboard Tester — Online Keyboard Tester for Mechanical, Mac & Chromebook',
+  description = 'Free online keyboard tester to test every key on your keyboard. Check mechanical switch chatter, key-event timing, NKRO rollover, Mac, Chromebook, and MIDI keyboards.',
+  keywords = 'keyboard tester, keyboard tester online, online keyboard tester, chromebook keyboard tester, mac keyboard tester, keyboard tester game, keyboard tester mac, keyboard tester website, midi keyboard tester, keyboard tester typing, mechanical keyboard tester',
+  currentPath = Astro.url.pathname,
+  ogImage = '/og-image.svg',
+  ogType = 'website',
+  faqSchema,
+} = Astro.props;
+
+const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://realkeyboardtest.com';
+const normalizedPath = currentPath === '/' || currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+const canonicalURL = new URL(normalizedPath, siteUrl).toString();
+const absoluteOgImage = new URL(ogImage, siteUrl).toString();
+
+// Structured Data: WebApplication Schema
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Real Keyboard Tester',
+  alternateName: [
+    'Keyboard Tester',
+    'Online Keyboard Tester',
+    'Mechanical Keyboard Tester',
+    'Mac Keyboard Tester',
+    'Chromebook Keyboard Tester',
+  ],
+  url: siteUrl,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows, macOS, ChromeOS, Linux, Android, iOS',
+  browserRequirements: 'Requires JavaScript. Requires HTML5.',
+  description: description,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  featureList: [
+    'Real-time keystroke testing for ANSI, ISO, Mac, Chromebook, and 60%/TKL layouts',
+    'Mechanical switch chatter detection (<25ms interval threshold)',
+    'N-Key Rollover (NKRO) & gaming ghosting matrix verification',
+    'Interactive mechanical switch sound simulation (Cherry MX Blue, Red, Brown, Black)',
+    '100% client-side privacy with zero server keystroke logging',
+    'Exportable JSON and text diagnostic proof certificates for warranty RMA claims',
+  ],
+};
+
+// Structured Data: WebSite Schema
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Real Keyboard Tester',
+  url: siteUrl,
+  description: 'Free, private, zero-lag browser keyboard tester and hardware diagnostics.',
+};
+
+// Structured Data: BreadcrumbList Schema
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: siteUrl,
+    },
+    ...(currentPath !== '/'
+      ? [
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: title.split('—')[0].trim(),
+            item: canonicalURL,
+          },
+        ]
+      : []),
+  ],
+};
+
+// Structured Data: FAQPage Schema
+const faqJsonLd =
+  faqSchema && faqSchema.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqSchema.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      }
+    : null;
 ---
 
 <!doctype html>
@@ -10,14 +116,66 @@ const description = 'Test your keyboard, detect key issues, check rollover, cali
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
     <meta name="description" content={description} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <meta name="author" content="Real Keyboard Tester" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta id="theme-color" name="theme-color" content="#fafafa" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:site_name" content="Real Keyboard Tester" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta property="og:image:secure_url" content={absoluteOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+    <meta name="twitter:image:alt" content={title} />
+
+    <!-- Favicon & Web App Icons -->
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=20261130-2" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261130-2" />
+    <link rel="shortcut icon" href="/favicon.ico?v=20261130-2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261130-2" />
+    <meta name="apple-mobile-web-app-title" content="Keyboard Tester" />
+    <link rel="manifest" href="/site.webmanifest?v=20261130-2" />
+    <!-- Structured Data (JSON-LD) -->
+    {currentPath !== '/' && <script type="application/ld+json" set:html={JSON.stringify(webAppSchema)} />}
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <slot />
+    
+    <Header currentPath={currentPath} />
+
+    <div class="site-shell">
+      <main id="main-content">
+        <slot />
+      </main>
+    </div>
+
+    <Footer />
+
+    <script>
+      import { initTheme } from '../scripts/theme';
+      import { initLanguage } from '../scripts/i18n';
+      initTheme();
+      initLanguage();
+    </script>
   </body>
 </html>

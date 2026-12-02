@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" role="img" aria-labelledby="banner-title banner-description">
+  <title id="banner-title">Mechanical Switch Lab — compact hero banner</title>
+  <desc id="banner-description">A light technical banner with the Mechanical Switch Lab heading on the left, three horizontal feature pills on the right, and diagnostic tool links along the bottom.</desc>
+
+  <defs>
+    <linearGradient id="canvas-wash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2f8"/>
+    </linearGradient>
+    <linearGradient id="panel-fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f9fbff"/>
+    </linearGradient>
+    <linearGradient id="title-gradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset=".56" stop-color="#0878e8"/>
+      <stop offset="1" stop-color="#7928ca"/>
+    </linearGradient>
+    <radialGradient id="blue-glow">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet-glow">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="green-glow">
+      <stop offset="0" stop-color="#34d399" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="panel-shadow" x="-.08" y="-.12" width="1.16" height="1.28" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="blur"/>
+      <feOffset dy="5" result="offset"/>
+      <feColorMatrix in="offset" type="matrix" values="0 0 0 0 0.19 0 0 0 0 0.27 0 0 0 0 0.40 0 0 0 .10 0" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <style>
+      text {
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        text-rendering: geometricPrecision;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 1.15px;
+        fill: #58677b;
+      }
+      .feature-label {
+        font-size: 14px;
+        font-weight: 600;
+        fill: #435166;
+      }
+      .tool-label {
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.45px;
+        fill: #728096;
+      }
+      .tool-text {
+        font-size: 13px;
+        font-weight: 650;
+        fill: #26364c;
+      }
+    </style>
+  </defs>
+
+  <g id="artboard-background">
+    <rect width="1440" height="420" fill="url(#canvas-wash)"/>
+    <ellipse cx="371" cy="111" rx="480" ry="260" fill="url(#blue-glow)"/>
+    <ellipse cx="1115" cy="156" rx="420" ry="248" fill="url(#violet-glow)"/>
+    <ellipse cx="1326" cy="317" rx="250" ry="170" fill="url(#green-glow)"/>
+  </g>
+
+  <g id="hero-banner-panel" filter="url(#panel-shadow)">
+    <rect x="24" y="20" width="1392" height="380" rx="24" fill="url(#panel-fill)" stroke="#dce4ef" stroke-width="1.2"/>
+    <path d="M48 20h1344a24 24 0 0 1 24 24v4H24v-4a24 24 0 0 1 24-24Z" fill="#ffffff" fill-opacity=".72"/>
+    <ellipse cx="370" cy="166" rx="410" ry="205" fill="url(#blue-glow)"/>
+    <ellipse cx="1195" cy="178" rx="320" ry="190" fill="url(#violet-glow)"/>
+    <ellipse cx="1312" cy="303" rx="230" ry="128" fill="url(#green-glow)"/>
+  </g>
+
+  <g id="headline-and-description">
+    <g id="trust-eyebrow">
+      <rect x="72" y="52" width="414" height="30" rx="15" fill="#f3f7fc" stroke="#e0e8f2"/>
+      <circle cx="91" cy="67" r="4.5" fill="#22c989"/>
+      <circle cx="91" cy="67" r="8" fill="#22c989" fill-opacity=".12"/>
+      <text class="eyebrow" x="106" y="71">100% CLIENT-SIDE  ·  REAL-TIME, IN-BROWSER DIAGNOSTICS</text>
+    </g>
+
+    <text x="72" y="139" fill="#172334" font-size="49" font-weight="750" letter-spacing="-2.45">Mechanical Switch Lab</text>
+    <text x="72" y="184" fill="url(#title-gradient)" font-size="32" font-weight="720" letter-spacing="-1.05">Hear &amp; Benchmark Every Actuation</text>
+    <text x="72" y="223" fill="#58677b" font-size="15.5" font-weight="450">Verify mechanical &amp; laptop switches, flag chatter (&lt;25ms), measure input latency,</text>
+    <text x="72" y="246" fill="#58677b" font-size="15.5" font-weight="450">and test full NKRO rollover right in your browser.</text>
+  </g>
+
+  <g id="capability-pills">
+    <g id="feature-chatter-guard">
+      <rect x="762" y="120" width="190" height="42" rx="11" fill="#f8fbff" stroke="#dce5f0"/>
+      <path d="m783 131-6 10h6l-2 9 9-12h-6l3-7Z" fill="#1688e9"/>
+      <text class="feature-label" x="799" y="146">&lt;25ms Chatter Guard</text>
+    </g>
+    <g id="feature-nkro-matrix">
+      <rect x="964" y="120" width="184" height="42" rx="11" fill="#f8fbff" stroke="#dce5f0"/>
+      <g fill="none" stroke="#6b69d6" stroke-width="1.5">
+        <rect x="980" y="131" width="7" height="7" rx="1.5"/>
+        <rect x="990" y="131" width="7" height="7" rx="1.5"/>
+        <rect x="980" y="141" width="7" height="7" rx="1.5"/>
+        <rect x="990" y="141" width="7" height="7" rx="1.5"/>
+      </g>
+      <text class="feature-label" x="1005" y="146">Full NKRO Matrix</text>
+    </g>
+    <g id="feature-web-audio">
+      <rect x="1160" y="120" width="208" height="42" rx="11" fill="#f8fbff" stroke="#dce5f0"/>
+      <path d="M1178 145v-3a7 7 0 0 1 14 0v3m-14-2h3v7h-3zm11 0h3v7h-3zm-8 9h5" fill="none" stroke="#8b55cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="feature-label" x="1200" y="146">Web Audio Switches</text>
+    </g>
+  </g>
+
+  <g id="tool-navigation" transform="translate(0 -20)">
+    <rect x="72" y="322" width="1296" height="50" rx="13" fill="#f4f7fb" fill-opacity=".94" stroke="#dce4ef"/>
+    <text class="tool-label" x="96" y="351">TOOLS</text>
+    <path d="M148 335v24" stroke="#d9e2ed" stroke-width="1"/>
+
+    <g id="tool-switch-sound-lab" transform="translate(233 0)">
+      <rect x="172" y="330" width="238" height="34" rx="9" fill="#ffffff" stroke="#dce4ef"/>
+      <text class="tool-text" x="188" y="351">Switch Sound Lab</text>
+      <path d="M389 347h-10m6-4 4 4-4 4" fill="none" stroke="#6b7b91" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="tool-nkro-matrix" transform="translate(251 0)">
+      <rect x="624" y="330" width="190" height="34" rx="9" fill="#ffffff" stroke="#dce4ef"/>
+      <text class="tool-text" x="640" y="351">NKRO Matrix</text>
+      <path d="M793 347h-10m6-4 4 4-4 4" fill="none" stroke="#6b7b91" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <g id="navigation-decoration" opacity=".8">
+      <circle cx="1323" cy="347" r="2" fill="#a5b3c5"/>
+      <circle cx="1333" cy="347" r="2" fill="#a5b3c5"/>
+      <circle cx="1343" cy="347" r="2" fill="#a5b3c5"/>
+    </g>
+  </g>
+</svg>

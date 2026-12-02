@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+
+const guides = [
+  {
+    id: 'chatter',
+    title: 'How to Fix Switch Chatter (Double-Clicking Keys) Without Soldering',
+    kicker: 'Hardware Repair',
+    summary: 'When a mechanical switch registers two or more letters when pressed once, the internal metallic leaf contact is experiencing chatter. Here is how to resolve it.',
+    steps: [
+      {
+        step: 'Step 1: Verify the Issue',
+        detail: 'Use the on-page keyboard tester to check whether the key registers repeated inputs. If the issue only happens on one specific switch, it may be hardware contact chatter rather than an operating system setting.',
+      },
+      {
+        step: 'Step 2: Dry Contact Dusting',
+        detail: 'Unplug the keyboard. Remove the keycap with a keycap puller. Depress the switch stem fully and blow compressed air directly into the cross-stem opening from multiple angles to clear micro-debris.',
+      },
+      {
+        step: 'Step 3: 99% Isopropyl Alcohol Flush',
+        detail: 'If compressed air fails, apply 2 drops of 99% Isopropyl Alcohol (do not use 70% rubbing alcohol which contains water) directly down the stem while holding it depressed. Rapidly tap the switch 50 times to wash out oxidation, then allow 20 minutes to fully evaporate.',
+      },
+      {
+        step: 'Step 4: Firmware Debounce Adjustment',
+        detail: 'If you have a QMK, VIA, or manufacturer software keyboard (Razer Synapse, Corsair iCUE, Wooting), increase the global debounce time from 2ms to 8ms-12ms. This tells the controller to ignore micro-bounces.',
+      },
+    ],
+  },
+  {
+    id: 'sticky',
+    title: 'How to Unstick Sticky Keys from Spills or Residue',
+    kicker: 'Switch Maintenance',
+    summary: 'Liquid spills (soda, coffee, beer) leave syrup residue inside the slider rails, causing the key to return slowly or stay stuck down.',
+    steps: [
+      {
+        step: 'Step 1: Immediate Disconnection',
+        detail: 'Immediately unplug the keyboard to prevent electrical shorts across traces. Do not plug it back in until completely dry.',
+      },
+      {
+        step: 'Step 2: Keycap Bath',
+        detail: 'Remove affected keycaps and soak them in warm soapy water for 15 minutes. Wipe clean and dry completely.',
+      },
+      {
+        step: 'Step 3: Switch Housing Rail Cleaning',
+        detail: 'Using a cotton swab dipped in 99% isopropyl alcohol, clean around the perimeter of the switch stem. Press down and release repeatedly until the spring action returns to its natural snap.',
+      },
+    ],
+  },
+  {
+    id: 'nkro',
+    title: 'NKRO vs 6KRO: Why Keyboards Ghost and How Diodes Prevent It',
+    kicker: 'Hardware Architecture',
+    summary: 'Understanding matrix limits, anti-ghosting diodes, and legacy USB HID endpoints.',
+    steps: [
+      {
+        step: 'The USB HID Bottleneck (6KRO)',
+        detail: 'Legacy USB specifications allocate an 8-byte report format: 1 modifier byte, 1 reserved byte, and exactly 6 keycode slots. Keyboards that comply with strict legacy BIOS mode can only transmit 6 simultaneous keys.',
+      },
+      {
+        step: 'How Modern NKRO Bypasses the Limit',
+        detail: 'True NKRO keyboards simulate a multi-device composite HID endpoint or use a full bitmask report (128 bits for 128 keys), allowing every key on the board to be sent simultaneously.',
+      },
+      {
+        step: 'Why Anti-Ghosting Diodes Matter',
+        detail: 'Without a small diode on every switch, current flows backwards through shared row/column lines when 3 keys form a rectangular intersection, creating a phantom "ghost" key. Mechanical boards solve this by putting a 1N4148 diode on every single switch.',
+      },
+    ],
+  },
+  {
+    id: 'layouts',
+    title: 'ANSI vs ISO Keyboard Layouts: Physical Differences Explained',
+    kicker: 'Layout Reference',
+    summary: 'The critical hardware differences between North American (ANSI) and European / International (ISO) keyboard formats.',
+    steps: [
+      {
+        step: '1. The Enter / Return Key',
+        detail: 'ANSI keyboards have a horizontal rectangular 1-row Enter key (2.25u width). ISO keyboards use a tall, inverted-L shaped 2-row Enter key (1.25u top, 1.5u bottom).',
+      },
+      {
+        step: '2. The Left Shift Key',
+        detail: 'ANSI has a wide 2.25u Left Shift key. ISO splits Left Shift into a shorter 1.25u key plus an additional dedicated key for backslash or extra language characters (total 105 keys vs 104 keys).',
+      },
+      {
+        step: '3. Right Alt vs AltGr',
+        detail: 'ISO keyboards replace the right Alt key with "AltGr" (Alternate Graphic), which acts as Ctrl+Alt combined to access third and fourth level symbols like €, @, and £.',
+      },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Keyboard Repair & Switch Maintenance Guides — Fix Chatter & Clean Keys"
+  description="Actionable guides for fixing mechanical keyboard switch chatter, cleaning sticky keys with 99% isopropyl alcohol, and understanding NKRO anti-ghosting matrices."
+  keywords="mechanical keyboard tester, keyboard repair guide, fix switch chatter, keyboard tester website, clean keyboard switches, nkro vs 6kro"
+  currentPath="/guides"
+>
+  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+
+  <section class="py-8">
+    <div class="eyebrow mb-3">
+      <span class="eyebrow-dot"></span>
+      <span>Hardware Diagnostics &bull; Step-By-Step Troubleshooting</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+      Keyboard Repair &amp; Hardware Guides
+    </h1>
+    <p class="text-[var(--text-soft)] text-base max-w-2xl mt-2 leading-relaxed">
+      Practical, no-fluff solutions for common hardware faults, switch chatter, sticky stems, and matrix limitations.
+    </p>
+  </section>
+
+  <!-- Guides List -->
+  <section class="space-y-10 mb-12">
+    {guides.map((guide) => (
+      <article id={guide.id} class="p-6 sm:p-8 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] shadow-[var(--shadow)] scroll-mt-24">
+        <div class="card-kicker">{guide.kicker}</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-[var(--text)] mt-1 mb-2">{guide.title}</h2>
+        <p class="text-sm text-[var(--text-soft)] leading-relaxed mb-6">{guide.summary}</p>
+
+        <div class="space-y-4">
+          {guide.steps.map((st) => (
+            <div class="p-4 rounded-xl bg-[var(--bg-soft)] border border-[var(--panel-border)]">
+              <h3 class="font-bold text-sm text-[var(--text)] mb-1">{st.step}</h3>
+              <p class="text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed">{st.detail}</p>
+            </div>
+          ))}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- Bottom Ad Slot -->
+  <AdSlot slot="bottom" className="my-8" />
+</Layout>

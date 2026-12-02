@@ -1,252 +1,359 @@
 ---
 import Numpad from './Numpad.astro';
-
-const layoutOptions = [
-  { id: 'ansi', name: 'ANSI / Full Size' },
-  { id: 'tkl', name: 'TKL / 87-key' },
-  { id: 'compact75', name: '75%' },
-  { id: 'compact65', name: '65%' },
-  { id: 'compact60', name: '60%' },
-  { id: 'mac', name: 'Mac' },
-];
-
-const keyboardLayouts = {
-  ansi: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'PrtSc', 'ScrLk', 'Pause'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
-  ],
-  ansi_numpad: [
-    ['NumLock', '/', '*', '-'],
-    ['7', '8', '9', '+'],
-    ['4', '5', '6', '+'],
-    ['1', '2', '3', 'Enter'],
-    ['0', '0', '.', 'Enter'],
-  ],
-  tkl: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Ctrl', '←', '↓', '→'],
-  ],
-  compact75: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Del'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
-    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl', '←', '↓', '→'],
-  ],
-  compact65: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
-    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl'],
-  ],
-  compact60: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Backspace'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
-    ['Ctrl', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl'],
-  ],
-  mac: [
-    ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-    ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Delete'],
-    ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
-    ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Return'],
-    ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
-    ['Fn', 'Ctrl', 'Alt', '⌘', 'Space', '⌘', 'Alt', '←', '↑', '↓', '→'],
-  ],
-};
-
-const keyWidths: Record<string, string> = {
-  Backspace: 'w-28',
-  Tab: 'w-16',
-  Caps: 'w-20',
-  Enter: 'w-24',
-  Shift: 'w-24',
-  Ctrl: 'w-16',
-  Win: 'w-16',
-  Alt: 'w-16',
-  Space: 'w-52',
-  Delete: 'w-16',
-  Return: 'w-20',
-  Fn: 'w-14',
-  NumLock: 'w-12',
-  '/': 'w-12',
-  '*': 'w-12',
-  '-': 'w-12',
-  '+': 'w-12 row-span-2',
-  '.': 'w-12',
-};
+import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-layouts';
 ---
-<div class="main-card">
+
+<div class="main-card keyboard-studio-card" id="keyboard-stage">
   <div class="card-topbar">
-    <div>
-      <div class="card-kicker">Keyboard test</div>
+    <div class="card-title-group">
+      <div class="card-kicker-row">
+        <span class="studio-live-dot" aria-hidden="true"></span>
+        <span class="card-kicker">Interactive Studio</span>
+      </div>
+      <h2 class="text-xl font-bold tracking-tight">Mechanical &amp; Laptop Keyboard Tester</h2>
     </div>
     <div class="card-controls">
-      <label class="sr-only" for="layout-select">Layout</label>
-      <select id="layout-select" class="layout-select">
+      <label class="sr-only" for="layout-select">Keyboard Layout</label>
+      <select id="layout-select" class="layout-select" aria-label="Select Keyboard Layout">
         {layoutOptions.map((option) => <option value={option.id}>{option.name}</option>)}
       </select>
-      <button id="reset-keyboard" type="button" class="ghost-pill">Reset</button>
+      <button id="reset-keyboard" type="button" class="ghost-pill" title="Reset all key states (Shortcut: Esc + Shift)">Reset Test</button>
       <button id="pause-keyboard" type="button" class="ghost-pill">Pause</button>
-    </div>
-  </div>
-
-  <div class="card-header">
-    <div>
-      <div class="card-kicker">Live diagnostics</div>
-      <h2 class="card-title">Real-time keyboard state</h2>
     </div>
   </div>
 
   <div class="status-bar" aria-live="polite">
     <div class="status-chip">
-      <div class="label">Keys pressed</div>
+      <div class="label">Keys Tested</div>
       <div id="total-presses" class="value">0</div>
     </div>
     <div class="status-chip">
-      <div class="label">Stuck keys</div>
+      <div class="label">Switch Chatter / Sticky</div>
       <div id="issue-count" class="value">0</div>
     </div>
     <div class="status-chip">
-      <div class="label">N-key rollover</div>
+      <div class="label">N-Key Rollover (Peak)</div>
       <div id="max-rollover" class="value">0</div>
     </div>
     <div class="status-chip">
-      <div class="label">Input latency</div>
+      <div class="label" title="Average time between consecutive key presses in this session. This is the interval between your keystrokes, not hardware or USB polling latency.">Avg key interval</div>
       <div id="input-latency" class="value">—</div>
     </div>
   </div>
 
   <div class="keyboard-stage">
     <div class="keyboard-column">
-      <div class="keyboard-surface" id="keyboard-surface" aria-label="Keyboard visualizer" aria-live="polite"></div>
-
-      <div id="numpad-container" class="numpad-container" style="display: none;">
-        <Numpad />
+      <div class="keyboard-chassis-wrap">
+        <div class="keyboard-bezel-bar" aria-hidden="true">
+          <div class="bezel-brand">
+            <span class="bezel-badge" id="bezel-badge">RKT-104</span>
+            <span class="bezel-sub">Full-Matrix Key Diagnostics</span>
+          </div>
+          <div class="bezel-leds">
+            <span class="bezel-led"><span class="led-dot led-active"></span>PWR</span>
+            <span class="bezel-led"><span id="led-active" class="led-dot"></span>ACT</span>
+          </div>
+        </div>
+        <div class="keyboard-surface" id="keyboard-surface" aria-label="Keyboard visualizer; scroll horizontally to view all keys" aria-live="polite" tabindex="0"></div>
       </div>
     </div>
 
     <aside class="side-stack">
-      <div class="side-box">
-        <div class="label">Currently held</div>
-        <div id="held-keys" class="value">None</div>
+      <div class="side-box side-box-featured">
+        <div class="label">Currently Held</div>
+        <div id="held-keys" class="value text-accent font-mono">None</div>
       </div>
-      <div class="side-box">
-        <div class="label">Last key</div>
-        <div id="last-key" class="value">—</div>
+      <div class="side-metrics-pair">
+        <div class="side-box">
+          <div class="label">Last Key</div>
+          <div id="last-key" class="value font-mono">—</div>
+        </div>
+        <div class="side-box">
+          <div class="label">Session Timer</div>
+          <div id="duration-label" class="value font-mono">00:00</div>
+        </div>
       </div>
-      <div class="side-box">
-        <div class="label">Session duration</div>
-        <div id="duration-label" class="value">00:00</div>
+      <div class="side-box side-box-activity">
+        <div class="side-box-header">
+          <div class="label">Recent Key Activity</div>
+          <span id="recent-count" class="recent-badge">0 events</span>
+        </div>
+        <div id="recent-keys-list" class="recent-keys-list" aria-live="polite">
+          <span class="recent-empty">Press any key to inspect recent inputs</span>
+        </div>
       </div>
     </aside>
   </div>
 
+  <div id="numpad-stage" class="numpad-stage">
+    <div id="numpad-container" class="numpad-container">
+      <Numpad />
+    </div>
+    <div class="numpad-companion-card">
+      <div class="companion-top">
+        <div>
+          <div class="card-kicker">Board Coverage &amp; Shortcuts</div>
+          <div class="companion-headline"><span id="coverage-percent">0%</span> Verified (<span id="coverage-fraction">0 / 104</span> keys)</div>
+        </div>
+        <span class="recent-badge" id="coverage-layout-badge">ANSI 104</span>
+      </div>
+      <div class="coverage-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="coverage-progressbar">
+        <div class="coverage-fill" id="coverage-fill" style="width: 0%"></div>
+      </div>
+      <div class="next-untested" id="next-untested" aria-live="polite">
+        <span class="next-untested-label">Next untested</span>
+        <span class="next-untested-keys" id="next-untested-keys">—</span>
+      </div>
+      <div class="companion-shortcuts">
+        <div class="shortcut-item">
+          <span class="shortcut-label">Reset session</span>
+          <kbd class="shortcut-kbd">Esc + Shift</kbd>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Test any key</span>
+          <span class="shortcut-val">Press or Click</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Chatter threshold</span>
+          <span class="shortcut-val">&lt; 25 ms bounce</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-label">Rollover matrix</span>
+          <span class="shortcut-val">Full NKRO chord</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="legend" aria-label="Key state legend">
-    <span class="legend-item"><span class="legend-swatch" style="background:#3b3f46"></span>Idle</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-pressed-bg)"></span>Pressed</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-confirmed-bg)"></span>Confirmed</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Stuck / chatter</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-bg)"></span>Idle</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-pressed-bg)"></span>Pressed (Held)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--key-confirmed-bg)"></span>Confirmed (Tested)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Chatter / Double-Fire</span>
   </div>
 
   <div class="report-bar">
     <div>
-      <div class="card-kicker">Session summary</div>
-      <div id="report-status" class="report-status" aria-live="polite">Run a few keys to generate a report.</div>
+      <div class="card-kicker">Diagnostic Export</div>
+      <div id="report-status" class="report-status" aria-live="polite">Press keys across your keyboard to create a diagnostic report.</div>
     </div>
     <div class="card-controls">
-      <button id="copy-report" type="button" class="ghost-pill">Copy summary</button>
-      <button id="export-report" type="button" class="action-pill">Export JSON</button>
+      <button id="copy-report" type="button" class="ghost-pill">Copy Summary</button>
+      <button id="export-report" type="button" class="action-pill">Export diagnostic report</button>
     </div>
   </div>
 </div>
 
-<script define:vars={{ keyboardLayouts, keyWidths }}>
-  // Initialize state and DOM references
-  const state = {
-    layout: 'ansi',
-    keysPressed: 0,
-    active: new Set(),
-    tested: new Set(),
-    suppressedAltGraphCtrl: false,
-    clicked: new Set(),
-    startedAt: Date.now(),
-    maxSimultaneous: 0,
-    stuck: 0,
-    paused: false,
-    lastEventAt: 0,
-    latencySamples: [],
-    unexpected: 0,
+<script>
+  import { soundEngine } from '../scripts/sound-engine';
+  import { keyboardLayouts, keyWidths, layoutKeyCount } from '../scripts/keyboard-layouts';
+
+  // Dedicated Numpad Code Mapping - Separate from regular number row keys
+  const numpadCodeMap: Record<string, { id: string; label: string }> = {
+    NumLock: { id: 'NumLock', label: 'NumLock' },
+    NumpadDivide: { id: 'NumpadDivide', label: 'Num /' },
+    NumpadMultiply: { id: 'NumpadMultiply', label: 'Num *' },
+    NumpadSubtract: { id: 'NumpadSubtract', label: 'Num -' },
+    NumpadAdd: { id: 'NumpadAdd', label: 'Num +' },
+    NumpadEnter: { id: 'NumpadEnter', label: 'Num Enter' },
+    NumpadDecimal: { id: 'NumpadDecimal', label: 'Num .' },
+    Numpad0: { id: 'Numpad0', label: 'Num 0' },
+    Numpad1: { id: 'Numpad1', label: 'Num 1' },
+    Numpad2: { id: 'Numpad2', label: 'Num 2' },
+    Numpad3: { id: 'Numpad3', label: 'Num 3' },
+    Numpad4: { id: 'Numpad4', label: 'Num 4' },
+    Numpad5: { id: 'Numpad5', label: 'Num 5' },
+    Numpad6: { id: 'Numpad6', label: 'Num 6' },
+    Numpad7: { id: 'Numpad7', label: 'Num 7' },
+    Numpad8: { id: 'Numpad8', label: 'Num 8' },
+    Numpad9: { id: 'Numpad9', label: 'Num 9' },
   };
 
-  const labelMap = {
+  const labelMap: Record<string, string> = {
     Esc: 'Esc', F1: 'F1', F2: 'F2', F3: 'F3', F4: 'F4', F5: 'F5', F6: 'F6', F7: 'F7', F8: 'F8', F9: 'F9', F10: 'F10', F11: 'F11', F12: 'F12',
     PrtSc: 'PrtSc', ScrLk: 'ScrLk', Pause: 'Pause', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '0': '0',
-    '-': '-', '=': '=', '`': '`', '\\': '\\', '[': '[', ']': ']', ';': ';', "'": "'", ',': ',', '.': '.', '/': '/',
-    Backspace: 'Backspace', Tab: 'Tab', Caps: 'Caps', Enter: 'Enter', Shift: 'Shift', Ctrl: 'Ctrl', Win: 'Win', Alt: 'Alt', Space: 'Space', Del: 'Del',
-    Delete: 'Del', Return: 'Return', Fn: 'Fn', '⌘': '⌘', '↑': '↑', '↓': '↓', '←': '←', '→': '→', Q: 'Q', W: 'W', E: 'E', R: 'R', T: 'T', Y: 'Y', U: 'U', I: 'I', O: 'O', P: 'P',
+    '-': '-', '=': '=', '`': '`', '\\': '\\', '[': '[', ']': ']', ';': ';', "'": "'", ',': ',', '.': '.', '/': '/', '#': '#',
+    Backspace: 'Backspace', Tab: 'Tab', Caps: 'Caps', Enter: 'Enter', Shift: 'Shift', Ctrl: 'Ctrl', Win: 'Win', Alt: 'Alt', AltGr: 'AltGr', Space: 'Space', Del: 'Del',
+    Delete: 'Del', Return: 'Return', Menu: 'Menu', '⌘': '⌘', '↑': '↑', '↓': '↓', '←': '←', '→': '→', Q: 'Q', W: 'W', E: 'E', R: 'R', T: 'T', Y: 'Y', U: 'U', I: 'I', O: 'O', P: 'P',
     A: 'A', S: 'S', D: 'D', F: 'F', G: 'G', H: 'H', J: 'J', K: 'K', L: 'L', Z: 'Z', X: 'X', C: 'C', V: 'V', B: 'B', N: 'N', M: 'M',
+    Insert: 'Ins', Home: 'Home', PageUp: 'PgUp', End: 'End', PageDown: 'PgDn',
   };
 
-  const codeMap = {
+  const mainCodeMap: Record<string, string> = {
     Escape: 'Esc', Backquote: '`', Backspace: 'Backspace', Tab: 'Tab', Delete: 'Del', CapsLock: 'Caps', Enter: 'Enter',
     ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: 'Win', MetaRight: 'Win',
-    AltLeft: 'Alt', AltRight: 'Alt', Space: 'Space', ContextMenu: 'Fn', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+    AltLeft: 'Alt', AltRight: 'Alt', AltGraph: 'AltGr', Space: 'Space', ContextMenu: 'Menu', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
     PrintScreen: 'PrtSc', ScrollLock: 'ScrLk', Pause: 'Pause',
-    NumLock: 'NumLock', NumpadDivide: '/', NumpadMultiply: '*', NumpadSubtract: '-', NumpadAdd: '+',
-    Numpad7: '7', Numpad8: '8', Numpad9: '9', Numpad4: '4', Numpad5: '5', Numpad6: '6',
-    Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad0: '0', NumpadDecimal: '.',
+    Insert: 'Ins', Home: 'Home', PageUp: 'PgUp', End: 'End', PageDown: 'PgDn',
+    Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5', Digit6: '6', Digit7: '7', Digit8: '8', Digit9: '9', Digit0: '0',
+    Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
   };
 
-  const keyMap = {
-    Meta: 'Win',
-    AltGraph: 'Alt',
-    Fn: 'Fn',
-    Function: 'Fn',
-  };
-
-  const sideIndexMap = {
+  const sideIndexMap: Record<string, number> = {
     ShiftLeft: 0, ShiftRight: 1, ControlLeft: 0, ControlRight: 1,
     AltLeft: 0, AltRight: 1, MetaLeft: 0, MetaRight: 1,
   };
 
-  function getEventKey(event) {
-    const label = codeMap[event.code] || keyMap[event.key] || (event.key.length === 1 ? event.key.toUpperCase() : event.key || event.code || 'Key');
+  function getEventKey(event: KeyboardEvent): { id: string; label: string; isNumpad: boolean } {
+    // 1. Check if it's a dedicated Numpad key
+    if (numpadCodeMap[event.code]) {
+      return {
+        ...numpadCodeMap[event.code],
+        isNumpad: true,
+      };
+    }
+
+    if (event.location === 3 || event.code.startsWith('Numpad')) {
+      return {
+        id: event.code,
+        label: `Num ${event.key}`,
+        isNumpad: true,
+      };
+    }
+
+    // 2. Main keyboard key
+    const label = mainCodeMap[event.code] || (event.key.length === 1 ? event.key.toUpperCase() : event.key || event.code || 'Key');
     const sideIndex = sideIndexMap[event.code];
     return {
       id: `${label}:${sideIndex === undefined ? 0 : sideIndex}`,
       label,
+      isNumpad: false,
     };
   }
 
-  const surface = document.getElementById('keyboard-surface');
-  const layoutSelect = document.getElementById('layout-select');
-  const totalPresses = document.getElementById('total-presses');
-  const issueCount = document.getElementById('issue-count');
-  const maxRollover = document.getElementById('max-rollover');
-  const durationLabel = document.getElementById('duration-label');
-  const inputLatency = document.getElementById('input-latency');
-  const heldKeys = document.getElementById('held-keys');
-  const lastKey = document.getElementById('last-key');
-  const reportStatus = document.getElementById('report-status');
+  const modifierKeys = new Set([
+    'Esc', 'Tab', 'Caps', 'Shift', 'Ctrl', 'Win', 'Alt', 'AltGr', 'Menu',
+    'Backspace', 'Delete', 'Enter', 'Return', 'Del', 'PrtSc', 'ScrLk', 'Pause', '⌘',
+    '↑', '↓', '←', '→', 'Ins', 'Home', 'PgUp', 'End', 'PgDn',
+  ]);
+  const accentKeys = new Set(['Esc', 'Enter', 'Return']);
+  const homingKeys = new Set(['F', 'J']);
+
+  // State
+  const state = {
+    layout: 'ansi',
+    keysPressed: 0,
+    active: new Set<string>(),
+    tested: new Set<string>(),
+    chattered: new Set<string>(),
+    recentKeys: [] as Array<{ label: string; isChatter: boolean }>,
+    startedAt: Date.now(),
+    maxSimultaneous: 0,
+    chatterCount: 0,
+    paused: false,
+    lastEventAt: 0,
+    latencySamples: [] as number[],
+    keyReleaseTimes: new Map<string, number>(),
+  };
+  const pressedCodes = new Set<string>();
+
+  const surface = document.getElementById('keyboard-surface') as HTMLElement;
+  const layoutSelect = document.getElementById('layout-select') as HTMLSelectElement;
+  const totalPresses = document.getElementById('total-presses') as HTMLElement;
+  const issueCount = document.getElementById('issue-count') as HTMLElement;
+  const maxRollover = document.getElementById('max-rollover') as HTMLElement;
+  const durationLabel = document.getElementById('duration-label') as HTMLElement;
+  const inputLatency = document.getElementById('input-latency') as HTMLElement;
+  const heldKeys = document.getElementById('held-keys') as HTMLElement;
+  const lastKey = document.getElementById('last-key') as HTMLElement;
+  const reportStatus = document.getElementById('report-status') as HTMLElement;
+  const ledActive = document.getElementById('led-active') as HTMLElement | null;
+  const recentKeysList = document.getElementById('recent-keys-list') as HTMLElement | null;
+  const recentCount = document.getElementById('recent-count') as HTMLElement | null;
+  const coveragePercentEl = document.getElementById('coverage-percent') as HTMLElement | null;
+  const coverageFractionEl = document.getElementById('coverage-fraction') as HTMLElement | null;
+  const coverageFillEl = document.getElementById('coverage-fill') as HTMLElement | null;
+  const coverageProgressbar = document.getElementById('coverage-progressbar') as HTMLElement | null;
+  const coverageLayoutBadge = document.getElementById('coverage-layout-badge') as HTMLElement | null;
+  const bezelBadge = document.getElementById('bezel-badge') as HTMLElement | null;
+  const nextUntestedKeys = document.getElementById('next-untested-keys') as HTMLElement | null;
+
+  const shiftedSymbols: Record<string, string> = {
+    '`': '~',
+    '1': '!',
+    '2': '@',
+    '3': '#',
+    '4': '$',
+    '5': '%',
+    '6': '^',
+    '7': '&',
+    '8': '*',
+    '9': '(',
+    '0': ')',
+    '-': '_',
+    '=': '+',
+    '[': '{',
+    ']': '}',
+    '\\': '|',
+    ';': ':',
+    "'": '"',
+    ',': '<',
+    '.': '>',
+    '/': '?',
+    'a': 'A',
+    'b': 'B',
+    'c': 'C',
+    'd': 'D',
+    'e': 'E',
+    'f': 'F',
+    'g': 'G',
+    'h': 'H',
+    'i': 'I',
+    'j': 'J',
+    'k': 'K',
+    'l': 'L',
+    'm': 'M',
+    'n': 'N',
+    'o': 'O',
+    'p': 'P',
+    'q': 'Q',
+    'r': 'R',
+    's': 'S',
+    't': 'T',
+    'u': 'U',
+    'v': 'V',
+    'w': 'W',
+    'x': 'X',
+    'y': 'Y',
+    'z': 'Z',
+  };
+
+  function setShiftActive(active: boolean) {
+    if (surface) surface.classList.toggle('shift-active', active);
+  }
+
+  function renderRecentKeys() {
+    if (recentCount) {
+      recentCount.textContent = `${state.keysPressed} ${state.keysPressed === 1 ? 'event' : 'events'}`;
+    }
+    if (!recentKeysList) return;
+    if (!state.recentKeys.length) {
+      recentKeysList.innerHTML = '<span class="recent-empty">Press any key to inspect recent inputs</span>';
+      return;
+    }
+    recentKeysList.innerHTML = state.recentKeys
+      .map((entry, idx) => {
+        const badgeClass = entry.isChatter ? 'recent-pill is-chatter' : idx === 0 ? 'recent-pill is-latest' : 'recent-pill';
+        const safeLabel = entry.label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<span class="${badgeClass}">${safeLabel}</span>`;
+      })
+      .join('');
+  }
+
+  function recordRecentKey(label: string, isChatter: boolean = false) {
+    state.recentKeys.unshift({ label, isChatter });
+    if (state.recentKeys.length > 10) {
+      state.recentKeys.length = 10;
+    }
+    renderRecentKeys();
+  }
 
   function renderKeyboard() {
-    const rows = keyboardLayouts[state.layout];
-    const seenKeys = {};
-    let mainKeyboardHtml = rows.map((row, rowIndex) => {
+    if (!surface) return;
+    const rows = keyboardLayouts[state.layout] || keyboardLayouts.ansi;
+    const seenKeys: Record<string, number> = {};
+
+    surface.innerHTML = `<div class="keyboard-scaler" id="keyboard-scaler">${rows.map((row, rowIndex) => {
       const rowHtml = row.map((key) => {
         const widthClass = keyWidths[key] || 'w-12';
         const occurrence = seenKeys[key] || 0;
@@ -254,55 +361,73 @@ const keyWidths: Record<string, string> = {
         const keyId = `${key}:${occurrence}`;
         const isActive = state.active.has(keyId);
         const isTested = state.tested.has(keyId);
-        const isClicked = state.clicked.has(keyId);
-        const roleClass = [isActive && 'is-pressed', isClicked && 'is-clicked', !isActive && !isClicked && isTested && 'is-tested']
-          .filter(Boolean)
-          .join(' ');
+        const isChattered = state.chattered.has(keyId);
+
+        let roleClass = '';
+        if (isActive) roleClass = 'is-pressed';
+        else if (isChattered) roleClass = 'is-chattered';
+        else if (isTested) roleClass = 'is-tested';
+
+        const modClass = modifierKeys.has(key) ? 'key-mod' : '';
+        const accentClass = accentKeys.has(key) ? 'key-accent' : '';
+        const homingClass = homingKeys.has(key) ? 'key-homing' : '';
+
         const label = labelMap[key] || key;
-        return `<div class="keycap ${widthClass} ${roleClass}" data-key="${key}" data-key-id="${keyId}" aria-label="${label}" role="img">${label}</div>`;
+        const shiftedLabel = shiftedSymbols[label] || '';
+        return `<div class="keycap ${widthClass} ${modClass} ${accentClass} ${homingClass} ${roleClass}" data-key="${key}" data-key-id="${keyId}" data-label="${label}" aria-label="${label}" role="img"><span class="base">${label}</span><span class="shifted">${shiftedLabel}</span></div>`;
       }).join('');
       return `<div class="keyboard-row ${rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;
-    }).join('');
+    }).join('')}</div>`;
+    fitKeyboard();
 
-    surface.innerHTML = mainKeyboardHtml;
-
-    // Show/hide numpad container based on layout
     const numpadContainer = document.getElementById('numpad-container');
-    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
-      numpadContainer.style.display = 'block';
-      renderNumpadKeys();
-    } else {
-      numpadContainer.style.display = 'none';
+    const numpadStage = document.getElementById('numpad-stage');
+    if (numpadContainer) {
+      if (state.layout === 'ansi') {
+        numpadContainer.style.display = 'flex';
+        if (numpadStage) numpadStage.classList.remove('no-numpad');
+        renderNumpadKeys();
+      } else {
+        numpadContainer.style.display = 'none';
+        if (numpadStage) numpadStage.classList.add('no-numpad');
+      }
     }
   }
+
+  let keyboardFitTimer = 0;
+  function fitKeyboard() {
+    const scaler = document.getElementById('keyboard-scaler');
+    if (!surface || !scaler) return;
+    const st = getComputedStyle(surface);
+    const padX = (parseFloat(st.paddingLeft) || 0) + (parseFloat(st.paddingRight) || 0);
+    const padY = (parseFloat(st.paddingTop) || 0) + (parseFloat(st.paddingBottom) || 0);
+    scaler.style.transform = '';
+    const natW = scaler.scrollWidth;
+    const natH = scaler.scrollHeight;
+    const avail = Math.max(1, surface.clientWidth - padX);
+    const scale = natW > avail ? Math.max(0.55, avail / natW) : 1;
+    scaler.style.transform = `scale(${scale})`;
+    surface.style.height = `${Math.max(260, Math.round(natH * scale + padY))}px`;
+  }
+  window.addEventListener('resize', () => {
+    clearTimeout(keyboardFitTimer);
+    keyboardFitTimer = setTimeout(fitKeyboard, 80);
+  }, { passive: true });
 
   function renderNumpadKeys() {
     const numpadContainer = document.getElementById('numpad-container');
     if (!numpadContainer) return;
 
-    const numpadSection = numpadContainer.querySelector('.numpad-section');
-    if (!numpadSection) return;
+    const numpadKeys = numpadContainer.querySelectorAll('.numpad-key');
 
-    const numpadKeys = numpadSection.querySelectorAll('.numpad-key');
-    const numpadSeenKeys = {};
+    numpadKeys.forEach((el) => {
+      const keyElement = el as HTMLElement;
+      const keyId = keyElement.getAttribute('data-code') || keyElement.getAttribute('data-key-id') || '';
 
-    numpadKeys.forEach((keyElement) => {
-      const key = keyElement.getAttribute('data-key');
-      const occurrence = numpadSeenKeys[key] || 0;
-      numpadSeenKeys[key] = occurrence + 1;
-      const keyId = `${key}:${occurrence}`;
-
-      const isActive = state.active.has(keyId);
-      const isTested = state.tested.has(keyId);
-      const isClicked = state.clicked.has(keyId);
-
-      // Remove all state classes
-      keyElement.classList.remove('is-pressed', 'is-tested', 'is-clicked');
-
-      // Add appropriate state class
-      if (isActive) keyElement.classList.add('is-pressed');
-      if (isClicked) keyElement.classList.add('is-clicked');
-      if (!isActive && !isClicked && isTested) keyElement.classList.add('is-tested');
+      keyElement.classList.remove('is-pressed', 'is-tested', 'is-chattered');
+      if (state.active.has(keyId)) keyElement.classList.add('is-pressed');
+      else if (state.chattered.has(keyId)) keyElement.classList.add('is-chattered');
+      else if (state.tested.has(keyId)) keyElement.classList.add('is-tested');
     });
   }
 
@@ -310,44 +435,93 @@ const keyWidths: Record<string, string> = {
     const elapsed = Math.max(1, Math.floor((Date.now() - state.startedAt) / 1000));
     const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
     const seconds = String(elapsed % 60).padStart(2, '0');
-    durationLabel.textContent = `${minutes}:${seconds}`;
-    totalPresses.textContent = String(state.keysPressed);
-    issueCount.textContent = String(state.stuck);
-    maxRollover.textContent = String(state.maxSimultaneous);
-    heldKeys.textContent = state.active.size
-      ? [...state.active].map((keyId) => keyId.split(':')[0]).join(', ')
-      : 'None';
-    inputLatency.textContent = state.latencySamples.length
-      ? `${Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)} ms`
-      : '—';
+    if (durationLabel) durationLabel.textContent = `${minutes}:${seconds}`;
+    if (totalPresses) totalPresses.textContent = String(state.tested.size);
+    if (issueCount) issueCount.textContent = String(state.chatterCount);
+    if (maxRollover) maxRollover.textContent = String(state.maxSimultaneous);
+    if (heldKeys) {
+      heldKeys.textContent = state.active.size
+        ? [...state.active].map((keyId) => {
+            if (numpadCodeMap[keyId]) return numpadCodeMap[keyId].label;
+            return keyId.split(':')[0];
+          }).join(', ')
+        : 'None';
+    }
+    if (inputLatency) {
+      inputLatency.textContent = state.latencySamples.length
+        ? `${Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)} ms`
+        : '—';
+    }
+    if (ledActive) {
+      ledActive.classList.toggle('led-active-on', state.active.size > 0);
+    }
+    const rows = keyboardLayouts[state.layout] || keyboardLayouts.ansi;
+    const seen: Record<string, number> = {};
+    const ordered: Array<{ id: string; label: string }> = [];
+    rows.forEach((row) => row.forEach((key) => {
+      const occurrence = seen[key] || 0;
+      seen[key] = occurrence + 1;
+      ordered.push({ id: `${key}:${occurrence}`, label: labelMap[key] || key });
+    }));
+    if (state.layout === 'ansi') {
+      Object.values(numpadCodeMap).forEach((n) => ordered.push({ id: n.id, label: n.label }));
+    }
+    const totalKeys = ordered.length || layoutKeyCount(state.layout);
+    const pct = totalKeys > 0 ? Math.min(100, Math.round((state.tested.size / totalKeys) * 100)) : 0;
+    if (coveragePercentEl) coveragePercentEl.textContent = `${pct}%`;
+    if (coverageFractionEl) coverageFractionEl.textContent = `${state.tested.size} / ${totalKeys}`;
+    if (coverageFillEl) coverageFillEl.style.width = `${pct}%`;
+    if (coverageProgressbar) coverageProgressbar.setAttribute('aria-valuenow', String(pct));
+    if (coverageLayoutBadge) coverageLayoutBadge.textContent = `${state.layout.toUpperCase()} · ${totalKeys}`;
+    if (bezelBadge) bezelBadge.textContent = `RKT-${totalKeys}`;
+    if (nextUntestedKeys) {
+      const remaining = ordered.filter((k) => !state.tested.has(k.id)).slice(0, 3).map((k) => k.label);
+      nextUntestedKeys.textContent = remaining.length ? remaining.join(' · ') : 'All keys verified';
+    }
   }
 
-  function isTestingTarget(event) {
+  function isTestingTarget(event: KeyboardEvent) {
     const target = event.target;
     if (!(target instanceof Element)) return true;
-    return !target.matches('input, select, textarea, a, button:not(.keycap)');
+    return !target.matches('input, select, textarea');
   }
 
-  function handleKeyDown(event) {
+  function handleKeyDown(event: KeyboardEvent) {
     if (state.paused || !isTestingTarget(event)) return;
-    event.preventDefault?.();
 
-    if (event.code === 'ControlLeft' && event.getModifierState?.('AltGraph') && !state.active.has('Ctrl:0')) {
-      state.suppressedAltGraphCtrl = true;
+    if (!['F5', 'F12'].includes(event.key)) {
+      event.preventDefault?.();
+    }
+
+    if (event.key === 'Shift') setShiftActive(true);
+
+    if (event.repeat || pressedCodes.has(event.code)) return;
+
+    // Reset shortcut: Esc + Shift
+    if (event.key === 'Escape' && event.shiftKey) {
+      resetTest();
       return;
     }
 
-    const { id, label: displayKey } = getEventKey(event);
-    const wasActive = state.active.has(id);
+    const { id, label: displayKey, isNumpad } = getEventKey(event);
+    pressedCodes.add(event.code);
+    const now = performance.now();
 
-    if (event.repeat && wasActive) {
-      lastKey.textContent = displayKey;
-      return;
+    const lastReleaseTime = state.keyReleaseTimes.get(event.code);
+    state.keyReleaseTimes.delete(event.code);
+    const interval = lastReleaseTime === undefined ? Number.POSITIVE_INFINITY : now - lastReleaseTime;
+    const isChatterEvent = lastReleaseTime !== undefined && interval >= 0 && interval < 25;
+    if (isChatterEvent) {
+      state.chatterCount += 1;
+      state.chattered.add(id);
+      if (reportStatus) {
+        reportStatus.textContent = `Possible chatter: ${displayKey} was released and pressed again within 25 ms (${interval.toFixed(1)} ms); auto-repeat is ignored. Suspected chatter, not proof of failure.`;
+      }
     }
 
     if (state.lastEventAt && event.timeStamp > state.lastEventAt) {
-      const interval = event.timeStamp - state.lastEventAt;
-      if (interval < 2000) state.latencySamples.push(interval);
+      const delta = event.timeStamp - state.lastEventAt;
+      if (delta < 2000) state.latencySamples.push(delta);
       state.latencySamples = state.latencySamples.slice(-32);
     }
     state.lastEventAt = event.timeStamp;
@@ -355,127 +529,189 @@ const keyWidths: Record<string, string> = {
     state.keysPressed += 1;
     state.active.add(id);
     state.tested.add(id);
-    state.maxSimultaneous = Math.max(state.maxSimultaneous, state.active.size);
-    lastKey.textContent = displayKey;
+    state.maxSimultaneous = Math.max(state.maxSimultaneous, pressedCodes.size);
+    if (lastKey) lastKey.textContent = displayKey;
 
-    if (event.repeat || wasActive) {
-      state.stuck += 1;
-    }
+    soundEngine.playKeySound(displayKey);
+    recordRecentKey(displayKey, isChatterEvent);
 
-    if (!keyboardLayouts[state.layout].flat().includes(displayKey)) state.unexpected += 1;
-
-    renderKeyboard();
-    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+    if (isNumpad) {
       renderNumpadKeys();
+    } else {
+      renderKeyboard();
     }
     updateSummary();
   }
 
-  function handleKeyUp(event) {
-    if (!isTestingTarget(event)) return;
+  function handleKeyUp(event: KeyboardEvent) {
+    const wasPressed = pressedCodes.delete(event.code);
+    if (!wasPressed && !isTestingTarget(event)) return;
     event.preventDefault?.();
-    const { id } = getEventKey(event);
-    if (id === 'Ctrl:0' && state.suppressedAltGraphCtrl) {
-      state.suppressedAltGraphCtrl = false;
-      return;
-    }
+    if (wasPressed) state.keyReleaseTimes.set(event.code, performance.now());
+    const { id, isNumpad } = getEventKey(event);
     state.active.delete(id);
-    renderKeyboard();
-    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
+    if (event.key === 'Shift') setShiftActive(false);
+    if (isNumpad) {
       renderNumpadKeys();
+    } else {
+      renderKeyboard();
     }
+    updateSummary();
+  }
+
+  function clearPressedKeys() {
+    if (!pressedCodes.size && !state.active.size) return;
+    pressedCodes.clear();
+    state.active.clear();
+    setShiftActive(false);
+    renderKeyboard();
+    renderNumpadKeys();
+    updateSummary();
+  }
+
+  function resetTest() {
+    state.keysPressed = 0;
+    pressedCodes.clear();
+    state.active.clear();
+    state.tested.clear();
+    state.chattered.clear();
+    state.recentKeys = [];
+    state.startedAt = Date.now();
+    state.maxSimultaneous = 0;
+    state.chatterCount = 0;
+    state.lastEventAt = 0;
+    state.latencySamples = [];
+    state.keyReleaseTimes.clear();
+    setShiftActive(false);
+    if (lastKey) lastKey.textContent = '—';
+    if (reportStatus) reportStatus.textContent = 'Test session cleared. Press any key to begin.';
+    renderRecentKeys();
+    renderKeyboard();
+    renderNumpadKeys();
     updateSummary();
   }
 
   window.addEventListener('keydown', handleKeyDown, { capture: true });
   window.addEventListener('keyup', handleKeyUp, { capture: true });
-
-  layoutSelect.addEventListener('change', (event) => {
-    state.layout = event.target.value;
-    renderKeyboard();
-    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
-      renderNumpadKeys();
-    }
+  window.addEventListener('blur', clearPressedKeys);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearPressedKeys();
   });
 
-  document.getElementById('reset-keyboard').addEventListener('click', () => {
-    state.keysPressed = 0;
-    state.active = new Set();
-    state.tested = new Set();
-    state.clicked = new Set();
-    state.suppressedAltGraphCtrl = false;
-    state.startedAt = Date.now();
-    state.maxSimultaneous = 0;
-    state.stuck = 0;
-    state.lastEventAt = 0;
-    state.latencySamples = [];
-    state.unexpected = 0;
-    lastKey.textContent = '—';
+  layoutSelect?.addEventListener('change', (event) => {
+    state.layout = (event.target as HTMLSelectElement).value;
     renderKeyboard();
-    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
-      renderNumpadKeys();
-    }
     updateSummary();
   });
 
-  function getReport() {
-    const tested = state.tested.size;
-    let totalKeys = keyboardLayouts[state.layout].flat().length;
+  document.getElementById('reset-keyboard')?.addEventListener('click', resetTest);
+  document.getElementById('header-reset-test')?.addEventListener('click', resetTest);
 
-    // Include numpad keys in total count for ANSI layout
-    if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
-      totalKeys += keyboardLayouts.ansi_numpad.flat().length;
+  document.getElementById('pause-keyboard')?.addEventListener('click', () => {
+    state.paused = !state.paused;
+    const btn = document.getElementById('pause-keyboard');
+    if (btn) {
+      btn.textContent = state.paused ? 'Resume' : 'Pause';
+      btn.setAttribute('aria-pressed', String(state.paused));
     }
+  });
+
+  // Diagnostics Export
+  function generateDiagnosticReport() {
+    const tested = state.tested.size;
+    const totalKeys = layoutKeyCount(state.layout);
 
     return {
-      product: 'Real Keyboard Tester',
-      layout: layoutSelect.options[layoutSelect.selectedIndex].text,
-      keysPressed: state.keysPressed,
-      keysTested: tested,
-      coverage: `${Math.round((tested / totalKeys) * 100)}%`,
-      maxRollover: state.maxSimultaneous,
-      inputLatencyMs: state.latencySamples.length
-        ? Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)
+      testedLayout: layoutSelect?.options[layoutSelect.selectedIndex]?.text || 'ANSI Full Size',
+      coveragePercent: `${Math.round((tested / totalKeys) * 100)}%`,
+      testedKeyCount: tested,
+      totalLayoutKeys: totalKeys,
+      maxSimultaneousRollover: state.maxSimultaneous,
+      suspectedChatterEvents: state.chatterCount,
+      avgInputLatencyMs: state.latencySamples.length
+        ? Math.round(state.latencySamples.reduce((a, b) => a + b, 0) / state.latencySamples.length)
         : null,
-      stuckOrChatterEvents: state.stuck,
-      unexpectedKeyEvents: state.unexpected,
-      generatedAt: new Date().toISOString(),
+      testedKeys: [...state.tested].map((k) => numpadCodeMap[k]?.label || k.split(':')[0]),
+      suspectedChatterKeys: [...state.chattered].map((k) => numpadCodeMap[k]?.label || k.split(':')[0]),
+      status: state.chatterCount === 0 ? 'No suspected chatter observed' : 'Suspected chatter observed',
+      recordedAtUtc: new Date().toISOString(),
     };
   }
 
-  document.getElementById('export-report').addEventListener('click', () => {
-    const report = getReport();
+  document.getElementById('export-report')?.addEventListener('click', () => {
+    const report = generateDiagnosticReport();
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = 'real-keyboard-tester-report.json';
+    link.download = `keyboard-diagnostic-report-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
-    reportStatus.textContent = 'JSON report downloaded.';
+    if (reportStatus) reportStatus.textContent = 'Diagnostic report downloaded.';
   });
 
-  document.getElementById('copy-report').addEventListener('click', async () => {
-    const report = JSON.stringify(getReport(), null, 2);
+  document.getElementById('copy-report')?.addEventListener('click', async () => {
+    const report = generateDiagnosticReport();
+    const summaryText = [
+      `=== REAL KEYBOARD TESTER DIAGNOSTIC REPORT ===`,
+      `Status: ${report.status}`,
+      `Layout: ${report.testedLayout} (${report.coveragePercent} tested)`,
+      `Max Rollover (NKRO): ${report.maxSimultaneousRollover} keys`,
+      `Suspected chatter events: ${report.suspectedChatterEvents}`,
+      `Avg key interval: ${report.avgInputLatencyMs !== null ? report.avgInputLatencyMs + ' ms' : 'N/A'}`,
+      `Recorded At: ${report.recordedAtUtc}`,
+    ].join('\n');
+
     try {
-      await navigator.clipboard.writeText(report);
-      reportStatus.textContent = 'Summary copied to clipboard.';
+      await navigator.clipboard.writeText(summaryText);
+      if (reportStatus) reportStatus.textContent = 'Diagnostic report summary copied to clipboard.';
     } catch {
-      reportStatus.textContent = 'Clipboard unavailable. Use Export JSON instead.';
+      if (reportStatus) reportStatus.textContent = 'Clipboard error. Please use Export diagnostic report.';
     }
   });
 
-  document.getElementById('reset-test-header')?.addEventListener('click', () => {
-    document.getElementById('reset-keyboard').click();
-  });
-
-  document.getElementById('pause-keyboard').addEventListener('click', () => {
-    state.paused = !state.paused;
-    document.getElementById('pause-keyboard').textContent = state.paused ? 'Resume' : 'Pause';
-  });
-
+  // Initial render
+  renderRecentKeys();
   renderKeyboard();
-  if (state.layout === 'ansi' && keyboardLayouts.ansi_numpad) {
-    renderNumpadKeys();
-  }
   updateSummary();
 </script>
+
+<style>
+  .is-chattered {
+    background: #f59e0b !important;
+    color: #171717 !important;
+    border-color: #d97706 !important;
+    animation: pulse 1s infinite;
+  }
+
+  .next-untested {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+  }
+
+  .next-untested-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  .next-untested-keys {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

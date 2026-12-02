@@ -1,0 +1,91 @@
+---
+interface Props {
+  slot: 'leaderboard' | 'sidebar' | 'bottom' | 'inline';
+  className?: string;
+  adClient?: string;
+  adSlotId?: string;
+}
+
+const { slot, className = '', adClient, adSlotId } = Astro.props;
+
+const slotStyles = {
+  leaderboard: 'min-h-[90px] w-full max-w-[728px] mx-auto',
+  sidebar: 'min-h-[250px] w-full max-w-[300px]',
+  bottom: 'min-h-[90px] w-full max-w-[728px] mx-auto',
+  inline: 'min-h-[90px] w-full max-w-[728px] mx-auto',
+};
+---
+
+<div class={`ad-container ${slotStyles[slot]} ${className}`} aria-label="Advertisement" role="complementary">
+  <div class="ad-label">ADVERTISEMENT</div>
+  <div class="ad-content">
+    {adClient && adSlotId ? (
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={adClient}
+        data-ad-slot={adSlotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    ) : (
+      <div class="ad-placeholder" data-slot-type={slot}>
+        <span class="ad-placeholder-text">Sponsored Ad Space · High Viewability ({slot})</span>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .ad-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 1.5rem auto;
+    padding: 0.5rem;
+    border-radius: 8px;
+    background: var(--bg-soft);
+    border: 1px dashed var(--panel-border);
+    overflow: hidden;
+  }
+
+  .ad-label {
+    align-self: flex-start;
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+    padding-left: 0.25rem;
+  }
+
+  .ad-content {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+  }
+
+  .ad-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 60px;
+    border-radius: 6px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+  }
+
+  .ad-placeholder-text {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+</style>

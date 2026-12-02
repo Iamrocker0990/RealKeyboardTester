@@ -1,0 +1,618 @@
+---
+// HeroInteractiveDock.astro
+// High-impact, zero-fluff 1st section featuring an interactive mechanical switch dock
+---
+
+<section class="hero-section" aria-label="Keyboard diagnostics introduction">
+  <div class="hero-grid">
+    <!-- Left Column: High-Impact Copy & CTAs -->
+    <div class="hero-content">
+      <div class="eyebrow" role="status">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Interactive Switch Acoustics &amp; Telemetry</span>
+      </div>
+
+      <p class="hero-copy">
+        The ultimate free <strong>online keyboard tester</strong>. Verify mechanical switches, detect key chatter (&lt;25ms), evaluate gaming rollover (NKRO), and test Windows, Mac, and Chromebook keyboards instantly with 100% browser-based privacy.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#keyboard-stage" class="hero-btn-primary no-underline">
+          <span class="btn-icon">⌨</span>
+          <span>Start Full Board Test</span>
+        </a>
+        <a href="/typing-lab" class="hero-btn-secondary no-underline">
+          <span class="btn-icon">🎧</span>
+          <span>Switch Sound Lab</span>
+        </a>
+      </div>
+
+      <!-- High-Utility Micro Badges -->
+      <div class="hero-badges">
+        <span class="badge-item">⌨ Online Keyboard Tester</span>
+        <span class="badge-item">⚡ Key Event Timing</span>
+        <span class="badge-item">🎯 Possible chatter check (&lt;25 ms)</span>
+        <span class="badge-item">🍎 Mac &bull; Chromebook &bull; ANSI</span>
+        <span class="badge-item">📄 Diagnostic report export</span>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Switch Dock & Live Telemetry -->
+    <div class="hero-dock-container">
+      <div class="dock-card">
+        <!-- Top Status Bar -->
+        <div class="dock-topbar">
+          <div class="flex items-center gap-2">
+            <span id="hero-engine-dot" class="status-indicator-dot"></span>
+            <span id="hero-engine-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Press Any Key</span>
+          </div>
+          
+        </div>
+
+        <!-- Live Key Display -->
+        <div class="dock-preview-area">
+          <div class="preview-key-display">
+            <span class="preview-label">ACTIVE KEY INPUT</span>
+            <div id="hero-active-key" class="preview-active-val">Ready</div>
+            <div id="hero-active-sub" class="preview-sub-val">Press any key on your keyboard to test</div>
+          </div>
+        </div>
+
+        <!-- Tactile Key Cluster (Keyboard-driven display) -->
+        <div class="dock-key-cluster" aria-label="Keyboard indicator display">
+          <div class="dock-keycap" data-key="KeyW" aria-hidden="true">
+            <span class="keycap-legend">W</span>
+            <span class="keycap-sub">Fwd</span>
+          </div>
+          <div class="dock-key-row">
+            <div class="dock-keycap" data-key="KeyA" aria-hidden="true">
+              <span class="keycap-legend">A</span>
+              <span class="keycap-sub">Left</span>
+            </div>
+            <div class="dock-keycap" data-key="KeyS" aria-hidden="true">
+              <span class="keycap-legend">S</span>
+              <span class="keycap-sub">Back</span>
+            </div>
+            <div class="dock-keycap" data-key="KeyD" aria-hidden="true">
+              <span class="keycap-legend">D</span>
+              <span class="keycap-sub">Right</span>
+            </div>
+          </div>
+          <div class="dock-keycap dock-space" data-key="Space" aria-hidden="true">
+            <span class="keycap-legend">SPACEBAR</span>
+          </div>
+        </div>
+
+        <!-- Switch Sound Selector -->
+        <div class="dock-switch-selector">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Switch Sound:</span>
+          <div class="switch-pill-group">
+            <button type="button" class="switch-pill active" data-profile="blue">Blue (Clicky)</button>
+            <button type="button" class="switch-pill" data-profile="red">Red (Linear)</button>
+            <button type="button" class="switch-pill" data-profile="brown">Brown (Tactile)</button>
+            <button type="button" class="switch-pill" data-profile="black">Black (Heavy)</button>
+          </div>
+        </div>
+
+        <!-- Live Metrics Grid -->
+        <div class="dock-metrics-grid">
+          <div class="dock-metric-cell">
+            <span class="cell-label">Keys Tested</span>
+            <span id="hero-dock-keys-tested" class="cell-val">0</span>
+          </div>
+          <div class="dock-metric-cell">
+            <span class="cell-label">Key interval</span>
+            <span id="hero-dock-latency" class="cell-val">—</span>
+          </div>
+          <div class="dock-metric-cell">
+            <span class="cell-label">Max Rollover</span>
+            <span id="hero-dock-rollover" class="cell-val">0</span>
+          </div>
+          <div class="dock-metric-cell">
+            <span class="cell-label">Chatter Flags</span>
+            <span id="hero-dock-chatter" class="cell-val">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    padding: 3rem 0 2rem;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  @media (max-width: 990px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.3rem, 4.5vw, 3.6rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+    color: var(--text);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0070f3 60%, #7928ca 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-copy {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+    max-width: 580px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.5rem;
+  }
+
+  .hero-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 8px;
+    background: var(--panel-strong);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 1px solid var(--panel-strong);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: all 0.15s ease;
+  }
+
+  .hero-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  }
+
+  .hero-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 1px solid var(--panel-border);
+    transition: all 0.15s ease;
+  }
+
+  .hero-btn-secondary:hover {
+    transform: translateY(-1px);
+    border-color: #a1a1a1;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .badge-item {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+  }
+
+  /* Dock Card */
+  .hero-dock-container {
+    width: 100%;
+  }
+
+  .dock-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dock-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0ea5e9, #0070f3, #7928ca);
+  }
+
+  .dock-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .status-indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+  }
+
+  .pill-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+  }
+
+  .pill-success {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .dock-preview-area {
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .preview-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--text-soft);
+  }
+
+  .preview-active-val {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    line-height: 1.2;
+    margin: 0.25rem 0;
+  }
+
+  .preview-sub-val {
+    font-size: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  /* Tactile Key Cluster */
+  .dock-key-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+
+  .dock-key-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .dock-keycap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: var(--key-bg);
+    color: var(--key-text);
+    border: 1px solid var(--key-border);
+    box-shadow: var(--key-shadow);
+    cursor: default;
+    user-select: none;
+    pointer-events: none;
+    transition: all 0.08s ease;
+  }
+
+  .dock-keycap.is-pressed {
+    background: var(--key-pressed-bg) !important;
+    color: var(--key-pressed-text) !important;
+    border-color: var(--key-pressed-border) !important;
+    box-shadow: var(--key-pressed-shadow) !important;
+    transform: translateY(2px) scale(0.98);
+  }
+
+  .dock-keycap.is-tested {
+    background: var(--key-confirmed-bg);
+    color: var(--key-confirmed-text);
+    border-color: var(--key-confirmed-border);
+  }
+
+  .dock-space {
+    width: 170px;
+    height: 38px;
+  }
+
+  .keycap-legend {
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    line-height: 1;
+  }
+
+  .keycap-sub {
+    font-size: 0.68rem;
+    color: var(--text-soft);
+    margin-top: 2px;
+  }
+
+  /* Switch Sound Selector */
+  .dock-switch-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .switch-pill-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+  }
+
+  .switch-pill {
+    padding: 0.35rem 0.2rem;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    color: var(--text-soft);
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .switch-pill:hover {
+    border-color: #a1a1a1;
+  }
+
+  .switch-pill.active {
+    background: var(--panel-strong);
+    color: #fff;
+    border-color: var(--panel-strong);
+  }
+
+  /* Metrics Grid */
+  .dock-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--panel-border);
+  }
+
+  .dock-metric-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.4rem;
+    border-radius: 6px;
+    background: var(--bg-soft);
+  }
+
+  .cell-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .cell-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    font-family: var(--font-mono);
+    margin-top: 0.15rem;
+  }
+</style>
+
+<script>
+  import { soundEngine, type SwitchProfile } from '../scripts/sound-engine';
+
+  const activeKeyVal = document.getElementById('hero-active-key');
+  const activeKeySub = document.getElementById('hero-active-sub');
+  const engineDot = document.getElementById('hero-engine-dot');
+  const engineLabel = document.getElementById('hero-engine-label');
+
+  const keysTestedEl = document.getElementById('hero-dock-keys-tested');
+  const latencyEl = document.getElementById('hero-dock-latency');
+  const rolloverEl = document.getElementById('hero-dock-rollover');
+  const chatterEl = document.getElementById('hero-dock-chatter');
+
+  const dockKeycaps = document.querySelectorAll('.dock-keycap');
+  const switchPills = document.querySelectorAll('.switch-pill');
+
+  // Track state
+  const dockState = {
+    testedKeys: new Set<string>(),
+    activeKeys: new Set<string>(),
+    maxRollover: 0,
+    chatterCount: 0,
+    lastTime: 0,
+    keyLastPressed: new Map<string, number>(),
+  };
+
+  // Switch sound profile selection
+  switchPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      switchPills.forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      const profile = pill.getAttribute('data-profile') as SwitchProfile;
+      if (profile) {
+        soundEngine.setProfile(profile);
+        soundEngine.playKeySound('Space', profile);
+      }
+    });
+  });
+
+  function processKeyInput(displayName: string, code: string) {
+    if (dockState.activeKeys.has(code)) return;
+
+    const now = performance.now();
+
+    // Check for switch chatter (re-trigger under 25ms on same key)
+    const lastPress = dockState.keyLastPressed.get(code) || 0;
+    const interval = now - lastPress;
+    if (lastPress > 0 && interval < 25 && interval > 1) {
+      dockState.chatterCount += 1;
+      if (chatterEl) chatterEl.textContent = String(dockState.chatterCount);
+      if (activeKeySub) activeKeySub.textContent = `⚠️ Possible Chatter Detected (${interval.toFixed(1)}ms)`;
+    } else {
+      if (activeKeySub) activeKeySub.textContent = `Clean registration &bull; ${interval < 2000 && lastPress > 0 ? interval.toFixed(1) + 'ms delta' : 'Verified'}`;
+    }
+    dockState.keyLastPressed.set(code, now);
+
+    // Calculate the interval between key events
+    if (dockState.lastTime > 0) {
+      const delta = Math.min(now - dockState.lastTime, 999);
+      if (latencyEl && delta < 2000) {
+        latencyEl.textContent = `${Math.round(delta)}ms`;
+      }
+    }
+    dockState.lastTime = now;
+
+    // Record tested
+    dockState.testedKeys.add(code);
+    dockState.activeKeys.add(code);
+    dockState.maxRollover = Math.max(dockState.maxRollover, dockState.activeKeys.size);
+
+    // Update displays
+    if (activeKeyVal) activeKeyVal.textContent = displayName;
+    if (keysTestedEl) keysTestedEl.textContent = String(dockState.testedKeys.size);
+    if (rolloverEl) rolloverEl.textContent = String(dockState.maxRollover);
+
+    if (engineDot) engineDot.style.background = '#38bdf8';
+    if (engineLabel) engineLabel.textContent = 'Hardware Active';
+
+    // Play sound
+    soundEngine.playKeySound(displayName);
+
+    // Sync any corresponding dock keycap
+    dockKeycaps.forEach((btn) => {
+      if (btn.getAttribute('data-key') === code) {
+        btn.classList.add('is-pressed');
+      }
+    });
+  }
+
+  // Global keydown listener for the hero dock
+  window.addEventListener('keydown', (e) => {
+    // Only capture when not in text input
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.repeat || dockState.activeKeys.has(e.code)) return;
+
+    let label = e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    if (e.code.startsWith('Numpad') || e.code === 'NumLock' || e.location === 3) {
+      const numpadDisplayNames: Record<string, string> = {
+        NumpadDivide: 'Num /',
+        NumpadMultiply: 'Num *',
+        NumpadSubtract: 'Num -',
+        NumpadAdd: 'Num +',
+        NumpadEnter: 'Num Enter',
+        NumpadDecimal: 'Num .',
+        NumLock: 'NumLock',
+      };
+      label = numpadDisplayNames[e.code] || `Num ${e.key}`;
+    }
+    processKeyInput(label, e.code);
+  }, { capture: true });
+
+  window.addEventListener('keyup', (e) => {
+    dockState.activeKeys.delete(e.code);
+    dockKeycaps.forEach((btn) => {
+      if (btn.getAttribute('data-key') === e.code) {
+        btn.classList.remove('is-pressed');
+        btn.classList.add('is-tested');
+      }
+    });
+  }, { capture: true });
+
+  function clearPressedKeys() {
+    dockKeycaps.forEach((btn) => {
+      if (dockState.activeKeys.has(btn.getAttribute('data-key') || '')) {
+        btn.classList.remove('is-pressed');
+        btn.classList.add('is-tested');
+      }
+    });
+    dockState.activeKeys.clear();
+  }
+
+  window.addEventListener('blur', clearPressedKeys);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearPressedKeys();
+  });
+</script>

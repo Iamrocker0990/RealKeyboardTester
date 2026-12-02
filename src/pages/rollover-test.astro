@@ -1,0 +1,322 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+
+const presets = [
+  {
+    name: 'FPS Movement & Jump',
+    keys: ['KeyW', 'KeyA', 'ShiftLeft', 'Space'],
+    labels: ['W', 'A', 'Left Shift', 'Space'],
+    genre: 'FPS / Battle Royale',
+  },
+  {
+    name: 'Tactical Slide & Crouch',
+    keys: ['KeyW', 'ShiftLeft', 'ControlLeft', 'Space'],
+    labels: ['W', 'Left Shift', 'Left Ctrl', 'Space'],
+    genre: 'Call of Duty / Apex',
+  },
+  {
+    name: 'MOBA Combo Burst',
+    keys: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'Space'],
+    labels: ['Q', 'W', 'E', 'R', 'Space'],
+    genre: 'League of Legends / Dota 2',
+  },
+  {
+    name: 'Rhythm Game 4-Key Chord',
+    keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'Space'],
+    labels: ['D', 'F', 'J', 'K', 'Space'],
+    genre: 'osu!mania / O2Jam',
+  },
+];
+---
+
+<Layout
+  title="Keyboard Rollover & Ghosting Matrix Test — NKRO & Gaming Chords"
+  description="Test multi-key rollover (NKRO) and keyboard ghosting online. Verify gaming chords (WASD + Shift + Space) and matrix blocking limits for competitive play."
+  keywords="keyboard tester game, keyboard tester online, mechanical keyboard tester, nkro tester, keyboard ghosting test, gaming keyboard tester"
+  currentPath="/rollover-test"
+>
+  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+
+  <section class="py-8">
+    <div class="eyebrow mb-3">
+      <span class="eyebrow-dot"></span>
+      <span>Matrix Anti-Ghosting Lab &bull; Simultaneous Key Tracker</span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
+      NKRO Rollover &amp; Gaming Ghosting Matrix Lab
+    </h1>
+    <p class="text-[var(--text-soft)] text-base max-w-2xl mt-2 leading-relaxed">
+      Test how many keys your keyboard can register at the exact same moment. Test popular competitive gaming chords or hold multiple keys to verify whether your board has full NKRO or 6KRO limits.
+    </p>
+  </section>
+
+  <!-- Interactive Matrix Stage -->
+  <section class="grid gap-8 lg:grid-cols-[1fr_340px] mb-12">
+    <!-- Left: Live Held Keys Matrix Visualizer -->
+    <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-6 shadow-[var(--shadow)]">
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--panel-border)] mb-6">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Live Simultaneous Input</span>
+          <h2 class="text-xl font-bold text-[var(--text)] mt-0.5">Press &amp; Hold Multiple Keys</h2>
+        </div>
+        <button id="reset-nkro-bench" class="ghost-pill" type="button">Reset Peak</button>
+      </div>
+
+      <!-- Live Active Keys Display -->
+      <div class="p-6 rounded-2xl bg-[var(--bg-soft)] border border-[var(--panel-border)] min-h-[160px] flex flex-col justify-center items-center text-center">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Currently Held Down</span>
+        <div id="held-keys-cluster" class="flex flex-wrap items-center justify-center gap-2 max-w-lg">
+          <span class="text-sm text-[var(--text-muted)] italic">No keys currently held. Press multiple keys now!</span>
+        </div>
+      </div>
+
+      <!-- Gaming Chord Presets -->
+      <div class="mt-8">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Gaming Combination Presets (Hold down together)</h3>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {presets.map((preset) => (
+            <div class="p-4 rounded-xl border border-[var(--panel-border)] bg-[var(--panel)] chord-card" data-chord={JSON.stringify(preset.keys)}>
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-sm text-[var(--text)]">{preset.name}</span>
+                <span class="text-[10px] text-[var(--accent)] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-soft)]">{preset.genre}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                {preset.labels.map((lbl, idx) => (
+                  <span class="chord-key-pill" data-key-code={preset.keys[idx]}>{lbl}</span>
+                ))}
+              </div>
+              <div class="chord-status-text text-[11px] text-[var(--text-muted)] mt-2.5">Hold all keys to test</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Matrix Limit Rating -->
+    <div class="flex flex-col gap-6">
+      <!-- Rollover Tier Score -->
+      <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Matrix Capability</h2>
+        <div class="p-4 rounded-xl bg-[var(--bg-soft)] text-center mb-4">
+          <span class="text-xs text-[var(--text-muted)] uppercase tracking-wider">Peak Simultaneous</span>
+          <div id="peak-rollover-val" class="text-4xl font-extrabold text-[var(--accent)] mt-1 font-mono">0</div>
+          <span id="rollover-rating-badge" class="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-[var(--text)]">Ready to test</span>
+        </div>
+
+        <div class="space-y-3 text-xs text-[var(--text-soft)]">
+          <div class="p-3 rounded-lg bg-[var(--bg-soft)] border border-[var(--panel-border)]">
+            <strong class="text-[var(--text)] block mb-1">Full NKRO (N-Key Rollover):</strong>
+            All keys can be pressed simultaneously with zero lost inputs. Common on premium mechanical gaming keyboards.
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--bg-soft)] border border-[var(--panel-border)]">
+            <strong class="text-[var(--text)] block mb-1">6KRO (6-Key Rollover):</strong>
+            Limits simultaneous inputs to 6 alphanumeric keys + 4 modifier keys due to legacy USB HID specifications.
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Stats -->
+      <div class="rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] p-5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Rollover Telemetry</h2>
+        <div class="space-y-3 font-mono text-sm">
+          <div class="flex justify-between py-2 border-b border-[var(--panel-border)]">
+            <span class="text-[var(--text-muted)] font-sans text-xs">Active Held Now</span>
+            <span id="active-now-count" class="font-bold text-[var(--text)]">0 keys</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-[var(--panel-border)]">
+            <span class="text-[var(--text-muted)] font-sans text-xs">Peak Rollover Record</span>
+            <span id="peak-record-count" class="font-bold text-emerald-500">0 keys</span>
+          </div>
+          <div class="flex justify-between py-2">
+            <span class="text-[var(--text-muted)] font-sans text-xs">Matrix Type</span>
+            <span id="matrix-type-text" class="font-bold text-[var(--accent)]">Unknown</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mid-Page Ad Slot -->
+  <AdSlot slot="inline" className="my-8" />
+
+  <!-- Ghosting Matrix Explanation -->
+  <section class="mb-14 p-6 sm:p-8 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)]">
+    <div class="card-kicker">Matrix Engineering</div>
+    <h2 class="text-2xl font-bold tracking-tight text-[var(--text)] mt-1 mb-3">How Keyboard Matrix Ghosting Works</h2>
+    <div class="grid gap-6 md:grid-cols-2 mt-4 text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed">
+      <div>
+        <p>
+          Keyboards organize physical switches into an electrical grid of rows and columns. When you press a key, it connects a specific row and column. However, on cheaper membrane keyboards without anti-ghosting diodes, pressing three keys that share rows and columns forms a closed electrical loop (a phantom short).
+        </p>
+      </div>
+      <div>
+        <p>
+          To prevent phantom keys from firing incorrectly, cheaper keyboards simply block or ignore additional presses when a conflicting combination is detected. True NKRO mechanical keyboards put a dedicated blocking diode on every switch, allowing all 104+ keys to register simultaneously.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Ad Slot -->
+  <AdSlot slot="bottom" className="my-8" />
+</Layout>
+
+<style>
+  .chord-key-pill {
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    border: 1px solid var(--panel-border);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--text-soft);
+    transition: all 0.15s ease;
+  }
+
+  .chord-key-pill.active {
+    background: var(--key-pressed-bg) !important;
+    color: var(--key-pressed-text) !important;
+    border-color: var(--key-pressed-border) !important;
+  }
+
+  .held-pill {
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    background: var(--key-pressed-bg);
+    color: var(--key-pressed-text);
+    border: 1px solid var(--key-pressed-border);
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
+    animation: popIn 0.1s ease-out;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+
+<script>
+  import { soundEngine } from '../scripts/sound-engine';
+
+  const heldCluster = document.getElementById('held-keys-cluster');
+  const peakVal = document.getElementById('peak-rollover-val');
+  const activeNow = document.getElementById('active-now-count');
+  const peakRecord = document.getElementById('peak-record-count');
+  const ratingBadge = document.getElementById('rollover-rating-badge');
+  const matrixText = document.getElementById('matrix-type-text');
+  const resetBtn = document.getElementById('reset-nkro-bench');
+
+  const chordCards = document.querySelectorAll('.chord-card');
+
+  const matrixState = {
+    activeCodes: new Set<string>(),
+    activeLabels: new Map<string, string>(),
+    peak: 0,
+  };
+
+  function updateMatrixUI() {
+    const size = matrixState.activeCodes.size;
+    matrixState.peak = Math.max(matrixState.peak, size);
+
+    if (activeNow) activeNow.textContent = `${size} keys`;
+    if (peakRecord) peakRecord.textContent = `${matrixState.peak} keys`;
+    if (peakVal) peakVal.textContent = String(matrixState.peak);
+
+    // Update active keys cluster
+    if (heldCluster) {
+      if (size === 0) {
+        heldCluster.innerHTML = '<span class="text-sm text-[var(--text-muted)] italic">No keys currently held. Press multiple keys now!</span>';
+      } else {
+        heldCluster.innerHTML = [...matrixState.activeLabels.values()]
+          .map((label) => `<span class="held-pill">${label}</span>`)
+          .join('');
+      }
+    }
+
+    // Update rating badge
+    if (ratingBadge && matrixText) {
+      if (matrixState.peak >= 10) {
+        ratingBadge.textContent = 'Full NKRO Confirmed';
+        ratingBadge.className = 'inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400';
+        matrixText.textContent = 'True NKRO';
+      } else if (matrixState.peak >= 6) {
+        ratingBadge.textContent = '6KRO Matrix Verified';
+        ratingBadge.className = 'inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-400';
+        matrixText.textContent = '6KRO / Standard';
+      } else if (matrixState.peak > 0) {
+        ratingBadge.textContent = `${matrixState.peak} Keys Registered`;
+        ratingBadge.className = 'inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-[var(--text)]';
+      }
+    }
+
+    // Check presets
+    chordCards.forEach((card) => {
+      const keysRaw = card.getAttribute('data-chord');
+      if (!keysRaw) return;
+      const keys: string[] = JSON.parse(keysRaw);
+      const pills = card.querySelectorAll('.chord-key-pill');
+      const status = card.querySelector('.chord-status-text');
+
+      let allMatched = true;
+      pills.forEach((p) => {
+        const code = p.getAttribute('data-key-code');
+        if (code && matrixState.activeCodes.has(code)) {
+          p.classList.add('active');
+        } else {
+          p.classList.remove('active');
+          allMatched = false;
+        }
+      });
+
+      if (status) {
+        if (allMatched) {
+          status.textContent = '✅ Combination PASSED!';
+          status.className = 'chord-status-text text-[11px] font-bold text-emerald-500 mt-2.5';
+        } else {
+          status.textContent = 'Hold all keys to test';
+          status.className = 'chord-status-text text-[11px] text-[var(--text-muted)] mt-2.5';
+        }
+      }
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    e.preventDefault?.();
+
+    const label = e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    if (!matrixState.activeCodes.has(e.code)) {
+      soundEngine.playKeySound(label);
+    }
+
+    matrixState.activeCodes.add(e.code);
+    matrixState.activeLabels.set(e.code, label);
+    updateMatrixUI();
+  }, { capture: true });
+
+  window.addEventListener('keyup', (e) => {
+    matrixState.activeCodes.delete(e.code);
+    matrixState.activeLabels.delete(e.code);
+    updateMatrixUI();
+  }, { capture: true });
+
+  resetBtn?.addEventListener('click', () => {
+    matrixState.activeCodes.clear();
+    matrixState.activeLabels.clear();
+    matrixState.peak = 0;
+    if (peakVal) peakVal.textContent = '0';
+    if (activeNow) activeNow.textContent = '0 keys';
+    if (peakRecord) peakRecord.textContent = '0 keys';
+    if (ratingBadge) {
+      ratingBadge.textContent = 'Ready to test';
+      ratingBadge.className = 'inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-[var(--text)]';
+    }
+    if (matrixText) matrixText.textContent = 'Unknown';
+    updateMatrixUI();
+  });
+</script>

@@ -1,6 +1,6 @@
 ---
 // LanguageSwitcher component for multi-language support
-// Supports: English, Spanish, French, German, Japanese, Chinese (Simplified)
+// Supports English, Spanish, French, German, Japanese, Chinese, Portuguese, Italian, Korean, Arabic, and Hindi
 
 const languages = [
   { code: 'en', name: 'English', flag: '🇺🇸' },
@@ -9,6 +9,11 @@ const languages = [
   { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
   { code: 'ja', name: '日本語', flag: '🇯🇵' },
   { code: 'zh', name: '中文', flag: '🇨🇳' },
+  { code: 'pt', name: 'Português', flag: '🇧🇷' },
+  { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+  { code: 'ko', name: '한국어', flag: '🇰🇷' },
+  { code: 'ar', name: 'العربية', flag: '🇸🇦' },
+  { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' },
 ];
 ---
 
@@ -33,10 +38,12 @@ const languages = [
   >
     {languages.map((lang) => (
       <button
+        type="button"
         class="language-option"
         data-lang={lang.code}
-        role="menuitem"
-        aria-label={`Switch to ${lang.name}`}
+        role="menuitemradio"
+        aria-checked={lang.code === 'en' ? 'true' : 'false'}
+        aria-label={lang.name}
         title={lang.name}
       >
         <span class="language-flag">{lang.flag}</span>
@@ -48,6 +55,8 @@ const languages = [
 </div>
 
 <script>
+  import { supportedLanguages } from '../scripts/i18n';
+
   // Language switcher functionality
   const languageToggle = document.getElementById('language-toggle');
   const languageMenu = document.getElementById('language-menu');
@@ -59,11 +68,31 @@ const languages = [
       const isOpen = !languageMenu.hidden;
       languageMenu.hidden = isOpen;
       languageToggle.setAttribute('aria-expanded', String(!isOpen));
+      if (!isOpen) {
+        languageMenu.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+      }
+    });
+
+    languageMenu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        languageMenu.hidden = true;
+        languageToggle.setAttribute('aria-expanded', 'false');
+        languageToggle.focus();
+        return;
+      }
+
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      const options = Array.from(languageOptions);
+      const currentIndex = options.indexOf(document.activeElement as Element);
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      const nextIndex = (currentIndex + direction + options.length) % options.length;
+      options[nextIndex]?.focus();
     });
 
     // Close menu when clicking outside
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.language-switcher')) {
+      if (!(e.target instanceof Element) || !e.target.closest('.language-switcher')) {
         languageMenu.hidden = true;
         languageToggle.setAttribute('aria-expanded', 'false');
       }
@@ -73,6 +102,7 @@ const languages = [
     languageOptions.forEach((option) => {
       option.addEventListener('click', () => {
         const selectedLang = option.getAttribute('data-lang');
+        if (!selectedLang || !supportedLanguages.includes(selectedLang as (typeof supportedLanguages)[number])) return;
 
         // Update UI
         const currentLabel = languageToggle.querySelector('.language-label');
@@ -82,6 +112,7 @@ const languages = [
 
         // Update all language options (remove/add checkmark)
         languageOptions.forEach((opt) => {
+          opt.setAttribute('aria-checked', String(opt === option));
           const check = opt.querySelector('.language-check');
           if (check) check.remove();
         });
@@ -91,7 +122,11 @@ const languages = [
         option.appendChild(newCheck);
 
         // Store preference
-        localStorage.setItem('preferred-language', selectedLang);
+        try {
+          localStorage.setItem('preferred-language', selectedLang);
+        } catch {
+          // Language switching still works for the current page without storage.
+        }
 
         // Close menu
         languageMenu.hidden = true;
@@ -103,22 +138,38 @@ const languages = [
             detail: { language: selectedLang }
           })
         );
+        languageToggle.focus();
 
-        // Note: Translation implementation would go here
-        // This would integrate with a translation service like:
-        // - Google Translate API
-        // - DeepL API
-        // - i18n library (react-i18next, vue-i18n, astro-i18n)
-        console.log(`Language changed to: ${selectedLang}`);
       });
     });
 
     // Restore saved language preference
-    const savedLang = localStorage.getItem('preferred-language') || 'en';
+    let storedLang: string | null = null;
+    try {
+      storedLang = localStorage.getItem('preferred-language');
+    } catch {
+      // Use English when browser storage is unavailable.
+    }
+    const savedLang = storedLang && supportedLanguages.includes(storedLang as (typeof supportedLanguages)[number])
+      ? storedLang
+      : 'en';
     const labelElement = languageToggle.querySelector('.language-label');
     if (labelElement) {
       labelElement.textContent = savedLang.toUpperCase();
     }
+    languageOptions.forEach((option) => {
+      const selected = option.getAttribute('data-lang') === savedLang;
+      option.setAttribute('aria-checked', String(selected));
+      const check = option.querySelector('.language-check');
+      if (selected && !check) {
+        const marker = document.createElement('span');
+        marker.className = 'language-check';
+        marker.textContent = '✓';
+        option.appendChild(marker);
+      } else if (!selected) {
+        check?.remove();
+      }
+    });
   }
 </script>
 
