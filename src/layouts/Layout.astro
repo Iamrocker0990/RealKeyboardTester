@@ -15,10 +15,10 @@ interface Props {
 
 const {
   title = 'Keyboard Tester — Online Keyboard Tester for Mechanical, Mac & Chromebook',
-  description = 'Free online keyboard tester to test every key on your keyboard. Check mechanical switch chatter, key-event timing, NKRO rollover, Mac, Chromebook, and MIDI keyboards.',
+  description = 'Free online keyboard tester to test every key on your keyboard. Check mechanical switch chatter, key-event timing, NKRO rollover, and Mac or Chromebook layouts.',
   keywords = 'keyboard tester, keyboard tester online, online keyboard tester, chromebook keyboard tester, mac keyboard tester, keyboard tester game, keyboard tester mac, keyboard tester website, midi keyboard tester, keyboard tester typing, mechanical keyboard tester',
   currentPath = Astro.url.pathname,
-  ogImage = '/og-image.svg',
+  ogImage = '/og-image.png',
   ogType = 'website',
   faqSchema,
 } = Astro.props;
@@ -40,11 +40,14 @@ const webAppSchema = {
     'Mac Keyboard Tester',
     'Chromebook Keyboard Tester',
   ],
-  url: siteUrl,
+  url: canonicalURL,
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Windows, macOS, ChromeOS, Linux, Android, iOS',
+  operatingSystem: 'Windows, macOS, ChromeOS, Linux',
   browserRequirements: 'Requires JavaScript. Requires HTML5.',
   description: description,
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  screenshot: absoluteOgImage,
   offers: {
     '@type': 'Offer',
     price: '0',
@@ -134,6 +137,7 @@ const faqJsonLd =
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={absoluteOgImage} />
     <meta property="og:image:secure_url" content={absoluteOgImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
@@ -153,7 +157,7 @@ const faqJsonLd =
     <meta name="apple-mobile-web-app-title" content="Keyboard Tester" />
     <link rel="manifest" href="/site.webmanifest?v=20261130-2" />
     <!-- Structured Data (JSON-LD) -->
-    {currentPath !== '/' && <script type="application/ld+json" set:html={JSON.stringify(webAppSchema)} />}
+    <script type="application/ld+json" set:html={JSON.stringify(webAppSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
     {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}

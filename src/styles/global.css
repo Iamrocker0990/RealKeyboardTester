@@ -12,6 +12,7 @@
   --text-muted: #888888;
   --accent: #0070f3;
   --accent-strong: #0761d1;
+  --accent-secondary: #7928ca;
   --success: #0070f3;
   --warning: #f5a623;
   --danger: #ee0000;
@@ -60,6 +61,7 @@
   --text-muted: #8ea3ba;
   --accent: #7dd3fc;
   --accent-strong: #bfe9ff;
+  --accent-secondary: #a855f7;
   --success: #4ade80;
   --warning: #fbbf24;
   --danger: #f87171;
@@ -96,6 +98,150 @@
   --shadow: 0 20px 42px rgba(2, 6, 23, 0.42);
 }
 
+/* ── Color palettes ───────────────────────────────────────────────
+   Dark-only accent themes that layer on top of the light/dark mode
+   system. Selecting one also forces data-theme="dark" (see theme.ts)
+   so component-level dark overrides keep applying.
+   NOTE: these must come after the [data-theme='dark'] block so they
+   win at equal specificity. */
+:root[data-palette='cyber-volt'] {
+  color-scheme: dark;
+  --bg: #070908;
+  --bg-soft: #0d120f;
+  --panel: #111714;
+  --panel-strong: #16201b;
+  --panel-border: #1e2b23;
+  --text: #ecfdf5;
+  --text-soft: #9cb3a6;
+  --text-muted: #5c7366;
+  --accent: #22c55e; /* Matrix Green */
+  --accent-strong: #86efac;
+  --accent-secondary: #eab308; /* Volt Yellow */
+  --success: #22c55e;
+  --warning: #eab308;
+  --danger: #ef4444;
+  --shadow: 0 10px 30px -10px rgba(34, 197, 94, 0.2);
+  --card-bg: #111714;
+  --card-bg-soft: #0d120f;
+  --surface-bg: #0d120f;
+  --surface-border: #1e2b23;
+  --key-bg: #16201b;
+  --key-text: #ecfdf5;
+  --key-border: #2a3b31;
+  --key-skirt: #050706;
+  --key-mod-bg: #101613;
+  --key-mod-border: #243229;
+  --key-mod-skirt: #070a08;
+  --key-accent-bg: #10311e;
+  --key-accent-border: #22c55e;
+  --key-accent-text: #86efac;
+  --key-pressed-bg: #22c55e;
+  --key-pressed-border: #16a34a;
+  --key-pressed-text: #052e16;
+  --key-pressed-shadow: 0 1px 0 #15803d, inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(34, 197, 94, 0.3);
+  --key-confirmed-bg: #86efac;
+  --key-confirmed-border: #22c55e;
+  --key-confirmed-text: #052e16;
+  --pulse-key-idle-bg: rgba(7, 9, 8, 0.9);
+  --silhouette-glow: rgba(34, 197, 94, 0.42);
+  --keyboard-frame: #0a0f0c;
+  --keyboard-deck: #060907;
+  --chassis-bg: linear-gradient(180deg, #16201b 0%, #0a100c 100%);
+  --chassis-bezel: #111714;
+}
+
+:root[data-palette='amber-carbon'] {
+  color-scheme: dark;
+  --bg: #0d0c0b;
+  --bg-soft: #161412;
+  --panel: #1c1917;
+  --panel-strong: #24201d;
+  --panel-border: #2e2925;
+  --text: #fafaf9;
+  --text-soft: #a8a29e;
+  --text-muted: #78716c;
+  --accent: #f97316; /* Keycap Orange */
+  --accent-strong: #fed7aa;
+  --accent-secondary: #fbbf24; /* Warm Amber */
+  --success: #f97316;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.2);
+  --card-bg: #1c1917;
+  --card-bg-soft: #161412;
+  --surface-bg: #161412;
+  --surface-border: #2e2925;
+  --key-bg: #26221e;
+  --key-text: #fafaf9;
+  --key-border: #3d3630;
+  --key-skirt: #0b0a09;
+  --key-mod-bg: #1f1b18;
+  --key-mod-border: #36302b;
+  --key-mod-skirt: #121010;
+  --key-accent-bg: #3a2410;
+  --key-accent-border: #f97316;
+  --key-accent-text: #fdba74;
+  --key-pressed-bg: #f97316;
+  --key-pressed-border: #ea580c;
+  --key-pressed-text: #431407;
+  --key-pressed-shadow: 0 1px 0 #c2410c, inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(249, 115, 22, 0.3);
+  --key-confirmed-bg: #fdba74;
+  --key-confirmed-border: #f97316;
+  --key-confirmed-text: #431407;
+  --pulse-key-idle-bg: rgba(13, 12, 11, 0.9);
+  --silhouette-glow: rgba(249, 115, 22, 0.42);
+  --keyboard-frame: #14110f;
+  --keyboard-deck: #0b0a09;
+  --chassis-bg: linear-gradient(180deg, #26221e 0%, #14110f 100%);
+  --chassis-bezel: #1c1917;
+}
+
+:root[data-palette='midnight-synth'] {
+  color-scheme: dark;
+  --bg: #08090f;
+  --bg-soft: #0f111a;
+  --panel: #141724;
+  --panel-strong: #1a1e2f;
+  --panel-border: #23283d;
+  --text: #f8fafc;
+  --text-soft: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #38bdf8; /* Electric Cyan */
+  --accent-strong: #bae6fd;
+  --accent-secondary: #e879f9; /* Synth Magenta */
+  --success: #38bdf8;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.2);
+  --card-bg: #141724;
+  --card-bg-soft: #0f111a;
+  --surface-bg: #0f111a;
+  --surface-border: #23283d;
+  --key-bg: #1a1e2f;
+  --key-text: #f8fafc;
+  --key-border: #2f3650;
+  --key-skirt: #05060c;
+  --key-mod-bg: #141827;
+  --key-mod-border: #2a3149;
+  --key-mod-skirt: #0a0c15;
+  --key-accent-bg: #10293d;
+  --key-accent-border: #38bdf8;
+  --key-accent-text: #bae6fd;
+  --key-pressed-bg: #38bdf8;
+  --key-pressed-border: #0ea5e9;
+  --key-pressed-text: #082f49;
+  --key-pressed-shadow: 0 1px 0 #0284c7, inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px rgba(56, 189, 248, 0.3);
+  --key-confirmed-bg: #bae6fd;
+  --key-confirmed-border: #38bdf8;
+  --key-confirmed-text: #082f49;
+  --pulse-key-idle-bg: rgba(8, 9, 15, 0.9);
+  --silhouette-glow: rgba(56, 189, 248, 0.42);
+  --keyboard-frame: #0a0d18;
+  --keyboard-deck: #06080f;
+  --chassis-bg: linear-gradient(180deg, #1a1e2f 0%, #0a0d18 100%);
+  --chassis-bezel: #141724;
+}
+
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
@@ -106,7 +252,7 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(circle at top, rgba(125, 211, 252, 0.08), transparent 35%),
+    radial-gradient(circle at top, color-mix(in srgb, var(--accent) 8%, transparent), transparent 35%),
     var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -244,8 +390,8 @@ img {
 }
 
 :root[data-theme='dark'] .action-pill {
-  background: #0ea5e9;
-  border-color: #38bdf8;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #082f49;
   font-weight: 650;
 }
@@ -255,7 +401,7 @@ img {
 .inline-action:hover {
   transform: translateY(-1px);
   border-color: var(--accent);
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .action-pill:active,
@@ -567,7 +713,7 @@ img {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), #8b5cf6, #10b981, transparent);
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-secondary), var(--accent-strong), transparent);
   opacity: 0.75;
   pointer-events: none;
 }
@@ -671,7 +817,7 @@ h3 {
 .ghost-select:hover {
   border-color: var(--accent);
   background-color: var(--card-bg);
-  box-shadow: 0 2px 8px rgba(0, 112, 243, 0.12);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .layout-select:focus,
@@ -812,8 +958,8 @@ h3 {
 }
 
 .led-dot.led-active-on {
-  background: #0ea5e9;
-  box-shadow: 0 0 10px rgba(14, 165, 233, 0.9);
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
 .keyboard-scaler {
@@ -1034,37 +1180,37 @@ h3 {
 @keyframes keycap-click {
   0% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.6);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
   }
 
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 6px rgba(14, 165, 233, 0);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 
 .keycap.is-clicked {
   animation: keycap-click 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
   border-color: var(--key-pressed-border);
-  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, rgba(14, 165, 233, 0.95) 100%);
+  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, color-mix(in srgb, var(--accent) 95%, transparent) 100%);
   color: var(--key-pressed-text);
-  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.3), var(--key-shadow);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), var(--key-shadow);
 }
 
 .keycap.is-pressed {
   animation: keycap-press 180ms cubic-bezier(0.22, 1, 0.36, 1);
   transform: translateY(2px) scale(0.98);
   border-color: var(--key-pressed-border);
-  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, rgba(14, 165, 233, 0.95) 100%);
+  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, color-mix(in srgb, var(--accent) 95%, transparent) 100%);
   color: var(--key-pressed-text);
-  box-shadow: 0 0 8px rgba(14, 165, 233, 0.4), var(--key-pressed-shadow);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent), var(--key-pressed-shadow);
 }
 
 .keycap.is-tested {
   border-color: var(--key-confirmed-border);
-  background: linear-gradient(135deg, var(--key-confirmed-bg) 0%, rgba(56, 189, 248, 0.9) 100%);
+  background: linear-gradient(135deg, var(--key-confirmed-bg) 0%, color-mix(in srgb, var(--accent) 90%, transparent) 100%);
   color: var(--key-confirmed-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 1px rgba(14, 165, 233, 0.12), 0 6px 14px rgba(14, 165, 233, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 1px color-mix(in srgb, var(--accent) 12%, transparent), 0 6px 14px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .keycap.is-issue {
@@ -1126,7 +1272,7 @@ h3 {
 .coverage-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), #38bdf8);
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
   transition: width 0.2s ease;
 }
 
@@ -1279,24 +1425,24 @@ h3 {
   animation: keycap-press 180ms cubic-bezier(0.22, 1, 0.36, 1);
   transform: translateY(2px) scale(0.98);
   border-color: var(--key-pressed-border);
-  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, rgba(14, 165, 233, 0.95) 100%);
+  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, color-mix(in srgb, var(--accent) 95%, transparent) 100%);
   color: var(--key-pressed-text);
-  box-shadow: 0 0 8px rgba(14, 165, 233, 0.4), var(--key-pressed-shadow);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent), var(--key-pressed-shadow);
 }
 
 .numpad-section .numpad-key.is-tested {
   border-color: var(--key-confirmed-border);
-  background: linear-gradient(135deg, var(--key-confirmed-bg) 0%, rgba(56, 189, 248, 0.9) 100%);
+  background: linear-gradient(135deg, var(--key-confirmed-bg) 0%, color-mix(in srgb, var(--accent) 90%, transparent) 100%);
   color: var(--key-confirmed-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 1px rgba(14, 165, 233, 0.12), 0 6px 14px rgba(14, 165, 233, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 1px color-mix(in srgb, var(--accent) 12%, transparent), 0 6px 14px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .numpad-section .numpad-key.is-clicked {
   animation: keycap-click 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
   border-color: var(--key-pressed-border);
-  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, rgba(14, 165, 233, 0.95) 100%);
+  background: linear-gradient(135deg, var(--key-pressed-bg) 0%, color-mix(in srgb, var(--accent) 95%, transparent) 100%);
   color: var(--key-pressed-text);
-  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.3), var(--key-shadow);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), var(--key-shadow);
 }
 
 .side-stack {
@@ -1489,9 +1635,9 @@ h3 {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: rgba(125, 211, 252, 0.12);
-  border: 1px solid rgba(125, 211, 252, 0.2);
-  color: #bae6fd;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-strong);
   font-weight: 700;
 }
 
@@ -1602,12 +1748,17 @@ h3 {
 }
 
 :root[data-theme='dark'] .pulse-widget {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.86));
-  box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.18), 0 18px 40px rgba(15, 23, 42, 0.22);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel) 94%, transparent),
+    color-mix(in srgb, var(--panel) 84%, transparent)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 18%, transparent),
+    0 18px 40px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 :root[data-theme='dark'] .keyboard-silhouette {
-  color: rgba(125, 211, 252, 0.1);
+  color: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .pulse-board {
@@ -1637,8 +1788,8 @@ h3 {
 
 :root[data-theme='dark'] .pulse-key {
   border-color: rgba(148, 163, 184, 0.45);
-  background: rgba(15, 23, 42, 0.9);
-  color: rgba(226, 232, 240, 0.85);
+  background: var(--pulse-key-idle-bg);
+  color: var(--key-text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -1673,54 +1824,54 @@ h3 {
 }
 
 :root[data-theme='dark'] .pulse-status {
-  color: rgba(191, 219, 254, 0.9);
+  color: var(--text-soft);
 }
 
 .pulse-dot {
   width: 0.56rem;
   height: 0.56rem;
   border-radius: 999px;
-  background: #38bdf8;
-  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  background: var(--accent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
   animation: pulseDot 2.4s ease-out infinite;
 }
 
 @keyframes keyboardPulse {
   0%, 100% {
     transform: translateY(0);
-    border-color: rgba(14, 165, 233, 0.45);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     background: var(--pulse-key-idle-bg);
-    box-shadow: 0 0 0 rgba(14, 165, 233, 0);
+    box-shadow: 0 0 0 transparent;
   }
   15% {
     transform: translateY(-3px);
-    border-color: rgba(14, 165, 233, 1);
-    background: rgba(186, 230, 253, 0.85);
-    box-shadow: 0 0 18px rgba(14, 165, 233, 0.3);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-strong) 85%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
   }
   30% {
     transform: translateY(-6px);
-    border-color: rgba(14, 165, 233, 1);
-    background: rgba(125, 211, 252, 0.9);
-    box-shadow: 0 0 28px rgba(14, 165, 233, 0.42);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 90%, transparent);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 42%, transparent);
   }
   45% {
     transform: translateY(0);
-    border-color: rgba(14, 165, 233, 0.65);
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
     background: var(--pulse-key-idle-bg);
-    box-shadow: 0 0 0 rgba(14, 165, 233, 0);
+    box-shadow: 0 0 0 transparent;
   }
 }
 
 @keyframes pulseDot {
   0% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(56, 189, 248, 0);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 

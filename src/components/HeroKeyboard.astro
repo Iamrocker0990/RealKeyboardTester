@@ -1,0 +1,991 @@
+---
+/**
+ * Seamless, interactive hero keyboard with 4 switchable rendering styles:
+ * 'sculpted' | 'pcb' | 'glass' | 'waveform'
+ * Drop-in replacement compatible with `import HeroKeyboard from '../components/HeroKeyboard.astro'`.
+ */
+---
+
+<div class="hero-keyboard" data-hero-keyboard>
+  <div class="hero-keyboard__stage">
+    <div class="hero-keyboard__ambient" aria-hidden="true"></div>
+    <canvas
+      class="hero-keyboard__canvas"
+      role="img"
+      aria-label="Interactive keyboard visualization. Move your cursor, click, or type on your physical keyboard to illuminate keys."
+    ></canvas>
+  </div>
+</div>
+
+<script>
+  // Switch between: 'sculpted' | 'pcb' | 'glass' | 'waveform'
+  type PatternStyle = 'sculpted' | 'pcb' | 'glass' | 'waveform';
+  const PATTERN_STYLE: PatternStyle = 'sculpted';
+
+  interface KeySpec {
+    label: string;
+    codes: string[];
+    w: number;
+    accent?: 'cyan' | 'purple';
+  }
+
+  interface KeyLayout extends KeySpec {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    cx: number;
+    cy: number;
+    row: number;
+    glow: number;
+    held: boolean;
+  }
+
+  interface Ripple {
+    x: number;
+    y: number;
+    start: number;
+  }
+
+  type RGB = [number, number, number];
+
+  const parseColor = (value: string, fallback: RGB): RGB => {
+    const raw = value.trim();
+    const short = /^#([0-9a-f]{3})$/i.exec(raw);
+    if (short) {
+      const hex = short[1];
+      return [
+        parseInt(hex[0] + hex[0], 16),
+        parseInt(hex[1] + hex[1], 16),
+        parseInt(hex[2] + hex[2], 16),
+      ];
+    }
+    const long = /^#([0-9a-f]{6})$/i.exec(raw);
+    if (long) {
+      const hex = long[1];
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16),
+      ];
+    }
+    const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(raw);
+    if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+    return fallback;
+  };
+
+  const rgba = (color: RGB, alpha: number): string =>
+    `rgba(${Math.round(color[0])}, ${Math.round(color[1])}, ${Math.round(color[2])}, ${alpha})`;
+
+  const mix = (a: RGB, b: RGB, t: number): RGB => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ];
+
+  /**
+   * Mirror the hero's panel, border, text, and accent CSS tokens into a
+   * canvas palette and refresh automatically when `data-theme` or
+   * `data-palette` changes.
+   */
+  const buildPalette = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const tokens = getComputedStyle(document.documentElement);
+    const panel = parseColor(tokens.getPropertyValue('--panel'), dark ? [13, 20, 31] : [255, 255, 255]);
+    const text = parseColor(tokens.getPropertyValue('--text'), dark ? [237, 244, 255] : [23, 23, 23]);
+    const border = parseColor(
+      tokens.getPropertyValue('--panel-border'),
+      dark ? [38, 54, 77] : [235, 235, 235]
+    );
+    const white: RGB = [255, 255, 255];
+    const black: RGB = [0, 0, 0];
+    // Accent slots follow --accent / --accent-secondary so color palettes
+    // (cyber-volt, amber-carbon, midnight-synth, ...) flow into the canvas.
+    const cyan: RGB = parseColor(tokens.getPropertyValue('--accent'), dark ? [56, 189, 248] : [2, 132, 199]);
+    const purple: RGB = parseColor(
+      tokens.getPropertyValue('--accent-secondary'),
+      dark ? [139, 92, 246] : [124, 58, 237]
+    );
+
+    return {
+      dark,
+      cyan,
+      purple,
+      deckFill: rgba(dark ? panel : text, dark ? 0.78 : 0.045),
+      deckBorder: rgba(dark ? border : text, dark ? 0.9 : 0.12),
+      deckSheen: rgba(white, dark ? 0.05 : 0.62),
+      deckShade: rgba(black, dark ? 0.16 : 0.03),
+      underGlow: rgba(cyan, dark ? 0.26 : 0.16),
+      underGlowAlt: rgba(purple, dark ? 0.14 : 0.08),
+      shadow: rgba(black, dark ? 0.5 : 0.16),
+      keyIdle: dark ? rgba(panel, 0.68) : 'rgba(255, 255, 255, 0.94)',
+      keyHot: dark ? rgba(mix(panel, cyan, 0.18), 0.94) : 'rgba(240, 249, 255, 0.99)',
+      keyBorderIdle: dark ? rgba(mix(border, cyan, 0.45), 0.34) : rgba(text, 0.14),
+      keySheen: rgba(white, dark ? 0.08 : 0.75),
+      keyShade: rgba(black, dark ? 0.14 : 0.03),
+      mutedFeature: dark ? rgba(mix(border, text, 0.6), 0.55) : rgba(text, 0.26),
+      label: (alpha: number, hot: boolean): string =>
+        dark
+          ? rgba(hot ? [224, 242, 254] : [188, 214, 240], alpha)
+          : rgba(text, Math.min(0.95, alpha * (hot ? 0.92 : 0.65))),
+    };
+  };
+
+  type Palette = ReturnType<typeof buildPalette>;
+
+  const KEYBOARD_ROWS: KeySpec[][] = [
+    [
+      { label: 'ESC', codes: ['Escape'], w: 1.15, accent: 'purple' },
+      { label: 'F1', codes: ['F1'], w: 1 },
+      { label: 'F2', codes: ['F2'], w: 1 },
+      { label: 'F3', codes: ['F3'], w: 1 },
+      { label: 'F4', codes: ['F4'], w: 1 },
+      { label: 'F5', codes: ['F5'], w: 1 },
+      { label: 'F6', codes: ['F6'], w: 1 },
+      { label: 'F7', codes: ['F7'], w: 1 },
+      { label: 'F8', codes: ['F8'], w: 1 },
+      { label: 'F9', codes: ['F9'], w: 1 },
+      { label: 'F10', codes: ['F10'], w: 1 },
+      { label: 'F11', codes: ['F11'], w: 1 },
+      { label: 'F12', codes: ['F12'], w: 1 },
+      { label: 'DEL', codes: ['Delete'], w: 1.15, accent: 'cyan' },
+    ],
+    [
+      { label: '`', codes: ['Backquote'], w: 1 },
+      { label: '1', codes: ['Digit1'], w: 1 },
+      { label: '2', codes: ['Digit2'], w: 1 },
+      { label: '3', codes: ['Digit3'], w: 1 },
+      { label: '4', codes: ['Digit4'], w: 1 },
+      { label: '5', codes: ['Digit5'], w: 1 },
+      { label: '6', codes: ['Digit6'], w: 1 },
+      { label: '7', codes: ['Digit7'], w: 1 },
+      { label: '8', codes: ['Digit8'], w: 1 },
+      { label: '9', codes: ['Digit9'], w: 1 },
+      { label: '0', codes: ['Digit0'], w: 1 },
+      { label: '-', codes: ['Minus'], w: 1 },
+      { label: '=', codes: ['Equal'], w: 1 },
+      { label: 'BACK', codes: ['Backspace'], w: 2.1, accent: 'cyan' },
+    ],
+    [
+      { label: 'TAB', codes: ['Tab'], w: 1.55 },
+      { label: 'Q', codes: ['KeyQ'], w: 1 },
+      { label: 'W', codes: ['KeyW'], w: 1 },
+      { label: 'E', codes: ['KeyE'], w: 1 },
+      { label: 'R', codes: ['KeyR'], w: 1 },
+      { label: 'T', codes: ['KeyT'], w: 1 },
+      { label: 'Y', codes: ['KeyY'], w: 1 },
+      { label: 'U', codes: ['KeyU'], w: 1 },
+      { label: 'I', codes: ['KeyI'], w: 1 },
+      { label: 'O', codes: ['KeyO'], w: 1 },
+      { label: 'P', codes: ['KeyP'], w: 1 },
+      { label: '[', codes: ['BracketLeft'], w: 1 },
+      { label: ']', codes: ['BracketRight'], w: 1 },
+      { label: '\\', codes: ['Backslash'], w: 1.55 },
+    ],
+    [
+      { label: 'CAPS', codes: ['CapsLock'], w: 1.85 },
+      { label: 'A', codes: ['KeyA'], w: 1 },
+      { label: 'S', codes: ['KeyS'], w: 1 },
+      { label: 'D', codes: ['KeyD'], w: 1 },
+      { label: 'F', codes: ['KeyF'], w: 1 },
+      { label: 'G', codes: ['KeyG'], w: 1 },
+      { label: 'H', codes: ['KeyH'], w: 1 },
+      { label: 'J', codes: ['KeyJ'], w: 1 },
+      { label: 'K', codes: ['KeyK'], w: 1 },
+      { label: 'L', codes: ['KeyL'], w: 1 },
+      { label: ';', codes: ['Semicolon'], w: 1 },
+      { label: "'", codes: ['Quote'], w: 1 },
+      { label: 'ENTER', codes: ['Enter', 'NumpadEnter'], w: 2.35, accent: 'cyan' },
+    ],
+    [
+      { label: 'SHIFT', codes: ['ShiftLeft'], w: 2.35 },
+      { label: 'Z', codes: ['KeyZ'], w: 1 },
+      { label: 'X', codes: ['KeyX'], w: 1 },
+      { label: 'C', codes: ['KeyC'], w: 1 },
+      { label: 'V', codes: ['KeyV'], w: 1 },
+      { label: 'B', codes: ['KeyB'], w: 1 },
+      { label: 'N', codes: ['KeyN'], w: 1 },
+      { label: 'M', codes: ['KeyM'], w: 1 },
+      { label: ',', codes: ['Comma'], w: 1 },
+      { label: '.', codes: ['Period'], w: 1 },
+      { label: '/', codes: ['Slash'], w: 1 },
+      { label: 'SHIFT', codes: ['ShiftRight'], w: 1.75 },
+      { label: '↑', codes: ['ArrowUp'], w: 1.1, accent: 'purple' },
+    ],
+    [
+      { label: 'CTRL', codes: ['ControlLeft'], w: 1.35 },
+      { label: 'WIN', codes: ['MetaLeft', 'MetaRight'], w: 1.2 },
+      { label: 'ALT', codes: ['AltLeft'], w: 1.25 },
+      { label: '', codes: ['Space'], w: 6.1, accent: 'cyan' },
+      { label: 'ALT', codes: ['AltRight'], w: 1.15 },
+      { label: 'CTRL', codes: ['ControlRight'], w: 1.15 },
+      { label: '←', codes: ['ArrowLeft'], w: 1.05, accent: 'purple' },
+      { label: '↓', codes: ['ArrowDown'], w: 1.05, accent: 'purple' },
+      { label: '→', codes: ['ArrowRight'], w: 1.05, accent: 'purple' },
+    ],
+  ];
+
+  function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    const tag = target.tagName;
+    return (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      target.isContentEditable
+    );
+  }
+
+  function initHeroKeyboard(root: HTMLElement): void {
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas');
+    const ctx = canvas?.getContext('2d', { alpha: true });
+    if (!canvas || !ctx) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+
+    const W = 1120;
+    const H = 376;
+    const BASE_UNIT = 52;
+    const GAP_X = 8;
+    const GAP_Y = 9;
+    const BASE_KEY_H = 44;
+    const TOP_MARGIN = 16;
+
+    const keys: KeyLayout[] = [];
+    const codeToKeyIndices = new Map<string, number[]>();
+
+    const rowCount = KEYBOARD_ROWS.length;
+    let currentY = TOP_MARGIN;
+
+    KEYBOARD_ROWS.forEach((row, rowIndex) => {
+      const depthT = rowIndex / (rowCount - 1);
+      const perspectiveScale = 0.92 + depthT * 0.08;
+      const rowUnit = BASE_UNIT * perspectiveScale;
+      const rowGapX = GAP_X * perspectiveScale;
+      const rowHeight = BASE_KEY_H * (0.9 + depthT * 0.12);
+
+      const totalWidth =
+        row.reduce((sum, spec) => sum + spec.w * rowUnit, 0) +
+        (row.length - 1) * rowGapX;
+      let cursorX = (W - totalWidth) / 2;
+
+      row.forEach((spec) => {
+        const keyWidth = spec.w * rowUnit;
+        const keyIndex = keys.length;
+
+        keys.push({
+          ...spec,
+          x: cursorX,
+          y: currentY,
+          width: keyWidth,
+          height: rowHeight,
+          cx: cursorX + keyWidth * 0.5,
+          cy: currentY + rowHeight * 0.5,
+          row: rowIndex,
+          glow: 0,
+          held: false,
+        });
+
+        spec.codes.forEach((code) => {
+          const list = codeToKeyIndices.get(code) ?? [];
+          list.push(keyIndex);
+          codeToKeyIndices.set(code, list);
+        });
+
+        cursorX += keyWidth + rowGapX;
+      });
+
+      currentY += rowHeight + GAP_Y * (0.92 + depthT * 0.1);
+    });
+
+    let palette: Palette = buildPalette();
+
+    const deck = {
+      x: keys.reduce((min, key) => Math.min(min, key.x), Infinity) - 18,
+      y: keys.reduce((min, key) => Math.min(min, key.y), Infinity) - 12,
+      right: keys.reduce((max, key) => Math.max(max, key.x + key.width), -Infinity) + 18,
+      bottom: keys.reduce((max, key) => Math.max(max, key.y + key.height), -Infinity) + 16,
+    };
+    deck.right = Math.min(deck.right, W - 6);
+    deck.bottom = Math.min(deck.bottom, H - 14);
+    const deckWidth = deck.right - deck.x;
+    const deckHeight = deck.bottom - deck.y;
+
+    let isCompactScreen = window.innerWidth < 640;
+
+    const pointer = {
+      targetX: -2000,
+      targetY: -2000,
+      x: -2000,
+      y: -2000,
+      strength: 0,
+      active: false,
+    };
+
+    const ripples: Ripple[] = [];
+    const MAX_RIPPLES = 6;
+    let rafId = 0;
+    let lastTimestamp = performance.now();
+    let isTabHidden = document.hidden;
+
+    const toCanvasCoords = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * W,
+        y: ((clientY - rect.top) / rect.height) * H,
+      };
+    };
+
+    const spawnRipple = (x: number, y: number) => {
+      if (ripples.length >= MAX_RIPPLES) ripples.shift();
+      ripples.push({ x, y, start: performance.now() });
+    };
+
+    const renderFrame = (now: number) => {
+      const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = now;
+
+      const pointerEase = 1 - Math.exp(-16 * dt);
+      pointer.x += (pointer.targetX - pointer.x) * pointerEase;
+      pointer.y += (pointer.targetY - pointer.y) * pointerEase;
+      const targetStrength = pointer.active ? 1 : 0;
+      pointer.strength += (targetStrength - pointer.strength) * (1 - Math.exp(-10 * dt));
+
+      const idleX = reducedMotion ? 0 : Math.sin(now * 0.00075) * 2;
+      const idleY = reducedMotion ? 0 : Math.cos(now * 0.00055) * 1.5;
+
+      const scanCycle = (now % 6800) / 6800;
+      const scanX = reducedMotion ? -9999 : -220 + scanCycle * (W + 440);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(idleX, idleY);
+
+      const glowDecay = Math.exp(-6.5 * dt);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (k.held) {
+          k.glow = 1;
+        } else if (k.glow > 0.002) {
+          k.glow *= glowDecay;
+        } else {
+          k.glow = 0;
+        }
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        if (now - ripples[i].start > 1050) {
+          ripples.splice(i, 1);
+        }
+      }
+
+      // Ambient pool of light under the deck.
+      ctx.save();
+      ctx.translate(W * 0.5, deck.bottom + 10);
+      ctx.scale(1, 0.16);
+      const underGlow = ctx.createRadialGradient(0, 0, 0, 0, 0, deckWidth * 0.62);
+      underGlow.addColorStop(0, palette.underGlow);
+      underGlow.addColorStop(0.55, palette.underGlowAlt);
+      underGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = underGlow;
+      ctx.fillRect(-deckWidth * 0.7, -deckWidth * 0.7, deckWidth * 1.4, deckWidth * 1.4);
+      ctx.restore();
+
+      // Low-profile chassis: soft shadow, inner glow, and top-down light falloff.
+      ctx.save();
+      ctx.shadowColor = palette.shadow;
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 16;
+      ctx.beginPath();
+      ctx.roundRect(deck.x, deck.y, deckWidth, deckHeight, 18);
+      ctx.fillStyle = palette.deckFill;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(deck.x, deck.y, deckWidth, deckHeight, 18);
+      ctx.clip();
+      const deckLight = ctx.createLinearGradient(0, deck.y, 0, deck.bottom);
+      deckLight.addColorStop(0, palette.deckSheen);
+      deckLight.addColorStop(0.42, 'rgba(255, 255, 255, 0)');
+      deckLight.addColorStop(1, palette.deckShade);
+      ctx.fillStyle = deckLight;
+      ctx.fillRect(deck.x, deck.y, deckWidth, deckHeight);
+
+      const innerGlow = ctx.createRadialGradient(
+        W * 0.5,
+        deck.y + 8,
+        0,
+        W * 0.5,
+        deck.y + 8,
+        deckWidth * 0.55
+      );
+      innerGlow.addColorStop(0, palette.underGlowAlt);
+      innerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = innerGlow;
+      ctx.fillRect(deck.x, deck.y, deckWidth, deckHeight);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.roundRect(deck.x, deck.y, deckWidth, deckHeight, 18);
+      ctx.strokeStyle = palette.deckBorder;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Fade the under-glow and deck shadow smoothly at the bottom edge.
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      const footFade = ctx.createLinearGradient(0, deck.bottom + 2, 0, H);
+      footFade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      footFade.addColorStop(1, 'rgba(0, 0, 0, 1)');
+      ctx.fillStyle = footFade;
+      ctx.fillRect(0, deck.bottom + 2, W, H - deck.bottom + 2);
+      ctx.restore();
+
+      // PCB row circuit traces behind the switches when 'pcb' style is active.
+      if (PATTERN_STYLE === 'pcb') {
+        ctx.save();
+        ctx.strokeStyle = palette.dark
+          ? rgba(palette.cyan, 0.1)
+          : rgba(palette.cyan, 0.12);
+        ctx.lineWidth = 1;
+        for (let r = 0; r < rowCount; r++) {
+          const sample = keys.find((k) => k.row === r);
+          if (!sample) continue;
+          ctx.beginPath();
+          ctx.moveTo(deck.x + 14, sample.cy);
+          ctx.lineTo(deck.right - 14, sample.cy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const hoverRadius = isCompactScreen ? 135 : 185;
+      const hoverRadiusSq = hoverRadius * hoverRadius;
+
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        const depthT = key.row / (rowCount - 1);
+        const cornerRadius = 6 + depthT * 2;
+        const accent = key.accent === 'purple' ? palette.purple : palette.cyan;
+
+        let keyHover = 0;
+        let pullX = 0;
+        let pullY = 0;
+        if (pointer.strength > 0.01) {
+          const kdx = key.cx - pointer.x;
+          const kdy = key.cy - pointer.y;
+          const kdSq = kdx * kdx + kdy * kdy;
+          if (kdSq < hoverRadiusSq) {
+            const dist = Math.sqrt(kdSq);
+            const falloff = 1 - dist / hoverRadius;
+            keyHover = falloff * falloff * (3 - 2 * falloff) * pointer.strength;
+            if (!reducedMotion && dist > 0.01) {
+              const mag = Math.sin(falloff * Math.PI) * 1.4 * pointer.strength;
+              pullX = (-kdx / dist) * mag;
+              pullY = (-kdy / dist) * mag;
+            }
+          }
+        }
+
+        let keyRipple = 0;
+        for (let r = 0; r < ripples.length; r++) {
+          const rip = ripples[r];
+          const progress = Math.min((now - rip.start) / 1050, 1);
+          const radius = progress * 290;
+          const fade = (1 - progress) * (1 - progress);
+          const ringDelta = Math.abs(Math.hypot(key.cx - rip.x, key.cy - rip.y) - radius);
+          if (ringDelta < 42) {
+            keyRipple = Math.max(keyRipple, (1 - ringDelta / 42) * fade);
+          }
+        }
+
+        const scanDist = Math.abs(key.cx - (scanX - (key.cy - H * 0.5) * 0.35));
+        const scanBoost = reducedMotion ? 0 : Math.max(0, 1 - scanDist / 135) * 0.32;
+
+        const keyEnergy = Math.min(1, key.glow + keyHover * 0.65 + keyRipple * 0.85 + scanBoost);
+
+        const travelY = reducedMotion ? 0 : key.glow * 2.4 + keyHover * 0.7;
+        const kx = key.x + pullX;
+        const ky = key.y + pullY + travelY;
+
+        // 1. SCULPTED PBT KEYCAPS + PERIMETER UNDERGLOW
+        if (PATTERN_STYLE === 'sculpted') {
+          if (keyEnergy > 0.08) {
+            ctx.save();
+            ctx.shadowColor = rgba(accent, keyEnergy * (palette.dark ? 0.75 : 0.45));
+            ctx.shadowBlur = 10 + keyEnergy * 8;
+            ctx.beginPath();
+            ctx.roundRect(kx + 1, ky + 1, key.width - 2, key.height - 2, cornerRadius);
+            ctx.strokeStyle = rgba(accent, keyEnergy * 0.6);
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, key.width, key.height, cornerRadius);
+          ctx.fillStyle = key.glow > 0.05 ? palette.keyHot : palette.keyIdle;
+          ctx.fill();
+
+          ctx.save();
+          ctx.clip();
+          const capLight = ctx.createLinearGradient(0, ky, 0, ky + key.height);
+          capLight.addColorStop(0, palette.keySheen);
+          capLight.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
+          capLight.addColorStop(1, palette.keyShade);
+          ctx.fillStyle = capLight;
+          ctx.fillRect(kx, ky, key.width, key.height);
+
+          ctx.beginPath();
+          ctx.roundRect(
+            kx + 3.5,
+            ky + 3,
+            key.width - 7,
+            key.height - 7,
+            Math.max(3, cornerRadius - 2)
+          );
+          ctx.strokeStyle = palette.dark
+            ? `rgba(255, 255, 255, ${0.035 + keyEnergy * 0.09})`
+            : `rgba(0, 0, 0, ${0.04 + keyEnergy * 0.06})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, key.width, key.height, cornerRadius);
+          ctx.strokeStyle =
+            keyEnergy > 0.05
+              ? rgba(accent, 0.25 + keyEnergy * 0.6)
+              : palette.keyBorderIdle;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          if (key.label) {
+            const labelAlpha = 0.58 + keyEnergy * 0.42;
+            ctx.fillStyle = palette.label(labelAlpha, keyEnergy > 0.35);
+            const fontSize = key.label.length > 2 ? 7.5 : 8.8;
+            ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(key.label, kx + 7.5, ky + 6.5, key.width - 14);
+          }
+        }
+
+        // 2. X-RAY PCB SWITCH HOUSING & SMD DIODE
+        else if (PATTERN_STYLE === 'pcb') {
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, key.width, key.height, cornerRadius);
+          ctx.fillStyle = palette.dark
+            ? `rgba(10, 20, 36, ${0.42 + keyEnergy * 0.28})`
+            : `rgba(248, 250, 252, ${0.72 + keyEnergy * 0.2})`;
+          ctx.fill();
+          ctx.strokeStyle =
+            keyEnergy > 0.06
+              ? rgba(accent, 0.2 + keyEnergy * 0.55)
+              : palette.keyBorderIdle;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          const cx = kx + key.width * 0.5;
+          const cy = ky + key.height * 0.5;
+
+          const stemAlpha = 0.16 + keyEnergy * 0.65;
+          ctx.strokeStyle =
+            keyEnergy > 0.12 ? rgba(accent, stemAlpha) : palette.mutedFeature;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 4.5, cy);
+          ctx.lineTo(cx + 4.5, cy);
+          ctx.moveTo(cx, cy - 4.5);
+          ctx.lineTo(cx, cy + 4.5);
+          ctx.stroke();
+
+          const ledW = 7;
+          const ledH = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(cx - ledW * 0.5, ky + 5, ledW, ledH, 1.2);
+          ctx.fillStyle =
+            keyEnergy > 0.05
+              ? rgba(accent, 0.35 + keyEnergy * 0.65)
+              : palette.mutedFeature;
+          ctx.fill();
+
+          if (key.label) {
+            ctx.fillStyle = palette.label(0.45 + keyEnergy * 0.5, keyEnergy > 0.35);
+            const fontSize = key.label.length > 2 ? 6.8 : 7.8;
+            ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(key.label, kx + key.width - 6, ky + key.height - 5, key.width - 12);
+          }
+        }
+
+        // 3. MINIMALIST GLASSMORPHIC SPOTLIGHT TILES
+        else if (PATTERN_STYLE === 'glass') {
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, key.width, key.height, cornerRadius);
+          ctx.fillStyle = palette.dark
+            ? `rgba(15, 28, 48, ${0.34 + keyEnergy * 0.36})`
+            : `rgba(255, 255, 255, ${0.65 + keyEnergy * 0.32})`;
+          ctx.fill();
+
+          ctx.save();
+          ctx.clip();
+          const glassRim = ctx.createLinearGradient(0, ky, 0, ky + key.height);
+          glassRim.addColorStop(
+            0,
+            palette.dark
+              ? `rgba(255, 255, 255, ${0.07 + keyEnergy * 0.16})`
+              : `rgba(255, 255, 255, 0.9)`
+          );
+          glassRim.addColorStop(0.35, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = glassRim;
+          ctx.fillRect(kx, ky, key.width, key.height);
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, key.width, key.height, cornerRadius);
+          ctx.strokeStyle =
+            keyEnergy > 0.04
+              ? rgba(accent, 0.18 + keyEnergy * 0.68)
+              : palette.keyBorderIdle;
+          ctx.lineWidth = keyEnergy > 0.3 ? 1.25 : 1;
+          ctx.stroke();
+
+          if (key.label) {
+            const labelAlpha = 0.52 + keyEnergy * 0.48;
+            ctx.fillStyle = palette.label(labelAlpha, keyEnergy > 0.3);
+            const fontSize = key.label.length > 2 ? 7.8 : 9;
+            ctx.font = `500 ${fontSize}px Inter, system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(key.label, kx + key.width * 0.5, ky + key.height * 0.5, key.width - 10);
+          }
+        }
+
+        // 4. LIVE ACTUATION & TELEMETRY WAVEFORM KEYS
+        else if (PATTERN_STYLE === 'waveform') {
+          ctx.beginPath();
+          ctx.roundRect(kx, ky, key.width, key.height, cornerRadius);
+          ctx.fillStyle = key.glow > 0.05 ? palette.keyHot : palette.keyIdle;
+          ctx.fill();
+          ctx.strokeStyle =
+            keyEnergy > 0.05
+              ? rgba(accent, 0.22 + keyEnergy * 0.55)
+              : palette.keyBorderIdle;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          const trackW = key.width - 14;
+          const trackX = kx + 7;
+          const trackY = ky + key.height - 6.5;
+          ctx.fillStyle = palette.dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 0, 0, 0.08)';
+          ctx.beginPath();
+          ctx.roundRect(trackX, trackY, trackW, 2, 1);
+          ctx.fill();
+
+          if (keyEnergy > 0.03) {
+            const fillW = Math.max(4, trackW * keyEnergy);
+            ctx.fillStyle = rgba(accent, 0.45 + keyEnergy * 0.55);
+            ctx.beginPath();
+            ctx.roundRect(trackX + (trackW - fillW) * 0.5, trackY, fillW, 2, 1);
+            ctx.fill();
+          }
+
+          if (key.label) {
+            const labelAlpha = 0.55 + keyEnergy * 0.45;
+            ctx.fillStyle = palette.label(labelAlpha, keyEnergy > 0.3);
+            const fontSize = key.label.length > 2 ? 7.5 : 8.5;
+            ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(key.label, kx + key.width * 0.5, ky + key.height * 0.43, key.width - 10);
+          }
+        }
+      }
+
+      for (let r = 0; r < ripples.length; r++) {
+        const rip = ripples[r];
+        const progress = Math.min((now - rip.start) / 1050, 1);
+        const radius = progress * 290;
+        const alpha = (1 - progress) * (1 - progress) * 0.34;
+
+        if (alpha > 0.01) {
+          ctx.beginPath();
+          ctx.arc(rip.x, rip.y, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(palette.cyan, alpha);
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (isTabHidden) return;
+
+      renderFrame(now);
+
+      const hasActiveKeys = keys.some((k) => k.glow > 0.005 || k.held);
+      const hasActiveMotion =
+        !reducedMotion ||
+        pointer.active ||
+        pointer.strength > 0.01 ||
+        ripples.length > 0 ||
+        hasActiveKeys;
+
+      if (hasActiveMotion) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const ensureAnimating = () => {
+      if (!rafId && !isTabHidden) {
+        lastTimestamp = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const handleResize = () => {
+      const rect = root.getBoundingClientRect();
+      const cssWidth = Math.max(260, rect.width);
+      const cssHeight = cssWidth * (H / W);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      isCompactScreen = window.innerWidth < 640;
+
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+      palette = buildPalette();
+      renderFrame(performance.now());
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      const pt = toCanvasCoords(event.clientX, event.clientY);
+      if (!pointer.active) {
+        pointer.x = pt.x;
+        pointer.y = pt.y;
+      }
+      pointer.targetX = pt.x;
+      pointer.targetY = pt.y;
+      pointer.active = true;
+      ensureAnimating();
+    };
+
+    const onPointerLeave = () => {
+      pointer.active = false;
+      ensureAnimating();
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      const pt = toCanvasCoords(event.clientX, event.clientY);
+      pointer.targetX = pt.x;
+      pointer.targetY = pt.y;
+      pointer.active = true;
+      spawnRipple(pt.x, pt.y);
+      ensureAnimating();
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isEditableTarget(event.target)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        if (
+          !['ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight'].includes(
+            event.code
+          )
+        ) {
+          return;
+        }
+      }
+
+      const matched = codeToKeyIndices.get(event.code);
+      if (!matched) return;
+
+      for (let i = 0; i < matched.length; i++) {
+        const key = keys[matched[i]];
+        key.held = true;
+        key.glow = 1;
+      }
+      ensureAnimating();
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      const matched = codeToKeyIndices.get(event.code);
+      if (!matched) return;
+
+      for (let i = 0; i < matched.length; i++) {
+        keys[matched[i]].held = false;
+      }
+      ensureAnimating();
+    };
+
+    const onWindowBlur = () => {
+      for (let i = 0; i < keys.length; i++) {
+        keys[i].held = false;
+      }
+      pointer.active = false;
+    };
+
+    const onVisibilityChange = () => {
+      isTabHidden = document.hidden;
+      if (isTabHidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        lastTimestamp = performance.now();
+        ensureAnimating();
+      }
+    };
+
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      reducedMotion = event.matches;
+      renderFrame(performance.now());
+      ensureAnimating();
+    };
+
+    const themeObserver = new MutationObserver(() => {
+      palette = buildPalette();
+      renderFrame(performance.now());
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-palette'],
+    });
+
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(root);
+
+    canvas.addEventListener('pointermove', onPointerMove, { passive: true });
+    canvas.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    canvas.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
+    window.addEventListener('keyup', onKeyUp, { passive: true });
+    window.addEventListener('blur', onWindowBlur);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    motionQuery.addEventListener('change', onMotionPreferenceChange);
+
+    handleResize();
+    ensureAnimating();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        themeObserver.disconnect();
+        resizeObserver.disconnect();
+        if (rafId) cancelAnimationFrame(rafId);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerleave', onPointerLeave);
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', onWindowBlur);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        motionQuery.removeEventListener('change', onMotionPreferenceChange);
+      },
+      { once: true }
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-hero-keyboard]').forEach(initHeroKeyboard);
+</script>
+
+<style>
+  .hero-keyboard {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero-keyboard__stage {
+    position: relative;
+    transform: perspective(1100px);
+    transform-origin: center center;
+    transition: transform 0.35s ease;
+  }
+
+  .hero-keyboard:hover .hero-keyboard__stage {
+    transform: perspective(1100px) translateY(-2px);
+  }
+
+  .hero-keyboard__ambient {
+    position: absolute;
+    inset: -6% -4%;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse 62% 46% at 50% 62%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      color-mix(in srgb, var(--accent-secondary) 8%, transparent) 46%,
+      transparent 74%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse 96% 90% at 50% 50%,
+      #000 52%,
+      rgba(0, 0, 0, 0.55) 76%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 96% 90% at 50% 50%,
+      #000 52%,
+      rgba(0, 0, 0, 0.55) 76%,
+      transparent 100%
+    );
+    filter: blur(12px);
+  }
+
+  :global(:root[data-theme='dark']) .hero-keyboard__ambient {
+    background: radial-gradient(
+      ellipse 62% 46% at 50% 62%,
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      color-mix(in srgb, var(--accent-secondary) 16%, transparent) 46%,
+      transparent 74%
+    );
+  }
+
+  .hero-keyboard__canvas {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1120 / 376;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  @media (max-width: 980px) {
+    .hero-keyboard {
+      max-width: 680px;
+      margin-top: 0.25rem;
+    }
+
+    .hero-keyboard__stage,
+    .hero-keyboard:hover .hero-keyboard__stage {
+      transform: perspective(1100px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-keyboard__stage,
+    .hero-keyboard:hover .hero-keyboard__stage {
+      transform: none;
+      transition: none;
+    }
+
+    .hero-keyboard__canvas {
+      cursor: default;
+    }
+  }
+</style>

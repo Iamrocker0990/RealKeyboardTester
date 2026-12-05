@@ -90,6 +90,19 @@ const { eyebrow, title, introduction, sections = [] } = Astro.props;
     --info-secondary: #702bff;
   }
 
+  /* Follow the active color palette on the legal pages too. */
+  :global(:root[data-palette='cyber-volt']) .legal-page,
+  :global(:root[data-palette='amber-carbon']) .legal-page,
+  :global(:root[data-palette='midnight-synth']) .legal-page {
+    --info-bg: color-mix(in srgb, var(--bg-soft) 86%, var(--accent) 14%);
+    --info-card: color-mix(in srgb, var(--panel) 92%, var(--accent) 8%);
+    --info-border: color-mix(in srgb, var(--panel-border) 72%, var(--accent) 28%);
+    --info-text: var(--text);
+    --info-muted: var(--text-muted);
+    --info-accent: var(--accent);
+    --info-secondary: var(--accent-secondary);
+  }
+
   .legal-page::before {
     position: absolute;
     z-index: -1;

@@ -7,6 +7,7 @@ import PrivacyDrawer from '../components/PrivacyDrawer.astro';
 import AdSlot from '../components/AdSlot.astro';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../scripts/icons';
+import HeroKeyboard from '../components/HeroKeyboard.astro';
 
 interface QuickTool {
   title: string;
@@ -65,33 +66,28 @@ const faqs = [
     q: 'Can I share a diagnostic report?',
     a: 'Yes. Copy or export a diagnostic report with the tested keys and observed events. It is supporting information for troubleshooting or a support request, not a guarantee of hardware condition.',
   },
+  {
+    q: 'Does it work as a Mac keyboard tester?',
+    a: 'Yes. Choose the Mac layout and the page reports Command, Option, Control, and Globe/Fn keys. macOS handles some shortcuts before the browser receives them, so test those in a text editor. It works as a keyboard tester Mac users can open in Safari, Chrome, or Firefox.',
+  },
+  {
+    q: 'Can I use it as a Chromebook keyboard tester?',
+    a: 'Yes. Chromebooks often send media actions from the top row until you hold the Launcher key, so test the top row twice. ChromeOS intercepts browser shortcuts such as Ctrl+W; ordinary letter, number, and navigation keys reach the page normally.',
+  },
 ];
 
-const webApplicationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Real Keyboard Tester',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Any (web browser)',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-};
 ---
 
 <Layout
   title="Keyboard Tester Online — Test Every Key, Chatter & NKRO"
   description="Test every keyboard key online, check suspected chatter, rollover, and key-event timing with a free browser tool for mechanical, laptop, and gaming keyboards."
-  keywords=""
+  keywords="keyboard tester, keyboard tester online, online keyboard tester, chromebook keyboard tester, mac keyboard tester, keyboard tester game, keyboard tester mac, keyboard tester website, midi keyboard tester, keyboard tester typing, mechanical keyboard tester"
   currentPath="/"
   faqSchema={faqs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(webApplicationSchema)} />
   <section class="landing-hero" aria-label="Online keyboard tester overview">
     <div class="landing-hero-glow" aria-hidden="true"></div>
-    <div class="landing-hero-inner">
+    <div class="landing-hero-grid">
       <div class="landing-hero-main">
         <button type="button" class="landing-eyebrow" data-open-privacy aria-haspopup="dialog">
           <span class="landing-eyebrow-dot" aria-hidden="true"></span>
@@ -99,19 +95,21 @@ const webApplicationSchema = {
         </button>
         <h1 class="hero-title">
           Keyboard Tester Online<br />
-          <span class="gradient-text">Test every key, chatter &amp; NKRO</span>
+          <span class="gradient-text">Test every key, chatter & NKRO</span>
         </h1>
         <p class="landing-subtitle">
           Check key response, review event timing, and test rollover with clear on-screen results.
         </p>
-      </div>
 
-      <div class="landing-hero-meta">
         <div class="landing-quick-pills" aria-label="Key capabilities">
           <span class="landing-chip">⚡ Key-event timing</span>
           <span class="landing-chip">🎮 Full NKRO matrix</span>
           <span class="landing-chip">🎧 Switch sound</span>
         </div>
+      </div>
+
+      <div class="landing-hero-visual">
+        <HeroKeyboard />
       </div>
     </div>
   </section>
@@ -121,10 +119,10 @@ const webApplicationSchema = {
     <div class="privacy-strip-inner">
       <p class="privacy-strip-text">
         <span class="privacy-strip-dot" aria-hidden="true"></span>
-        Runs 100% in your browser &middot; Keystrokes never uploaded &middot; No account needed
+        Runs 100% in your browser · Keystrokes never uploaded · No account needed
       </p>
       <button type="button" class="privacy-strip-btn" data-open-privacy aria-haspopup="dialog">
-        Privacy details <span aria-hidden="true">&rarr;</span>
+        Privacy details <span aria-hidden="true">→</span>
       </button>
     </div>
   </section>
@@ -184,7 +182,7 @@ const webApplicationSchema = {
           <p class="tool-desc">{tool.desc}</p>
           <div class="tool-cta">
             <span>Launch Tool</span>
-            <span>&rarr;</span>
+            <span>→</span>
           </div>
         </a>
       ))}
@@ -216,68 +214,134 @@ const webApplicationSchema = {
     </div>
     <div class="mt-5 text-right">
       <a href="/guides" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline">
-        Read the troubleshooting guides &rarr;
+        Read the troubleshooting guides →
       </a>
     </div>
   </section>
 
   <section class="mb-14 p-6 sm:p-10 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] shadow-sm" aria-label="Keyboard testing guide">
     <div class="page-kicker">Testing guide</div>
-    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] mt-1 mb-5">
-      What this keyboard test can tell you
+    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] mt-1 mb-4">
+      What this keyboard tester can tell you
     </h2>
 
-    <nav class="toc" aria-label="Guide contents">
-      <a href="#test-keys">Test key response</a>
-      <a href="#suspected-chatter">Check suspected chatter</a>
-      <a href="#key-rollover">Check key rollover</a>
-      <a href="#browser-limits">What a browser can't see</a>
-      <a href="#diagnostic-report">Use a diagnostic report</a>
+    <p class="max-w-[75ch] text-sm sm:text-base leading-relaxed text-[var(--text-soft)]">
+      A keyboard tester shows what your keyboard actually sends to the computer. This free keyboard
+      tester online runs entirely in the browser: press a key, watch it highlight, and see how long it
+      stays down. Nothing to install, no account, no driver. Use it on a mechanical board, a laptop, a
+      Mac, or a Chromebook in under a minute.
+    </p>
+
+    <nav class="toc mt-5" aria-label="Guide contents">
+      <a href="#test-keys">Test every key</a>
+      <a href="#typing">Typing & chatter</a>
+      <a href="#mac">Mac</a>
+      <a href="#chromebook">Chromebook</a>
+      <a href="#mechanical">Mechanical</a>
+      <a href="#game">Gaming rollover</a>
+      <a href="#midi">MIDI</a>
     </nav>
 
     <div class="seo-content max-w-[75ch] space-y-4 text-sm sm:text-base leading-relaxed text-[var(--text-soft)]">
       <section aria-labelledby="test-keys">
         <h3 id="test-keys" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
-          Test key response
+          Test every key with an online keyboard tester
         </h3>
         <p>
-          Press each key to see whether its on-screen representation responds, stays active while held, and returns to rest after release. This <strong>online keyboard test</strong> can help locate an unresponsive key or compare keys. It only reports events the browser receives; it cannot confirm the condition of a switch or circuit. If a key stays highlighted, release it and compare it with a nearby key.
+          Press each key once and watch the on-screen keyboard. A confirmed key stays active while
+          held and returns to rest when released, so a dead key, a sticky key, or one that only works
+          at an angle is easy to spot. Reset between passes and repeat with Shift, Caps Lock, and
+          AltGr held — modifiers are where layout problems hide. It is also the quickest way to check
+          a new board before the return window closes.
         </p>
       </section>
 
-      <section aria-labelledby="suspected-chatter">
-        <h3 id="suspected-chatter" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
-          Check suspected chatter
+      <section aria-labelledby="typing">
+        <h3 id="typing" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          Keyboard tester typing and chatter checks
         </h3>
         <p>
-          A suspected chatter event is a key released and pressed again within 25 ms; auto-repeat is ignored. This is suspected chatter, not proof of failure. The 25 ms threshold is a screening rule, not a standardized measurement. Repeat under similar conditions and compare with normal typing; firmware and operating-system settings can affect the events you see.
+          Typing faults are rarely one dead key. If letters double, drop, or arrive late, a key is
+          suspected of chatter when it is released and pressed again within 25 ms; auto-repeat is
+          ignored. That threshold is a screening rule, not a diagnosis. Compare results across two
+          boards, then open the <a href="/typing-lab">typing speed and switch sound lab</a> to measure
+          accuracy with Cherry MX style acoustics.
         </p>
       </section>
 
-      <section aria-labelledby="key-rollover">
-        <h3 id="key-rollover" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
-          Check key rollover
+      <section aria-labelledby="mac">
+        <h3 id="mac" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          Mac keyboard tester for Command and Option
         </h3>
         <p>
-          Hold several keys together to see which events reach the page. A 6KRO keyboard commonly reports up to six ordinary keys at once; NKRO designs can report more. Try a combination you use for games or shortcuts. Start with W, A, Shift, and Space, then add keys one at a time. If an input is blocked, try another browser or operating system before concluding that the keyboard has a rollover limit.
+          On macOS, select the Mac layout and test the keys a Windows board hides: Command, Option,
+          Control, and the Globe or Fn row. macOS intercepts many shortcuts before the page sees them,
+          including Command+Q, Command+Tab, and Mission Control combinations, so check those in a text
+          editor. The <a href="/key-inspector">keycode inspector</a> shows the exact key name and code
+          your Mac reports, which helps when a remapper or a third-party keyboard swaps Command and
+          Option.
         </p>
       </section>
 
-      <section aria-labelledby="browser-limits">
-        <h3 id="browser-limits" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
-          What a browser can't see
+      <section aria-labelledby="chromebook">
+        <h3 id="chromebook" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          Chromebook keyboard tester for the top row
         </h3>
         <p>
-          Some inputs never reach a web page. Operating-system shortcuts such as Alt+F4, Ctrl+W, and Windows key combinations may be intercepted. Most Fn keys are handled by keyboard firmware. A browser cannot measure the keyboard's USB report interval, and rounded timestamps limit timing comparisons. It also cannot read switch force, physical contact condition, or firmware state. For those details, use the maker's diagnostic tools or have the device inspected.
+          A Chromebook reports its top row differently: what looks like F1 to F10 often sends media or
+          brightness actions until you hold the Launcher key. Test the row normally, then test it
+          again with Launcher held. ChromeOS captures browser shortcuts such as Ctrl+W, so the page
+          cannot see them, but every ordinary letter, number, and navigation key reaches the tester
+          as expected.
         </p>
       </section>
 
-      <section aria-labelledby="diagnostic-report">
-        <h3 id="diagnostic-report" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
-          Use a diagnostic report
+      <section aria-labelledby="mechanical">
+        <h3 id="mechanical" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          Mechanical keyboard tester for switch faults
         </h3>
         <p>
-          Copy or export a diagnostic report to describe what you observed. It can list tested keys and event timings as supporting information for troubleshooting or a support request; it does not confirm the keyboard's condition. Include its model, browser, operating system, and steps to reproduce when contacting support. Note whether the issue occurs in other applications.
+          Mechanical switches fail slowly, so small symptoms matter. Watch for a key that flickers
+          between pressed and released, or one that needs a firmer press than its neighbours. Use the
+          <a href="/guides">repair and cleaning guides</a> for debris, isopropyl cleaning, and QMK
+          debounce settings, then retest. Hot-swap boards can be rechecked after a switch swap;
+          soldered boards after cleaning. A clean pass is supporting evidence, not a guarantee.
+        </p>
+      </section>
+
+      <section aria-labelledby="game">
+        <h3 id="game" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          Keyboard tester game: rollover and ghosting
+        </h3>
+        <p>
+          Gamers hit limits that typing never reveals. Hold W, A, S, D, Shift, and Space together and
+          count how many register. A 6KRO board commonly stops at six ordinary keys, while an NKRO
+          board reports more. The <a href="/rollover-test">NKRO and ghosting matrix test</a> runs the
+          same check with a larger grid and a live chord readout.
+        </p>
+      </section>
+
+      <section aria-labelledby="midi">
+        <h3 id="midi" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          MIDI keyboard tester and its limits
+        </h3>
+        <p>
+          One honest limitation: a MIDI keyboard sends note data, not keystrokes. A browser MIDI
+          keyboard tester needs the Web MIDI API to read notes, and this page does not use it, so
+          piano keys will not appear here. Use this tester for the transport and shortcut keys on a
+          MIDI controller, and a dedicated Web MIDI tool in Chrome for note-level checks.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h3 id="privacy" class="text-xl font-bold tracking-tight text-[var(--text)] mt-6 mb-2">
+          A keyboard tester website that stays local
+        </h3>
+        <p>
+          Every event is processed in your browser, so keystrokes are never uploaded or stored. That
+          matters when you test a work laptop or type a password by accident. When you contact
+          support, copy or export the diagnostic report and include the keyboard model, browser, and
+          operating system.
         </p>
       </section>
     </div>
@@ -307,7 +371,7 @@ const webApplicationSchema = {
 
     <div class="mt-6 text-center">
       <a href="/faq" class="ghost-pill no-underline">
-        View All Keyboard FAQs & Browser Guides &rarr;
+        View All Keyboard FAQs & Browser Guides →
       </a>
     </div>
   </section>
@@ -315,14 +379,14 @@ const webApplicationSchema = {
   <footer class="inline-footer">
     <nav class="inline-footer-links" aria-label="Company and legal information">
       <a href="/about-us">About</a>
-      <span class="inline-footer-sep" aria-hidden="true">&middot;</span>
+      <span class="inline-footer-sep" aria-hidden="true">·</span>
       <a href="/privacy-policy">Privacy</a>
-      <span class="inline-footer-sep" aria-hidden="true">&middot;</span>
+      <span class="inline-footer-sep" aria-hidden="true">·</span>
       <a href="/terms-and-conditions">Terms</a>
-      <span class="inline-footer-sep" aria-hidden="true">&middot;</span>
+      <span class="inline-footer-sep" aria-hidden="true">·</span>
       <a href="/contact-us">Contact</a>
-      <span class="inline-footer-sep" aria-hidden="true">&middot;</span>
-      <span class="inline-footer-copy">&copy; {new Date().getFullYear()}</span>
+      <span class="inline-footer-sep" aria-hidden="true">·</span>
+      <span class="inline-footer-copy">© {new Date().getFullYear()}</span>
     </nav>
   </footer>
 
@@ -343,7 +407,7 @@ const webApplicationSchema = {
     position: relative;
     overflow: hidden;
     margin-top: 0.9rem;
-    padding: 1.35rem 1.5rem;
+    padding: 1.5rem 1.75rem;
     border-radius: 16px;
     border: 1px solid var(--panel-border);
     background: var(--panel);
@@ -353,24 +417,30 @@ const webApplicationSchema = {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 12% 15%, rgba(0, 112, 243, 0.12), transparent 42%),
-      radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.1), transparent 40%),
-      radial-gradient(circle at 60% 100%, rgba(16, 185, 129, 0.08), transparent 45%);
+      radial-gradient(circle at 12% 18%, rgba(0, 112, 243, 0.12), transparent 44%),
+      radial-gradient(circle at 78% 45%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 48%),
+      radial-gradient(circle at 88% 20%, rgba(139, 92, 246, 0.1), transparent 42%);
     pointer-events: none;
   }
 
-  .landing-hero-inner {
+  .landing-hero-grid {
     position: relative;
     z-index: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     align-items: center;
-    justify-content: space-between;
     gap: 1.5rem;
-    flex-wrap: wrap;
   }
 
   .landing-hero-main {
-    max-width: 640px;
+    max-width: 580px;
+  }
+
+  .landing-hero-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
   }
 
   .landing-eyebrow {
@@ -405,7 +475,7 @@ const webApplicationSchema = {
 
   .hero-title {
     margin: 0;
-    font-size: clamp(1.9rem, 4.5vw, 3.06rem);
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
     font-weight: 700;
     letter-spacing: -0.05em;
     line-height: 1.08;
@@ -413,32 +483,23 @@ const webApplicationSchema = {
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #0ea5e9 0%, #0070f3 60%, #7928ca 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 60%, var(--accent-secondary) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .landing-subtitle {
-    margin: 0.55rem 0 0;
+    margin: 0.6rem 0 0;
     font-size: 0.92rem;
     line-height: 1.55;
     color: var(--text-soft);
   }
 
-  .landing-hero-meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    align-self: stretch;
-    justify-content: space-between;
-    gap: 0.7rem;
-  }
-
   .landing-quick-pills {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.4rem;
+    gap: 0.45rem;
+    margin-top: 1rem;
     max-width: 100%;
   }
 
@@ -447,24 +508,23 @@ const webApplicationSchema = {
     align-items: center;
     flex: 0 0 auto;
     gap: 0.35rem;
-    padding: 0.28rem 0.6rem;
+    padding: 0.3rem 0.65rem;
     border-radius: 8px;
     border: 1px solid var(--panel-border);
     background: var(--bg-soft);
-    font-size: 0.72rem;
+    font-size: 0.73rem;
     font-weight: 500;
     color: var(--text-soft);
     white-space: nowrap;
   }
 
   @media (max-width: 980px) {
-    .landing-hero-meta {
-      align-items: flex-start;
-      width: 100%;
+    .landing-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
 
-    .landing-quick-pills {
-      justify-content: flex-start;
+    .landing-hero-main {
       max-width: 100%;
     }
   }

@@ -180,6 +180,18 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
         <span class="theme-label hidden md:inline">Dark</span>
       </button>
 
+      <!-- Color Palette Toggle -->
+      <button
+        id="palette-toggle"
+        type="button"
+        class="ghost-pill palette-toggle"
+        aria-label="Switch color palette"
+        title="Switch color palette"
+      >
+        <span class="palette-swatch" aria-hidden="true"></span>
+        <span class="palette-label hidden md:inline">Default</span>
+      </button>
+
       <!-- Mobile Hamburger Button -->
       <button
         id="mobile-menu-toggle"
@@ -258,6 +270,12 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
           <button id="drawer-theme-toggle" type="button" class="drawer-action-btn">
             <span class="drawer-theme-icon">☾</span>
             <span class="drawer-theme-text">Switch Theme</span>
+          </button>
+
+          <!-- Drawer Palette Toggle -->
+          <button id="drawer-palette-toggle" type="button" class="drawer-action-btn">
+            <span class="drawer-palette-icon">🎨</span>
+            <span class="drawer-palette-text">Switch Palette</span>
           </button>
         </div>
 
@@ -411,6 +429,22 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
   .ghost-pill:hover {
     border-color: #a1a1a1;
     transform: translateY(-1px);
+  }
+
+  /* Palette toggle swatch — --palette-swatch is set from theme.ts */
+  .palette-swatch {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--palette-swatch, var(--accent));
+    border: 1px solid color-mix(in srgb, var(--palette-swatch, var(--accent)) 55%, #000);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--palette-swatch, var(--accent)) 60%, transparent);
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .palette-toggle:hover .palette-swatch {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--palette-swatch, var(--accent)) 80%, transparent);
   }
 
   /* Sound Volume Dropdown */
@@ -1058,5 +1092,11 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
   // Drawer theme toggle sync with main theme button
   drawerThemeBtn?.addEventListener('click', () => {
     document.getElementById('theme-toggle')?.click();
+  });
+
+  // Drawer palette toggle sync with main palette button
+  document.getElementById('drawer-palette-toggle')?.addEventListener('click', () => {
+    document.getElementById('palette-toggle')?.click();
+    closeDrawer();
   });
 </script>

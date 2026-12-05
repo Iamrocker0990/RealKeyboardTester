@@ -178,7 +178,7 @@
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #0ea5e9 0%, #0070f3 60%, #7928ca 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 60%, var(--accent-secondary) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -281,7 +281,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #0ea5e9, #0070f3, #7928ca);
+    background: linear-gradient(90deg, var(--accent), var(--accent-strong), var(--accent-secondary));
   }
 
   .dock-topbar {
@@ -555,7 +555,7 @@
     if (keysTestedEl) keysTestedEl.textContent = String(dockState.testedKeys.size);
     if (rolloverEl) rolloverEl.textContent = String(dockState.maxRollover);
 
-    if (engineDot) engineDot.style.background = '#38bdf8';
+    if (engineDot) engineDot.style.background = 'var(--accent)';
     if (engineLabel) engineLabel.textContent = 'Hardware Active';
 
     // Play sound
