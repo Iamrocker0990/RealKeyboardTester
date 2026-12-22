@@ -163,6 +163,16 @@ const jsonLdSchemas = [
         : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
     />
     <meta id="theme-color" name="theme-color" content="#fafafa" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('rkt-theme');
+          const theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          if (theme === 'dark') document.documentElement.dataset.palette = 'midnight-synth';
+        } catch {}
+      })();
+    </script>
     <meta name="generator" content={Astro.generator} />
 
     <!-- Open Graph Meta Tags -->

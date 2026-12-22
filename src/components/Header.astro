@@ -169,6 +169,27 @@ const normalizedPath = stripTrailingSlash(currentPath);
 
       <LanguageSwitcher />
 
+      <!-- Theme Toggle -->
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        aria-label="Switch dark/light mode"
+        title="Switch dark/light mode"
+        aria-pressed="true"
+      >
+        <span class="theme-icon" aria-hidden="true">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </span>
+      </button>
+
       <!-- Mobile Hamburger Button -->
       <button
         id="mobile-menu-toggle"
@@ -187,72 +208,92 @@ const normalizedPath = stripTrailingSlash(currentPath);
     </div>
   </div>
 
-  <!-- Mobile Drawer Overlay & Panel -->
-  <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
-    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
-    
-    <aside class="mobile-nav-content" aria-label="Mobile navigation menu">
-      <!-- Drawer Header -->
-      <div class="mobile-nav-header">
-        <div class="flex items-center gap-2">
-          <img
-            class="brand-logo-sm"
-            src="/favicon-96x96.png?v=20261130-2"
-            alt="Real Keyboard Tester Logo"
-            width="26"
-            height="26"
-            decoding="async"
-          />
-          <span class="font-bold text-sm tracking-tight text-[var(--text)]">Navigation</span>
-        </div>
-        <button id="mobile-menu-close" type="button" class="drawer-close-btn" aria-label="Close menu">
-          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+</header>
+
+<!-- Mobile Drawer Overlay & Panel -->
+<div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
+  <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
+  
+  <aside class="mobile-nav-content" aria-label="Mobile navigation menu">
+    <!-- Drawer Header -->
+    <div class="mobile-nav-header">
+      <div class="flex items-center gap-2">
+        <img
+          class="brand-logo-sm"
+          src="/favicon-96x96.png?v=20261130-2"
+          alt="Real Keyboard Tester Logo"
+          width="26"
+          height="26"
+          decoding="async"
+        />
+        <span class="font-bold text-sm tracking-tight text-[var(--text)]">Navigation</span>
+      </div>
+      <button id="mobile-menu-close" type="button" class="drawer-close-btn" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Links List -->
+    <nav class="mobile-nav-links" aria-label="Mobile site links">
+      {navItems.map((item) => {
+        const isActive = normalizedPath === stripTrailingSlash(item.href) || (item.href !== '/' && normalizedPath.startsWith(stripTrailingSlash(item.href)));
+        return (
+          <a
+            href={item.href}
+            class={`mobile-nav-link ${isActive ? 'active' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            <span class="mobile-link-icon" aria-hidden="true">{item.icon}</span>
+            <div class="mobile-link-text">
+              <span class="mobile-link-title">{item.label}</span>
+              <span class="mobile-link-desc">{item.desc}</span>
+            </div>
+            {isActive && <span class="mobile-link-active-dot" aria-hidden="true"></span>}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Drawer Footer Controls -->
+    <div class="mobile-nav-footer">
+      <div class="drawer-quick-actions">
+        <!-- Drawer Sound Toggle -->
+        <button id="drawer-sound-toggle" type="button" class="drawer-action-btn">
+          <span class="drawer-sound-icon">🔊</span>
+          <span class="drawer-sound-text">Sound: Active</span>
+        </button>
+
+        <!-- Drawer Theme Toggle -->
+        <button
+          id="drawer-theme-toggle"
+          type="button"
+          class="drawer-action-btn"
+          data-theme-toggle
+          aria-pressed="true"
+        >
+          <span class="theme-icon" aria-hidden="true">
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+          <span class="drawer-theme-text">Switch theme</span>
         </button>
       </div>
 
-      <!-- Drawer Links List -->
-      <nav class="mobile-nav-links" aria-label="Mobile site links">
-        {navItems.map((item) => {
-          const isActive = normalizedPath === stripTrailingSlash(item.href) || (item.href !== '/' && normalizedPath.startsWith(stripTrailingSlash(item.href)));
-          return (
-            <a
-              href={item.href}
-              class={`mobile-nav-link ${isActive ? 'active' : ''}`}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              <span class="mobile-link-icon" aria-hidden="true">{item.icon}</span>
-              <div class="mobile-link-text">
-                <span class="mobile-link-title">{item.label}</span>
-                <span class="mobile-link-desc">{item.desc}</span>
-              </div>
-              {isActive && <span class="mobile-link-active-dot" aria-hidden="true"></span>}
-            </a>
-          );
-        })}
-      </nav>
-
-      <!-- Drawer Footer Controls -->
-      <div class="mobile-nav-footer">
-        <div class="drawer-quick-actions">
-          <!-- Drawer Sound Toggle -->
-          <button id="drawer-sound-toggle" type="button" class="drawer-action-btn">
-            <span class="drawer-sound-icon">🔊</span>
-            <span class="drawer-sound-text">Sound: Active</span>
-          </button>
-
-        </div>
-
-        <div class="drawer-privacy-note">
-          <span class="privacy-dot-sm"></span>
-          <span>100% Client-Side &bull; Zero Keystroke Logging</span>
-        </div>
+      <div class="drawer-privacy-note">
+        <span class="privacy-dot-sm"></span>
+        <span>100% Client-Side &bull; Zero Keystroke Logging</span>
       </div>
-    </aside>
-  </div>
-</header>
+    </div>
+  </aside>
+</div>
 
 <style>
   .site-header {
@@ -395,6 +436,87 @@ const normalizedPath = stripTrailingSlash(currentPath);
   .ghost-pill:hover {
     border-color: #a1a1a1;
     transform: translateY(-1px);
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0.5rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    border-color: var(--accent);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .theme-icon {
+    position: relative;
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+  }
+
+  .drawer-action-btn .theme-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .theme-icon svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+      transform 500ms ease-in-out,
+      opacity 500ms ease-in-out;
+  }
+
+  .theme-icon-sun {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  .theme-icon-moon {
+    transform: scale(0) rotate(-180deg);
+    opacity: 0;
+  }
+
+  :global(:root[data-theme='light']) .theme-icon-sun {
+    transform: scale(0) rotate(180deg);
+    opacity: 0;
+  }
+
+  :global(:root[data-theme='light']) .theme-icon-moon {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-icon svg {
+      transition: none;
+    }
   }
 
   /* Sound Volume Dropdown */
