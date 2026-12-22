@@ -19,6 +19,14 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     </div>
   </div>
 
+  <div class="mobile-keyboard-notice" role="note">
+    <span class="mobile-notice-icon" aria-hidden="true">⌨</span>
+    <span class="mobile-notice-copy">
+      <strong>This test needs a physical keyboard</strong>
+      <span>Open this page on a laptop or desktop to test every key. Key presses can't be captured on a phone or tablet.</span>
+    </span>
+  </div>
+
   <div class="status-bar" aria-live="polite">
     <div class="status-chip">
       <div class="label">Keys Tested</div>
@@ -687,6 +695,47 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 </script>
 
 <style>
+  .mobile-keyboard-notice {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .mobile-keyboard-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin: 0 0 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--panel-border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    .mobile-notice-icon {
+      color: var(--accent);
+      font-size: 1.15rem;
+      line-height: 1.2;
+    }
+
+    .mobile-notice-copy {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .mobile-notice-copy strong {
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .mobile-notice-copy span {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+  }
+
   .is-chattered {
     background: #f59e0b !important;
     color: #171717 !important;

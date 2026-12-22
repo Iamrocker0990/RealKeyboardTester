@@ -12,6 +12,7 @@ interface Props {
   ogType?: string;
   faqSchema?: Array<{ q: string; a: string }>;
   extraSchema?: Record<string, unknown> | Array<Record<string, unknown>>;
+  noindex?: boolean;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
   ogType = 'website',
   faqSchema,
   extraSchema,
+  noindex = false,
 } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://realkeyboardtest.com';
@@ -154,7 +156,12 @@ const jsonLdSchemas = [
     {keywords && <meta name="keywords" content={keywords} />}
     <meta name="author" content="Real Keyboard Tester" />
     <link rel="canonical" href={canonicalURL} />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta
+      name="robots"
+      content={noindex
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
     <meta id="theme-color" name="theme-color" content="#fafafa" />
     <meta name="generator" content={Astro.generator} />
 

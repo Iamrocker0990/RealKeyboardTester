@@ -457,6 +457,14 @@ const completion: Record<string, string> = {
   "Opening the site requires a request to its web host, which may receive ordinary connection information such as your IP address and requested page under its own practices. Scripts, styles, fonts, and icons used by the interface are served from this site rather than third-party font or analytics services. If ads or external resources are shown, their providers handle those requests under their own policies.": "يتطلب فتح الموقع إرسال طلب إلى مزود الاستضافة، وقد يتلقى مزود الاستضافة معلومات اتصال عادية مثل عنوان IP والصفحة المطلوبة وفق ممارساته الخاصة. تُقدَّم النصوص البرمجية والأنماط والخطوط والأيقونات التي تستخدمها الواجهة من هذا الموقع بدلًا من خدمات خطوط أو تحليلات خارجية. إذا ظهرت إعلانات أو موارد خارجية فسيتولى مزودوها معالجة تلك الطلبات وفق سياساتهم الخاصة.",
   "Possible chatter: {displayKey} was released and pressed again very quickly; auto-repeat is ignored. Suspected chatter, not proof of failure.": "احتمال ارتداد المفتاح: تم ترك {displayKey} ثم ضغطه مجددًا بسرعة كبيرة؛ يتم تجاهل التكرار التلقائي. هذا اشتباه بارتداد وليس دليلًا على وجود عطل.",
   "Switch chatter happens when a worn or dirty contact bounces and registers extra presses from a single tap. The tester flags a key as suspected chatter when it is released and pressed again almost immediately, with auto-repeat ignored. That flag is a screening signal, not proof of a hardware fault.": "يحدث ارتداد المفتاح عندما يهتز تلامس متآكل أو متسخ ويسجل ضغطات إضافية من نقرة واحدة. تُعلِّم الأداة المفتاح كاشتباه بارتداد عندما يُحرَّر ثم يُضغط مجددًا فورًا تقريبًا، مع تجاهل التكرار التلقائي. هذه العلامة مؤشر فحص وليست دليلًا على عطل في العتاد.",
+  "Page not found": "الصفحة غير موجودة",
+  "The page you're looking for doesn't exist or has moved. Check the address, or head back to one of the tools below.": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها. تحقق من العنوان، أو عد إلى أحد الأدوات أدناه.",
+  "Back to the keyboard tester": "العودة إلى أداة اختبار لوحة المفاتيح",
+  "Browse the repair guides": "تصفح أدلة الإصلاح",
+  "This page could not be found. Return to the keyboard tester or browse the keyboard repair guides.": "تعذر العثور على هذه الصفحة. عد إلى أداة اختبار لوحة المفاتيح أو تصفح أدلة إصلاح لوحة المفاتيح.",
+  "This test needs a physical keyboard": "يتطلب هذا الاختبار لوحة مفاتيح فعلية",
+  "Open this page on a laptop or desktop to test every key. Key presses can't be captured on a phone or tablet.": "افتح هذه الصفحة على حاسوب محمول أو مكتبي لاختبار كل مفتاح. لا يمكن التقاط ضغطات المفاتيح على الهاتف أو الجهاز اللوحي.",
+  "Page not found — Real Keyboard Tester": "الصفحة غير موجودة — Real Keyboard Tester",
 };
 
 export default completion;

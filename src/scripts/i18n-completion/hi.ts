@@ -457,6 +457,14 @@ const translations: Record<string, string> = {
   "Opening the site requires a request to its web host, which may receive ordinary connection information such as your IP address and requested page under its own practices. Scripts, styles, fonts, and icons used by the interface are served from this site rather than third-party font or analytics services. If ads or external resources are shown, their providers handle those requests under their own policies.": "साइट खोलने के लिए उसके वेब होस्ट को अनुरोध करना पड़ता है, जो अपनी प्रथाओं के अनुसार आपके IP पते और अनुरोधित पेज जैसी सामान्य कनेक्शन जानकारी प्राप्त कर सकता है। इंटरफ़ेस में उपयोग होने वाली स्क्रिप्ट, स्टाइल, फ़ॉन्ट और आइकन किसी तृतीय-पक्ष फ़ॉन्ट या analytics सेवा के बजाय इसी साइट से आते हैं। यदि विज्ञापन या बाहरी संसाधन दिखाए जाते हैं, तो उनके प्रदाता अपनी नीतियों के अनुसार उन अनुरोधों को संभालते हैं।",
   "Possible chatter: {displayKey} was released and pressed again very quickly; auto-repeat is ignored. Suspected chatter, not proof of failure.": "संभावित चैटर: {displayKey} को छोड़कर बहुत जल्दी फिर दबाया गया; ऑटो-रिपीट को अनदेखा किया जाता है। यह चैटर का संदेह है, खराबी का प्रमाण नहीं।",
   "Switch chatter happens when a worn or dirty contact bounces and registers extra presses from a single tap. The tester flags a key as suspected chatter when it is released and pressed again almost immediately, with auto-repeat ignored. That flag is a screening signal, not proof of a hardware fault.": "स्विच चैटर तब होता है जब घिसा या गंदा संपर्क उछलकर एक ही दबाव से अतिरिक्त इनपुट दर्ज करता है। टेस्टर किसी कुंजी को संभावित चैटर के रूप में चिह्नित करता है जब उसे छोड़कर लगभग तुरंत दोबारा दबाया जाए, और ऑटो-रिपीट को अनदेखा किया जाता है। यह चिह्न एक शुरुआती संकेत है, हार्डवेयर खराबी का प्रमाण नहीं।",
+  "Page not found": "पेज नहीं मिला",
+  "The page you're looking for doesn't exist or has moved. Check the address, or head back to one of the tools below.": "आप जो पेज खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है। पता जाँचें, या नीचे दिए गए किसी टूल पर वापस जाएँ।",
+  "Back to the keyboard tester": "कीबोर्ड टेस्टर पर वापस जाएँ",
+  "Browse the repair guides": "मरम्मत गाइड देखें",
+  "This page could not be found. Return to the keyboard tester or browse the keyboard repair guides.": "यह पेज नहीं मिल सका। कीबोर्ड टेस्टर पर वापस जाएँ या कीबोर्ड मरम्मत गाइड देखें।",
+  "This test needs a physical keyboard": "इस टेस्ट के लिए भौतिक कीबोर्ड आवश्यक है",
+  "Open this page on a laptop or desktop to test every key. Key presses can't be captured on a phone or tablet.": "हर कुंजी को टेस्ट करने के लिए यह पेज लैपटॉप या डेस्कटॉप पर खोलें। फ़ोन या टैबलेट पर कुंजी दबाना कैप्चर नहीं किया जा सकता।",
+  "Page not found — Real Keyboard Tester": "पेज नहीं मिला — Real Keyboard Tester",
 };
 
 export default translations;

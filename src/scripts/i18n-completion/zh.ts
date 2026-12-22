@@ -427,6 +427,14 @@ const completion: Record<string, string> = {
   "Opening the site requires a request to its web host, which may receive ordinary connection information such as your IP address and requested page under its own practices. Scripts, styles, fonts, and icons used by the interface are served from this site rather than third-party font or analytics services. If ads or external resources are shown, their providers handle those requests under their own policies.": "打开本站需要向网站托管商发出请求，托管商可能会按其自身做法接收 IP 地址和所请求页面等常规连接信息。界面使用的脚本、样式、字体和图标均由本站提供，而非第三方字体或分析服务。如果显示广告或外部资源，这些提供商按其自身政策处理相关请求。",
   "Possible chatter: {displayKey} was released and pressed again very quickly; auto-repeat is ignored. Suspected chatter, not proof of failure.": "可能的按键抖动：{displayKey} 松开后很快再次按下；自动重复已忽略。这只是疑似抖动，不代表键盘故障。",
   "Switch chatter happens when a worn or dirty contact bounces and registers extra presses from a single tap. The tester flags a key as suspected chatter when it is released and pressed again almost immediately, with auto-repeat ignored. That flag is a screening signal, not proof of a hardware fault.": "当磨损或脏污的触点发生弹跳，一次按键被登记为多次输入时，就会出现轴体抖动。如果按键松开后几乎立即再次被按下，且不是自动重复，测试器会将其标记为疑似抖动。该标记仅用于初步筛查，并不能证明硬件故障。",
+  "Page not found": "页面未找到",
+  "The page you're looking for doesn't exist or has moved. Check the address, or head back to one of the tools below.": "你要查找的页面不存在或已被移动。请检查地址，或返回下方的某个工具。",
+  "Back to the keyboard tester": "返回键盘测试器",
+  "Browse the repair guides": "浏览维修指南",
+  "This page could not be found. Return to the keyboard tester or browse the keyboard repair guides.": "无法找到此页面。请返回键盘测试器，或浏览键盘维修指南。",
+  "This test needs a physical keyboard": "此测试需要实体键盘",
+  "Open this page on a laptop or desktop to test every key. Key presses can't be captured on a phone or tablet.": "请在笔记本电脑或台式机上打开此页面以测试每个按键。手机或平板电脑无法捕获按键输入。",
+  "Page not found — Real Keyboard Tester": "页面未找到 — Real Keyboard Tester",
 };
 
 export default completion;

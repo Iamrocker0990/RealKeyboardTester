@@ -427,6 +427,14 @@ const translations: Record<string, string> = {
   "Opening the site requires a request to its web host, which may receive ordinary connection information such as your IP address and requested page under its own practices. Scripts, styles, fonts, and icons used by the interface are served from this site rather than third-party font or analytics services. If ads or external resources are shown, their providers handle those requests under their own policies.": "サイトを開くとウェブホストにリクエストが送信され、そのホストは独自の慣行に従ってIPアドレスや要求されたページなどの通常の接続情報を受け取る場合があります。インターフェースで使用するスクリプト、スタイル、フォント、アイコンは、第三者のフォントサービスや分析サービスではなくこのサイトから配信されます。広告や外部リソースが表示される場合、それらのプロバイダーが独自のポリシーに従ってリクエストを処理します。",
   "Possible chatter: {displayKey} was released and pressed again very quickly; auto-repeat is ignored. Suspected chatter, not proof of failure.": "チャタリングの可能性：{displayKey}を離してからすぐに再度押しました。自動リピートは無視されます。故障の証明ではなく、チャタリングの疑いです。",
   "Switch chatter happens when a worn or dirty contact bounces and registers extra presses from a single tap. The tester flags a key as suspected chatter when it is released and pressed again almost immediately, with auto-repeat ignored. That flag is a screening signal, not proof of a hardware fault.": "スイッチチャタリングは、摩耗したり汚れたりした接点が跳ね、1回の押下で余分な入力が登録される現象です。テスターは、キーを離してほぼすぐに再び押すと、自動リピートを除いてチャタリングの疑いとして表示されます。この表示はスクリーニングの目安であり、ハードウェア障害の証明ではありません。",
+  "Page not found": "ページが見つかりません",
+  "The page you're looking for doesn't exist or has moved. Check the address, or head back to one of the tools below.": "お探しのページは存在しないか、移動しました。アドレスを確認するか、下のツールのいずれかに戻ってください。",
+  "Back to the keyboard tester": "キーボードテスターに戻る",
+  "Browse the repair guides": "修理ガイドを見る",
+  "This page could not be found. Return to the keyboard tester or browse the keyboard repair guides.": "このページは見つかりませんでした。キーボードテスターに戻るか、キーボードの修理ガイドをご覧ください。",
+  "This test needs a physical keyboard": "このテストには物理キーボードが必要です",
+  "Open this page on a laptop or desktop to test every key. Key presses can't be captured on a phone or tablet.": "すべてのキーをテストするには、ノートパソコンまたはデスクトップでこのページを開いてください。スマートフォンやタブレットではキー入力を取得できません。",
+  "Page not found — Real Keyboard Tester": "ページが見つかりません — Real Keyboard Tester",
 };
 
 export default translations;

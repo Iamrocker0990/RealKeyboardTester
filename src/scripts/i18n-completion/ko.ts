@@ -233,6 +233,14 @@ const translations: Record<string, string> = {
   "Opening the site requires a request to its web host, which may receive ordinary connection information such as your IP address and requested page under its own practices. Scripts, styles, fonts, and icons used by the interface are served from this site rather than third-party font or analytics services. If ads or external resources are shown, their providers handle those requests under their own policies.": "사이트를 열면 웹 호스트에 요청이 전송되며, 호스트는 자체 관행에 따라 IP 주소와 요청한 페이지 같은 일반적인 연결 정보를 받을 수 있습니다. 인터페이스에 사용되는 스크립트, 스타일, 글꼴, 아이콘은 제3자 글꼴 또는 분석 서비스가 아닌 이 사이트에서 제공됩니다. 광고나 외부 리소스가 표시되는 경우 해당 제공자가 자체 정책에 따라 요청을 처리합니다.",
   "Possible chatter: {displayKey} was released and pressed again very quickly; auto-repeat is ignored. Suspected chatter, not proof of failure.": "키 채터링 의심: {displayKey} 키를 놓은 뒤 매우 빠르게 다시 눌렀습니다. 자동 반복은 무시됩니다. 고장의 증명이 아니라 채터링 의심 신호입니다.",
   "Switch chatter happens when a worn or dirty contact bounces and registers extra presses from a single tap. The tester flags a key as suspected chatter when it is released and pressed again almost immediately, with auto-repeat ignored. That flag is a screening signal, not proof of a hardware fault.": "스위치 채터링은 마모되거나 오염된 접점이 튀어 한 번 누를 때 추가 입력이 등록되는 현상입니다. 테스터는 키를 놓은 뒤 거의 바로 다시 누르면 자동 반복을 제외하고 채터링 의심으로 표시합니다. 이 표시는 선별 신호일 뿐 하드웨어 결함의 증거는 아닙니다.",
+  "Page not found": "페이지를 찾을 수 없습니다",
+  "The page you're looking for doesn't exist or has moved. Check the address, or head back to one of the tools below.": "찾으시는 페이지가 없거나 이동되었습니다. 주소를 확인하거나 아래 도구 중 하나로 돌아가세요.",
+  "Back to the keyboard tester": "키보드 테스터로 돌아가기",
+  "Browse the repair guides": "수리 가이드 보기",
+  "This page could not be found. Return to the keyboard tester or browse the keyboard repair guides.": "이 페이지를 찾을 수 없습니다. 키보드 테스터로 돌아가거나 키보드 수리 가이드를 확인하세요.",
+  "This test needs a physical keyboard": "이 테스트에는 실제 키보드가 필요합니다",
+  "Open this page on a laptop or desktop to test every key. Key presses can't be captured on a phone or tablet.": "모든 키를 테스트하려면 노트북이나 데스크톱에서 이 페이지를 여세요. 휴대폰이나 태블릿에서는 키 입력을 캡처할 수 없습니다.",
+  "Page not found — Real Keyboard Tester": "페이지를 찾을 수 없습니다 — Real Keyboard Tester",
 };
 
 export default translations;
