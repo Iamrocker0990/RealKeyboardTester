@@ -1,6 +1,9 @@
 {
   "name": "Real Keyboard Tester",
   "short_name": "KeyTest",
+  "description": "Free browser-based keyboard tester for key coverage, chatter, rollover, and switch sounds.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png?v=20261130-2",

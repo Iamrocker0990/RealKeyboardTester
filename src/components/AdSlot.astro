@@ -1,12 +1,17 @@
 ---
 interface Props {
-  slot: 'leaderboard' | 'sidebar' | 'bottom' | 'inline';
+  /**
+   * Ad position. NOTE: deliberately NOT named `slot` — Astro reserves the
+   * `slot` attribute, so a direct-child `<AdSlot slot="...">` inside <Layout>
+   * is treated as named-slot routing and the markup is silently dropped.
+   */
+  variant: 'leaderboard' | 'sidebar' | 'bottom' | 'inline';
   className?: string;
   adClient?: string;
   adSlotId?: string;
 }
 
-const { slot, className = '', adClient, adSlotId } = Astro.props;
+const { variant, className = '', adClient, adSlotId } = Astro.props;
 
 const slotStyles = {
   leaderboard: 'min-h-[90px] w-full max-w-[728px] mx-auto',
@@ -14,27 +19,35 @@ const slotStyles = {
   bottom: 'min-h-[90px] w-full max-w-[728px] mx-auto',
   inline: 'min-h-[90px] w-full max-w-[728px] mx-auto',
 };
+
+// No ad client configured: show the dashed placeholder in dev only.
+// In production an empty "Sponsored Ad Space" box reads as an unfinished
+// site to visitors, so render nothing until a real client/slot is passed.
+const hasAds = Boolean(adClient && adSlotId);
+const showPlaceholder = !hasAds && import.meta.env.DEV;
 ---
 
-<div class={`ad-container ${slotStyles[slot]} ${className}`} aria-label="Advertisement" role="complementary">
-  <div class="ad-label">ADVERTISEMENT</div>
-  <div class="ad-content">
-    {adClient && adSlotId ? (
-      <ins
-        class="adsbygoogle"
-        style="display:block"
-        data-ad-client={adClient}
-        data-ad-slot={adSlotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
-    ) : (
-      <div class="ad-placeholder" data-slot-type={slot}>
-        <span class="ad-placeholder-text">Sponsored Ad Space · High Viewability ({slot})</span>
-      </div>
-    )}
+{(!hasAds && !showPlaceholder) ? null : (
+  <div class={`ad-container ${slotStyles[variant]} ${className}`} aria-label="Advertisement" role="complementary">
+    <div class="ad-label">ADVERTISEMENT</div>
+    <div class="ad-content">
+      {hasAds ? (
+        <ins
+          class="adsbygoogle"
+          style="display:block"
+          data-ad-client={adClient}
+          data-ad-slot={adSlotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      ) : (
+        <div class="ad-placeholder" data-slot-type={variant}>
+          <span class="ad-placeholder-text">Sponsored Ad Space · High Viewability ({variant})</span>
+        </div>
+      )}
+    </div>
   </div>
-</div>
+)}
 
 <style>
   .ad-container {

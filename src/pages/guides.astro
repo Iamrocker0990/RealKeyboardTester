@@ -88,15 +88,27 @@ const guides = [
     ],
   },
 ];
+
+const guidesSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: 'Keyboard Repair & Hardware Guides',
+  description: 'Actionable guides for fixing mechanical keyboard switch chatter, cleaning sticky keys, and understanding NKRO anti-ghosting matrices and ANSI vs ISO layouts.',
+  inLanguage: 'en',
+  mainEntityOfPage: 'https://realkeyboardtest.com/guides/',
+  author: { '@type': 'Organization', name: 'Real Keyboard Tester' },
+  publisher: { '@type': 'Organization', name: 'Real Keyboard Tester' },
+};
 ---
 
 <Layout
   title="Keyboard Repair Guides — Fix Switch Chatter & Clean Keys"
   description="Actionable guides for fixing mechanical keyboard switch chatter, cleaning sticky keys with 99% isopropyl alcohol, and understanding NKRO anti-ghosting matrices."
   keywords="mechanical keyboard tester, keyboard repair guide, fix switch chatter, keyboard tester website, clean keyboard switches, nkro vs 6kro"
-  currentPath="/guides"
+  currentPath="/guides/"
+  extraSchema={guidesSchema}
 >
-  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+  <AdSlot variant="leaderboard" className="mt-4 mb-2" />
 
   <section class="py-8">
     <div class="eyebrow mb-3">
@@ -127,10 +139,11 @@ const guides = [
             </div>
           ))}
         </div>
+
       </article>
     ))}
   </section>
 
   <!-- Bottom Ad Slot -->
-  <AdSlot slot="bottom" className="my-8" />
+  <AdSlot variant="bottom" className="my-8" />
 </Layout>

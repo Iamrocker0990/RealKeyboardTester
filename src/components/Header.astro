@@ -18,14 +18,15 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Tester', href: '/', icon: 'keyboard', desc: 'Virtual Keyboard Tester' },
-  { label: 'Sound Lab', href: '/typing-lab', icon: 'headphones', desc: 'Typing Speed Test' },
-  { label: 'Rollover', href: '/rollover-test', icon: 'gamepad', desc: 'NKRO & Gaming Chords' },
-  { label: 'Inspector', href: '/key-inspector', icon: 'binary', desc: 'Developer Keycode Tool' },
-  { label: 'Guides', href: '/guides', icon: 'book', desc: 'Repair & Cleaning Fixes' },
-  { label: 'FAQ', href: '/faq', icon: 'help', desc: 'Answers & Privacy' },
+  { label: 'Sound Lab', href: '/typing-lab/', icon: 'headphones', desc: 'Typing Speed Test' },
+  { label: 'Rollover', href: '/rollover-test/', icon: 'gamepad', desc: 'NKRO & Gaming Chords' },
+  { label: 'Inspector', href: '/key-inspector/', icon: 'binary', desc: 'Developer Keycode Tool' },
+  { label: 'Guides', href: '/guides/', icon: 'book', desc: 'Repair & Cleaning Fixes' },
+  { label: 'FAQ', href: '/faq/', icon: 'help', desc: 'Answers & Privacy' },
 ];
 
-const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? currentPath.slice(0, -1) : currentPath;
+const stripTrailingSlash = (value: string) => (value !== '/' && value.endsWith('/') ? value.slice(0, -1) : value);
+const normalizedPath = stripTrailingSlash(currentPath);
 ---
 
 <header class="site-header">
@@ -49,7 +50,7 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
     <!-- Desktop Navigation -->
     <nav class="nav-list desktop-nav" aria-label="Main navigation">
       {navItems.map((item) => {
-        const isActive = normalizedPath === item.href || (item.href !== '/' && normalizedPath.startsWith(item.href));
+        const isActive = normalizedPath === stripTrailingSlash(item.href) || (item.href !== '/' && normalizedPath.startsWith(stripTrailingSlash(item.href)));
         return (
           <a
             href={item.href}
@@ -168,30 +169,6 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
 
       <LanguageSwitcher />
 
-      <!-- Theme Toggle -->
-      <button
-        id="theme-toggle"
-        type="button"
-        class="ghost-pill theme-toggle"
-        aria-label="Switch dark/light mode"
-        title="Switch theme"
-      >
-        <span class="theme-icon" aria-hidden="true">☾</span>
-        <span class="theme-label hidden md:inline">Dark</span>
-      </button>
-
-      <!-- Color Palette Toggle -->
-      <button
-        id="palette-toggle"
-        type="button"
-        class="ghost-pill palette-toggle"
-        aria-label="Switch color palette"
-        title="Switch color palette"
-      >
-        <span class="palette-swatch" aria-hidden="true"></span>
-        <span class="palette-label hidden md:inline">Default</span>
-      </button>
-
       <!-- Mobile Hamburger Button -->
       <button
         id="mobile-menu-toggle"
@@ -239,7 +216,7 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
       <!-- Drawer Links List -->
       <nav class="mobile-nav-links" aria-label="Mobile site links">
         {navItems.map((item) => {
-          const isActive = normalizedPath === item.href || (item.href !== '/' && normalizedPath.startsWith(item.href));
+          const isActive = normalizedPath === stripTrailingSlash(item.href) || (item.href !== '/' && normalizedPath.startsWith(stripTrailingSlash(item.href)));
           return (
             <a
               href={item.href}
@@ -266,17 +243,6 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
             <span class="drawer-sound-text">Sound: Active</span>
           </button>
 
-          <!-- Drawer Theme Toggle -->
-          <button id="drawer-theme-toggle" type="button" class="drawer-action-btn">
-            <span class="drawer-theme-icon">☾</span>
-            <span class="drawer-theme-text">Switch Theme</span>
-          </button>
-
-          <!-- Drawer Palette Toggle -->
-          <button id="drawer-palette-toggle" type="button" class="drawer-action-btn">
-            <span class="drawer-palette-icon">🎨</span>
-            <span class="drawer-palette-text">Switch Palette</span>
-          </button>
         </div>
 
         <div class="drawer-privacy-note">
@@ -429,22 +395,6 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
   .ghost-pill:hover {
     border-color: #a1a1a1;
     transform: translateY(-1px);
-  }
-
-  /* Palette toggle swatch — --palette-swatch is set from theme.ts */
-  .palette-swatch {
-    width: 12px;
-    height: 12px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--palette-swatch, var(--accent));
-    border: 1px solid color-mix(in srgb, var(--palette-swatch, var(--accent)) 55%, #000);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--palette-swatch, var(--accent)) 60%, transparent);
-    transition: background 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .palette-toggle:hover .palette-swatch {
-    box-shadow: 0 0 10px color-mix(in srgb, var(--palette-swatch, var(--accent)) 80%, transparent);
   }
 
   /* Sound Volume Dropdown */
@@ -1039,7 +989,6 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
   const menuBackdrop = document.getElementById('mobile-nav-backdrop');
   const menuClose = document.getElementById('mobile-menu-close');
   const drawerLinks = document.querySelectorAll('.mobile-nav-link');
-  const drawerThemeBtn = document.getElementById('drawer-theme-toggle');
 
   const openDrawer = () => {
     if (!menuDrawer) return;
@@ -1087,16 +1036,5 @@ const normalizedPath = currentPath.endsWith('/') && currentPath !== '/' ? curren
     if (window.innerWidth >= 860 && menuDrawer?.classList.contains('is-open')) {
       closeDrawer();
     }
-  });
-
-  // Drawer theme toggle sync with main theme button
-  drawerThemeBtn?.addEventListener('click', () => {
-    document.getElementById('theme-toggle')?.click();
-  });
-
-  // Drawer palette toggle sync with main palette button
-  document.getElementById('drawer-palette-toggle')?.addEventListener('click', () => {
-    document.getElementById('palette-toggle')?.click();
-    closeDrawer();
   });
 </script>

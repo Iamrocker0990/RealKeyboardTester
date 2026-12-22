@@ -6,12 +6,12 @@ const allFaqs = [
   {
     category: 'Testing & Usage',
     q: 'How do I test if all keys on my keyboard are working?',
-    a: 'Open our Virtual Keyboard Tester on the homepage. Press every key across your keyboard row by row (Esc through function keys, numbers, QWERTY rows, modifiers, arrow keys, and numpad). Every working switch will turn light blue ("Confirmed"). The counter tracks your exact coverage percentage (e.g., 104/104 keys).',
+    a: 'Open the keyboard tester on the homepage and press every key row by row (Esc through function keys, number row, QWERTY rows, modifiers, arrow keys, and numpad). Each working key lights up as Pressed while held and is marked Confirmed once tested. The coverage counter tracks how many layout keys you have reached (for example, 104/104 on a full-size ANSI board).',
   },
   {
     category: 'Hardware & Chatter',
     q: 'How does Real Keyboard Tester detect switch chatter?',
-    a: 'Switch chatter occurs when worn-out or dirty contact leaves bounce rapidly, sending duplicate keypresses. Our engine monitors the millisecond delta between key events on the exact same switch. Any keydown event re-triggering in under 25ms without a clean press interval is flagged as switch chatter.',
+    a: 'Switch chatter happens when a worn or dirty contact bounces and registers extra presses from a single tap. The tester flags a key as suspected chatter when it is released and pressed again almost immediately, with auto-repeat ignored. That flag is a screening signal, not proof of a hardware fault.',
   },
   {
     category: 'Browser Limitations',
@@ -26,22 +26,22 @@ const allFaqs = [
   {
     category: 'Operating Systems',
     q: 'Can I test a keyboard on a Chromebook?',
-    a: 'Yes. Chromebook keyboards use standard USB and Bluetooth HID signals. The top function row functions normally, and the Search/Launcher key corresponds to the Meta/Win key.',
+    a: 'Yes. Chromebook keyboards use standard USB and Bluetooth HID signals. Many Chromebook top rows send media and brightness actions instead of F1-F10 until you hold the Launcher key, so test the top row both normally and with Launcher held. The Search/Launcher key corresponds to the Meta/Win key.',
   },
   {
     category: 'Privacy & Security',
     q: 'Does this site send my keystrokes to a server or store passwords?',
-    a: 'Never. Real Keyboard Tester runs 100% client-side inside your local browser runtime. There are no server endpoints recording keystrokes, no database logs, and no analytics tracking what you type. All diagnostic data is destroyed the moment you refresh or close the tab unless you explicitly click "Export JSON Proof".',
+    a: 'No. Real Keyboard Tester runs entirely client-side inside your local browser. There are no server endpoints recording keystrokes, no database logs, and no analytics tracking what you type. Diagnostic data stays in the page until you refresh or close the tab, unless you explicitly choose Export diagnostic report or Copy Summary. If third-party ads are shown, those providers follow their own privacy practices.',
   },
   {
     category: 'Gaming & Performance',
     q: 'What is the latency difference between Bluetooth, 2.4GHz, and Wired?',
-    a: 'Standard Bluetooth 4.0/5.0 has a polling rate of 125Hz–133Hz, resulting in 7.5ms–8ms baseline input delay. Dedicated 2.4GHz wireless dongles (e.g., Razer HyperSpeed, Logitech Lightspeed) poll at 1,000Hz (1ms delay), which is identical to high-end wired USB-C connections.',
+    a: 'A browser cannot measure USB or Bluetooth polling directly. As a rough guide, Bluetooth LE HID devices typically report every 7.5-15 ms, 2.4 GHz wireless dongles and wired gaming keyboards commonly poll at 1,000 Hz (about 1 ms), and basic wired office boards at 125 Hz (about 8 ms). In this tester, Avg key interval shows the time between consecutive keypresses the browser receives, including operating-system and browser processing, so compare keyboards under the same conditions rather than treating it as a hardware polling figure.',
   },
   {
     category: 'Testing & Usage',
     q: 'What is the fastest way to reset a test session?',
-    a: 'You can click the "Reset Test" button in the header or on the keyboard tester, or press the Esc key on your keyboard to instantly clear all confirmed keys.',
+    a: 'Click Reset Test in the keyboard tester card to clear every confirmed key, counter, and recent-key entry. You can also press Esc + Shift together on the keyboard to reset the session instantly.',
   },
 ];
 ---
@@ -50,10 +50,10 @@ const allFaqs = [
   title="Keyboard Tester FAQ — Online Testing & Troubleshooting"
   description="Frequently asked questions about online keyboard testing, diagnosing mechanical switch chatter, Mac and Chromebook keyboard layouts, and privacy."
   keywords="keyboard tester, keyboard tester online, online keyboard tester, chromebook keyboard tester, mac keyboard tester, keyboard tester mac, keyboard tester website, mechanical keyboard tester"
-  currentPath="/faq"
+  currentPath="/faq/"
   faqSchema={allFaqs}
 >
-  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+  <AdSlot variant="leaderboard" className="mt-4 mb-2" />
 
   <section class="py-8">
     <div class="eyebrow mb-3">
@@ -98,7 +98,7 @@ const allFaqs = [
   </section>
 
   <!-- Bottom Ad Slot -->
-  <AdSlot slot="bottom" className="my-8" />
+  <AdSlot variant="bottom" className="my-8" />
 </Layout>
 
 <script>

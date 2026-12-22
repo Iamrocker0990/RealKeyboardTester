@@ -54,7 +54,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     Mute: 'Silenciar',
     'Test Key': 'Probar tecla',
     Dark: 'Oscuro',
-    'Switch Theme': 'Cambiar tema',
     'Open mobile menu': 'Abrir menú móvil',
     'Close menu': 'Cerrar menú',
     'Change language': 'Cambiar idioma',
@@ -78,14 +77,9 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     '100% Client-Side • Real-time, in-browser diagnostics': '100 % en el cliente • Diagnóstico en tiempo real en el navegador',
     'Mechanical Switch Lab': 'Laboratorio de interruptores mecánicos',
     'Hear & Benchmark Every Actuation': 'Escucha y mide cada pulsación',
-    'Verify mechanical & laptop switches, flag chatter (<25ms), review key-event timing, and test full NKRO rollover right in your browser.':
-      'Comprueba interruptores mecánicos y de portátil, detecta rebotes (<25 ms), revisa los tiempos de las teclas y prueba NKRO directamente en el navegador.',
     'Free online keyboard tester to test every key on your keyboard. Check mechanical switch chatter, key-event timing, NKRO rollover, Mac, Chromebook, and MIDI keyboards.':
       'Probador de teclado gratuito para comprobar todas las teclas. Detecta rebotes de interruptores mecánicos, mide eventos, prueba NKRO y es compatible con Mac, Chromebook y teclados MIDI.',
-    'Verify mechanical & laptop switches, flag chatter (<25ms), review key-event timing, and test full NKRO rollover right in your browser.':
-      'Comprueba interruptores mecánicos y de portátil, detecta rebotes (<25 ms), revisa los tiempos de las teclas y prueba NKRO directamente en el navegador.',
     'Key capabilities': 'Funciones principales',
-    '⚡ <25ms Chatter Guard': '⚡ Detección de rebotes <25 ms',
     '🎮 Full NKRO Matrix': '🎮 Matriz NKRO completa',
     '🎧 Web Audio Switches': '🎧 Interruptores con Web Audio',
     'Diagnostic tools': 'Herramientas de diagnóstico',
@@ -135,8 +129,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     'Gaming & Performance': 'Juegos y rendimiento',
     'Open our Virtual Keyboard Tester on the homepage. Press every key across your keyboard row by row (Esc through function keys, numbers, QWERTY rows, modifiers, arrow keys, and numpad). Every working switch will turn light blue ("Confirmed"). The counter tracks your exact coverage percentage (e.g., 104/104 keys).':
       'Abre el probador de teclado virtual en la página de inicio. Pulsa cada tecla por filas (Esc, teclas de función, números, filas QWERTY, modificadores, flechas y teclado numérico). Cada interruptor funcional se marcará en azul claro («Confirmado»). El contador muestra el porcentaje exacto comprobado (por ejemplo, 104/104 teclas).',
-    'Switch chatter occurs when worn-out or dirty contact leaves bounce rapidly, sending duplicate keypresses. Our engine monitors the millisecond delta between key events on the exact same switch. Any keydown event re-triggering in under 25ms without a clean press interval is flagged as switch chatter.':
-      'El rebote ocurre cuando un contacto desgastado o sucio oscila rápidamente y duplica las pulsaciones. El motor mide los milisegundos entre eventos de la misma tecla. Si un evento keydown se repite en menos de 25 ms sin una pausa clara, se marca como rebote.',
     'Never. Real Keyboard Tester runs 100% client-side inside your local browser runtime. There are no server endpoints recording keystrokes, no database logs, and no analytics tracking what you type. All diagnostic data is destroyed the moment you refresh or close the tab unless you explicitly click "Export JSON Proof".':
       'No. Real Keyboard Tester se ejecuta íntegramente en tu navegador. No hay servidores que registren pulsaciones, bases de datos ni analíticas de lo que escribes. Los datos de diagnóstico se eliminan al actualizar o cerrar la pestaña, salvo que elijas «Exportar prueba JSON».',
     'Hardware Diagnostics • Step-By-Step Troubleshooting': 'Diagnóstico de hardware • Solución paso a paso',
@@ -310,8 +302,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     'Select Keyboard Layout': 'Choisir la disposition du clavier',
     'Reset Test': 'Réinitialiser le test',
     'Export JSON Proof': 'Exporter la preuve JSON',
-    'Verify mechanical & laptop switches, flag chatter (<25ms), review key-event timing, and test full NKRO rollover right in your browser.':
-      'Vérifiez les switches mécaniques et d’ordinateur portable, détectez le chatter (<25 ms), examinez le timing et testez le NKRO directement dans votre navigateur.',
     'Experience true mechanical switch acoustics in your browser. Choose switch profiles, toggle haptic sounds, and test your typing speed with real-time WPM and accuracy metrics.':
       'Découvrez le son des switches mécaniques dans votre navigateur. Choisissez un profil, activez les sons et mesurez votre vitesse et votre précision en temps réel.',
     'Test how many keys your keyboard can register at the exact same moment. Test popular competitive gaming chords or hold multiple keys to verify whether your board has full NKRO or 6KRO limits.':
@@ -332,7 +322,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     Mute: 'Couper le son',
     'Test Key': 'Tester une touche',
     Dark: 'Sombre',
-    'Switch Theme': 'Changer de thème',
     'Change language': 'Changer de langue',
     Tools: 'Outils',
     Learn: 'Découvrir',
@@ -473,8 +462,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     'Select Keyboard Layout': 'Tastaturbelegung auswählen',
     'Reset Test': 'Test zurücksetzen',
     'Export JSON Proof': 'JSON-Nachweis exportieren',
-    'Verify mechanical & laptop switches, flag chatter (<25ms), review key-event timing, and test full NKRO rollover right in your browser.':
-      'Prüfen Sie mechanische Tasten und Laptop-Tastaturen, erkennen Sie Chattering (<25 ms), messen Sie Ereignisse und testen Sie NKRO direkt im Browser.',
     'Experience true mechanical switch acoustics in your browser. Choose switch profiles, toggle haptic sounds, and test your typing speed with real-time WPM and accuracy metrics.':
       'Erleben Sie mechanische Switch-Sounds im Browser. Wählen Sie Profile, aktivieren Sie Töne und messen Sie Tippgeschwindigkeit und Genauigkeit in Echtzeit.',
     'Test how many keys your keyboard can register at the exact same moment. Test popular competitive gaming chords or hold multiple keys to verify whether your board has full NKRO or 6KRO limits.':
@@ -495,7 +482,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     Mute: 'Stummschalten',
     'Test Key': 'Taste testen',
     Dark: 'Dunkel',
-    'Switch Theme': 'Design wechseln',
     'Change language': 'Sprache ändern',
     Tools: 'Werkzeuge',
     Learn: 'Wissen',
@@ -635,8 +621,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     'Select Keyboard Layout': 'キーボード配列を選択',
     'Reset Test': 'テストをリセット',
     'Export JSON Proof': 'JSON証明をエクスポート',
-    'Verify mechanical & laptop switches, flag chatter (<25ms), review key-event timing, and test full NKRO rollover right in your browser.':
-      'メカニカルキーボードやノートPCのキーを確認し、チャタリング（25ms未満）を検出して、NKROをブラウザーでテストできます。',
     'Experience true mechanical switch acoustics in your browser. Choose switch profiles, toggle haptic sounds, and test your typing speed with real-time WPM and accuracy metrics.':
       'ブラウザーでメカニカルスイッチの音を体験できます。プロファイルを選択し、音を切り替えて、速度と正確さをリアルタイムで測定できます。',
     'Test how many keys your keyboard can register at the exact same moment. Test popular competitive gaming chords or hold multiple keys to verify whether your board has full NKRO or 6KRO limits.':
@@ -657,7 +641,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     Mute: 'ミュート',
     'Test Key': 'キーをテスト',
     Dark: 'ダーク',
-    'Switch Theme': 'テーマを切り替え',
     'Change language': '言語を変更',
     Tools: 'ツール',
     Learn: '情報',
@@ -797,8 +780,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     'Select Keyboard Layout': '选择键盘布局',
     'Reset Test': '重置测试',
     'Export JSON Proof': '导出 JSON 证明',
-    'Verify mechanical & laptop switches, flag chatter (<25ms), review key-event timing, and test full NKRO rollover right in your browser.':
-      '检查机械键盘与笔记本按键，检测小于 25 毫秒的连击，查看按键时序并直接在浏览器中测试全键无冲。',
     'Experience true mechanical switch acoustics in your browser. Choose switch profiles, toggle haptic sounds, and test your typing speed with real-time WPM and accuracy metrics.':
       '在浏览器中体验机械轴体音效。选择轴体配置、切换声音，并实时测试打字速度与准确率。',
     'Test how many keys your keyboard can register at the exact same moment. Test popular competitive gaming chords or hold multiple keys to verify whether your board has full NKRO or 6KRO limits.':
@@ -819,7 +800,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     Mute: '静音',
     'Test Key': '测试按键',
     Dark: '深色',
-    'Switch Theme': '切换主题',
     'Change language': '切换语言',
     Tools: '工具',
     Learn: '了解',
@@ -942,9 +922,6 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     'All keys verified': 'Todas las teclas verificadas',
     'Press any key to inspect recent inputs': 'Pulsa cualquier tecla para ver las entradas recientes',
     'Test session cleared. Press any key to begin.': 'Prueba reiniciada. Pulsa cualquier tecla para comenzar.',
-    'Verified JSON proof certificate downloaded.': 'Certificado de prueba JSON descargado.',
-    'Clean diagnostic proof summary copied to clipboard.': 'Resumen limpio de diagnóstico copiado al portapapeles.',
-    'Clipboard error. Please use Export JSON Proof.': 'Error del portapapeles. Usa «Exportar prueba JSON».',
     'Close privacy details': 'Cerrar detalles de privacidad',
     'Your keystrokes stay yours.': 'Tus pulsaciones son tuyas.',
     'Every key event is processed locally in your browser.': 'Cada evento de tecla se procesa localmente en tu navegador.',
@@ -961,8 +938,6 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     '6KRO Matrix Verified': 'Matriz 6KRO verificada',
     '6KRO / Standard': '6KRO / Estándar',
     'Combination PASSED!': '¡Combinación superada!',
-    'Hardware Active': 'Hardware activo',
-    'Clean registration': 'Registro correcto',
     'Sound Off': 'Sonido desactivado',
     'Muted': 'Silenciado',
     'Unmute': 'Activar sonido',
@@ -1005,7 +980,6 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     '6KRO Matrix Verified': 'Matrice 6KRO vérifiée',
     '6KRO / Standard': '6KRO / Standard',
     'Combination PASSED!': 'Combinaison réussie !',
-    'Hardware Active': 'Matériel actif',
     'Sound Off': 'Son désactivé',
     Muted: 'Muet',
     Unmute: 'Activer le son',
@@ -1044,7 +1018,6 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     '6KRO Matrix Verified': '6KRO-Matrix bestätigt',
     '6KRO / Standard': '6KRO / Standard',
     'Combination PASSED!': 'Kombination bestanden!',
-    'Hardware Active': 'Hardware aktiv',
     'Sound Off': 'Ton aus',
     Muted: 'Stummgeschaltet',
     Unmute: 'Ton einschalten',
@@ -1083,7 +1056,6 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     '6KRO Matrix Verified': '6KROマトリックスを確認',
     '6KRO / Standard': '6KRO / 標準',
     'Combination PASSED!': '組み合わせテスト成功！',
-    'Hardware Active': 'ハードウェア動作中',
     'Sound Off': 'サウンドオフ',
     Muted: 'ミュート中',
     Unmute: 'ミュート解除',
@@ -1122,7 +1094,6 @@ const supplementalTranslations: Partial<Record<Language, Record<string, string>>
     '6KRO Matrix Verified': '已验证 6KRO 矩阵',
     '6KRO / Standard': '6KRO / 标准',
     'Combination PASSED!': '组合测试通过！',
-    'Hardware Active': '硬件已启用',
     'Sound Off': '声音关闭',
     Muted: '已静音',
     Unmute: '取消静音',
@@ -1242,7 +1213,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Mobile navigation menu': 'Menu de navegação móvel', 'Mobile site links': 'Links móveis do site',
     Navigation: 'Navegação', Tester: 'Testador', 'Sound Lab': 'Laboratório de som', Rollover: 'Rollover',
     Inspector: 'Inspetor', Guides: 'Guias', FAQ: 'Perguntas frequentes', Sound: 'Som', 'Key Volume': 'Volume das teclas',
-    Mute: 'Silenciar', 'Test Key': 'Testar tecla', Dark: 'Escuro', 'Switch Theme': 'Alternar tema',
+    Mute: 'Silenciar', 'Test Key': 'Testar tecla', Dark: 'Escuro',
     'Open mobile menu': 'Abrir menu móvel', 'Close menu': 'Fechar menu', 'Change language': 'Alterar idioma',
     'Footer navigation': 'Navegação do rodapé', Tools: 'Ferramentas', Learn: 'Aprenda', Policies: 'Políticas',
     'Keyboard tester': 'Testador de teclado', 'Rollover test': 'Teste de rollover', 'Switch sound lab': 'Laboratório de som de switches',
@@ -1316,7 +1287,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Please check the required fields and correct any invalid values.': 'Confira os campos obrigatórios e corrija os valores inválidos.',
     'Full NKRO Confirmed': 'NKRO completo confirmado', 'True NKRO': 'NKRO verdadeiro',
     '6KRO Matrix Verified': 'Matriz 6KRO verificada', '6KRO / Standard': '6KRO / Padrão',
-    'Combination PASSED!': 'Combinação aprovada!', 'Hardware Active': 'Hardware ativo', Muted: 'Silenciado', Unmute: 'Ativar som',
+    'Combination PASSED!': 'Combinação aprovada!', Muted: 'Silenciado', Unmute: 'Ativar som',
   },
   it: {
     'Keyboard Tester — Online Keyboard Tester for Mechanical, Mac & Chromebook': 'Tester per tastiera — test online per tastiere meccaniche, Mac e Chromebook',
@@ -1337,7 +1308,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Mobile navigation menu': 'Menu di navigazione mobile', 'Mobile site links': 'Link del sito mobile',
     Navigation: 'Navigazione', Tester: 'Tester', 'Sound Lab': 'Laboratorio audio', Rollover: 'Rollover',
     Inspector: 'Ispettore', Guides: 'Guide', FAQ: 'FAQ', Sound: 'Audio', 'Key Volume': 'Volume dei tasti',
-    Mute: 'Disattiva audio', 'Test Key': 'Prova tasto', Dark: 'Scuro', 'Switch Theme': 'Cambia tema',
+    Mute: 'Disattiva audio', 'Test Key': 'Prova tasto', Dark: 'Scuro',
     'Open mobile menu': 'Apri menu mobile', 'Close menu': 'Chiudi menu', 'Change language': 'Cambia lingua',
     'Footer navigation': 'Navigazione a piè di pagina', Tools: 'Strumenti', Learn: 'Approfondisci', Policies: 'Informative',
     'Keyboard tester': 'Tester per tastiera', 'Rollover test': 'Test rollover', 'Switch sound lab': 'Laboratorio audio switch',
@@ -1410,7 +1381,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Please check the required fields and correct any invalid values.': 'Controlla i campi obbligatori e correggi i valori non validi.',
     'Full NKRO Confirmed': 'NKRO completo confermato', 'True NKRO': 'NKRO effettivo',
     '6KRO Matrix Verified': 'Matrice 6KRO verificata', '6KRO / Standard': '6KRO / Standard',
-    'Combination PASSED!': 'Combinazione superata!', 'Hardware Active': 'Hardware attivo', Muted: 'Silenziato', Unmute: 'Riattiva audio',
+    'Combination PASSED!': 'Combinazione superata!', Muted: 'Silenziato', Unmute: 'Riattiva audio',
   },
   ko: {
     'Keyboard Tester — Online Keyboard Tester for Mechanical, Mac & Chromebook': '키보드 테스터 — 기계식, Mac, Chromebook 온라인 키보드 테스트',
@@ -1431,7 +1402,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Mobile navigation menu': '모바일 탐색 메뉴', 'Mobile site links': '모바일 사이트 링크',
     Navigation: '탐색', Tester: '테스터', 'Sound Lab': '사운드 연구실', Rollover: '롤오버',
     Inspector: '검사기', Guides: '가이드', FAQ: '자주 묻는 질문', Sound: '사운드', 'Key Volume': '키 볼륨',
-    Mute: '음소거', 'Test Key': '키 테스트', Dark: '어둡게', 'Switch Theme': '테마 전환',
+    Mute: '음소거', 'Test Key': '키 테스트', Dark: '어둡게',
     'Open mobile menu': '모바일 메뉴 열기', 'Close menu': '메뉴 닫기', 'Change language': '언어 변경',
     'Footer navigation': '푸터 탐색', Tools: '도구', Learn: '정보', Policies: '정책',
     'Keyboard tester': '키보드 테스터', 'Rollover test': '롤오버 테스트', 'Switch sound lab': '스위치 사운드 연구실',
@@ -1503,7 +1474,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Please check the required fields and correct any invalid values.': '필수 항목을 확인하고 올바르지 않은 값을 수정하세요.',
     'Full NKRO Confirmed': '전체 NKRO 확인됨', 'True NKRO': '진정한 NKRO',
     '6KRO Matrix Verified': '6KRO 매트릭스 확인됨', '6KRO / Standard': '6KRO / 표준',
-    'Combination PASSED!': '조합 테스트 통과!', 'Hardware Active': '하드웨어 활성', Muted: '음소거됨', Unmute: '음소거 해제',
+    'Combination PASSED!': '조합 테스트 통과!', Muted: '음소거됨', Unmute: '음소거 해제',
   },
   ar: {
     'Keyboard Tester — Online Keyboard Tester for Mechanical, Mac & Chromebook': 'اختبار لوحة المفاتيح — اختبار عبر الإنترنت للأجهزة الميكانيكية وMac وChromebook',
@@ -1524,7 +1495,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Mobile navigation menu': 'قائمة تنقل الهاتف', 'Mobile site links': 'روابط الموقع للهاتف',
     Navigation: 'التنقل', Tester: 'الاختبار', 'Sound Lab': 'مختبر الصوت', Rollover: 'تزامن المفاتيح',
     Inspector: 'الفاحص', Guides: 'الأدلة', FAQ: 'الأسئلة الشائعة', Sound: 'الصوت', 'Key Volume': 'مستوى صوت المفاتيح',
-    Mute: 'كتم الصوت', 'Test Key': 'اختبار مفتاح', Dark: 'داكن', 'Switch Theme': 'تغيير السمة',
+    Mute: 'كتم الصوت', 'Test Key': 'اختبار مفتاح', Dark: 'داكن',
     'Open mobile menu': 'فتح قائمة الهاتف', 'Close menu': 'إغلاق القائمة', 'Change language': 'تغيير اللغة',
     'Footer navigation': 'التنقل في التذييل', Tools: 'الأدوات', Learn: 'تعرّف', Policies: 'السياسات',
     'Keyboard tester': 'اختبار لوحة المفاتيح', 'Rollover test': 'اختبار تزامن المفاتيح', 'Switch sound lab': 'مختبر أصوات المفاتيح',
@@ -1596,7 +1567,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Please check the required fields and correct any invalid values.': 'تحقق من الحقول المطلوبة وصحح القيم غير الصالحة.',
     'Full NKRO Confirmed': 'تم تأكيد NKRO الكامل', 'True NKRO': 'NKRO حقيقي',
     '6KRO Matrix Verified': 'تم التحقق من مصفوفة 6KRO', '6KRO / Standard': '6KRO / قياسي',
-    'Combination PASSED!': 'نجح الاختبار!', 'Hardware Active': 'الأجهزة نشطة', Muted: 'مكتوم', Unmute: 'إلغاء الكتم',
+    'Combination PASSED!': 'نجح الاختبار!', Muted: 'مكتوم', Unmute: 'إلغاء الكتم',
   },
   hi: {
     'Keyboard Tester — Online Keyboard Tester for Mechanical, Mac & Chromebook': 'कीबोर्ड टेस्टर — मैकेनिकल, Mac और Chromebook के लिए ऑनलाइन जाँच',
@@ -1617,7 +1588,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Mobile navigation menu': 'मोबाइल नेविगेशन मेनू', 'Mobile site links': 'मोबाइल साइट लिंक',
     Navigation: 'नेविगेशन', Tester: 'टेस्टर', 'Sound Lab': 'साउंड लैब', Rollover: 'रोलओवर',
     Inspector: 'इंस्पेक्टर', Guides: 'गाइड', FAQ: 'अक्सर पूछे जाने वाले प्रश्न', Sound: 'ध्वनि', 'Key Volume': 'कुंजी ध्वनि स्तर',
-    Mute: 'म्यूट करें', 'Test Key': 'कुंजी जाँचें', Dark: 'डार्क', 'Switch Theme': 'थीम बदलें',
+    Mute: 'म्यूट करें', 'Test Key': 'कुंजी जाँचें', Dark: 'डार्क',
     'Open mobile menu': 'मोबाइल मेनू खोलें', 'Close menu': 'मेनू बंद करें', 'Change language': 'भाषा बदलें',
     'Footer navigation': 'फ़ुटर नेविगेशन', Tools: 'टूल', Learn: 'जानें', Policies: 'नीतियाँ',
     'Keyboard tester': 'कीबोर्ड टेस्टर', 'Rollover test': 'रोलओवर जाँच', 'Switch sound lab': 'स्विच साउंड लैब',
@@ -1690,7 +1661,7 @@ const additionalLocaleTranslations: Record<Exclude<Language, 'en' | 'es' | 'fr' 
     'Please check the required fields and correct any invalid values.': 'ज़रूरी फ़ील्ड जाँचें और अमान्य मान ठीक करें।',
     'Full NKRO Confirmed': 'पूर्ण NKRO की पुष्टि हुई', 'True NKRO': 'वास्तविक NKRO',
     '6KRO Matrix Verified': '6KRO मैट्रिक्स सत्यापित', '6KRO / Standard': '6KRO / मानक',
-    'Combination PASSED!': 'संयोजन जाँच सफल!', 'Hardware Active': 'हार्डवेयर सक्रिय', Muted: 'म्यूट', Unmute: 'अनम्यूट',
+    'Combination PASSED!': 'संयोजन जाँच सफल!', Muted: 'म्यूट', Unmute: 'अनम्यूट',
   },
 };
 

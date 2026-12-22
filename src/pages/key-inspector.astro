@@ -7,9 +7,9 @@ import AdSlot from '../components/AdSlot.astro';
   title="Keycode & Keyboard Event Inspector — JS Event Diagnostics"
   description="Developer key inspector for W3C KeyboardEvent properties. Real-time DOM diagnostics for event.key, event.code, keyCode, location, and modifiers."
   keywords="keyboard tester, keyboard tester website, keycode inspector, javascript keyboard event, event code keycode"
-  currentPath="/key-inspector"
+  currentPath="/key-inspector/"
 >
-  <AdSlot slot="leaderboard" className="mt-4 mb-2" />
+  <AdSlot variant="leaderboard" className="mt-4 mb-2" />
 
   <section class="py-8">
     <div class="eyebrow mb-3">
@@ -20,7 +20,7 @@ import AdSlot from '../components/AdSlot.astro';
       Keycode &amp; Keyboard Event Inspector
     </h1>
     <p class="text-[var(--text-soft)] text-base max-w-2xl mt-2 leading-relaxed">
-      Real-time inspection of W3C `KeyboardEvent` telemetry for frontend developers, game programmers, and firmware modders. Press any key to inspect DOM properties and export payload JSON.
+      Real-time inspection of W3C KeyboardEvent telemetry for frontend developers, game programmers, and firmware modders. Press any key to inspect DOM properties and export payload JSON.
     </p>
   </section>
 
@@ -104,19 +104,19 @@ import AdSlot from '../components/AdSlot.astro';
   </section>
 
   <!-- Mid-Page Ad Slot -->
-  <AdSlot slot="inline" className="my-8" />
+  <AdSlot variant="inline" className="my-8" />
 
   <!-- Developer API Reference -->
   <section class="mb-14 p-6 sm:p-8 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)]">
     <div class="card-kicker">Web Standards</div>
-    <h2 class="text-xl font-bold tracking-tight text-[var(--text)] mt-1 mb-3">Understanding `event.code` vs `event.key`</h2>
+    <h2 class="text-xl font-bold tracking-tight text-[var(--text)] mt-1 mb-3">Understanding event.code vs event.key</h2>
     <p class="text-xs sm:text-sm text-[var(--text-soft)] leading-relaxed">
       In modern web browsers, <code>event.code</code> represents the physical key position on a standard US QWERTY keyboard regardless of user language layout, making it the preferred property for gaming controls (WASD). Conversely, <code>event.key</code> represents the actual interpreted character produced (taking into account Shift, CapsLock, and international layouts), making it ideal for text processing and hotkeys.
     </p>
   </section>
 
   <!-- Bottom Ad Slot -->
-  <AdSlot slot="bottom" className="my-8" />
+  <AdSlot variant="bottom" className="my-8" />
 </Layout>
 
 <script>

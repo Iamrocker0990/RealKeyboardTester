@@ -11,6 +11,7 @@ interface Props {
   ogImage?: string;
   ogType?: string;
   faqSchema?: Array<{ q: string; a: string }>;
+  extraSchema?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
@@ -21,17 +22,34 @@ const {
   ogImage = '/og-image.png',
   ogType = 'website',
   faqSchema,
+  extraSchema,
 } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://realkeyboardtest.com';
+const siteRoot = `${siteUrl}/`;
 const normalizedPath = currentPath === '/' || currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
 const canonicalURL = new URL(normalizedPath, siteUrl).toString();
 const absoluteOgImage = new URL(ogImage, siteUrl).toString();
+const isHome = normalizedPath === '/';
+const websiteId = `${siteRoot}#website`;
 
-// Structured Data: WebApplication Schema
+// Structured Data: WebSite Schema (site-wide)
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': websiteId,
+  name: 'Real Keyboard Tester',
+  alternateName: 'Keyboard Tester',
+  url: siteRoot,
+  description: 'Free, private, zero-lag browser keyboard tester and hardware diagnostics.',
+  inLanguage: 'en',
+};
+
+// Structured Data: WebApplication Schema (homepage)
 const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
+  '@id': `${siteRoot}#webapp`,
   name: 'Real Keyboard Tester',
   alternateName: [
     'Keyboard Tester',
@@ -40,13 +58,14 @@ const webAppSchema = {
     'Mac Keyboard Tester',
     'Chromebook Keyboard Tester',
   ],
-  url: canonicalURL,
+  url: siteRoot,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Windows, macOS, ChromeOS, Linux',
   browserRequirements: 'Requires JavaScript. Requires HTML5.',
   description: description,
   inLanguage: 'en',
   isAccessibleForFree: true,
+  isPartOf: { '@id': websiteId },
   screenshot: absoluteOgImage,
   offers: {
     '@type': 'Offer',
@@ -55,46 +74,48 @@ const webAppSchema = {
   },
   featureList: [
     'Real-time keystroke testing for ANSI, ISO, Mac, Chromebook, and 60%/TKL layouts',
-    'Mechanical switch chatter detection (<25ms interval threshold)',
+    'Mechanical switch chatter detection for rapid repeated keypresses',
     'N-Key Rollover (NKRO) & gaming ghosting matrix verification',
     'Interactive mechanical switch sound simulation (Cherry MX Blue, Red, Brown, Black)',
     '100% client-side privacy with zero server keystroke logging',
-    'Exportable JSON and text diagnostic proof certificates for warranty RMA claims',
+    'Exportable JSON diagnostic report for troubleshooting and support requests',
   ],
 };
 
-// Structured Data: WebSite Schema
-const websiteSchema = {
+// Structured Data: WebPage Schema (inner pages)
+const webPageSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Real Keyboard Tester',
-  url: siteUrl,
-  description: 'Free, private, zero-lag browser keyboard tester and hardware diagnostics.',
+  '@type': 'WebPage',
+  '@id': `${canonicalURL}#webpage`,
+  name: title,
+  description: description,
+  url: canonicalURL,
+  inLanguage: 'en',
+  isPartOf: { '@id': websiteId },
 };
 
-// Structured Data: BreadcrumbList Schema
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      name: 'Home',
-      item: siteUrl,
-    },
-    ...(currentPath !== '/'
-      ? [
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: title.split('—')[0].trim(),
-            item: canonicalURL,
-          },
-        ]
-      : []),
-  ],
-};
+// Structured Data: BreadcrumbList Schema (inner pages)
+const crumbName = title.split('—')[0].trim() || title;
+const breadcrumbSchema = isHome
+  ? null
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: siteRoot,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: crumbName,
+          item: canonicalURL,
+        },
+      ],
+    };
 
 // Structured Data: FAQPage Schema
 const faqJsonLd =
@@ -112,6 +133,15 @@ const faqJsonLd =
         })),
       }
     : null;
+
+const extraSchemas = Array.isArray(extraSchema) ? extraSchema : extraSchema ? [extraSchema] : [];
+const jsonLdSchemas = [
+  websiteSchema,
+  ...(isHome ? [webAppSchema] : [webPageSchema]),
+  ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+  ...(faqJsonLd ? [faqJsonLd] : []),
+  ...extraSchemas,
+];
 ---
 
 <!doctype html>
@@ -156,11 +186,11 @@ const faqJsonLd =
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261130-2" />
     <meta name="apple-mobile-web-app-title" content="Keyboard Tester" />
     <link rel="manifest" href="/site.webmanifest?v=20261130-2" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json" set:html={JSON.stringify(webAppSchema)} />
-    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
-    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-    {faqJsonLd && <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
+    {jsonLdSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>

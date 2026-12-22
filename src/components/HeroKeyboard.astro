@@ -792,8 +792,20 @@
       ensureAnimating();
     };
 
+    let suppressedAltGraphCtrl = false;
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (isEditableTarget(event.target)) return;
+
+      // Windows/browsers report AltGr (Right Alt) as a synthetic ControlLeft press first.
+      if (event.code === 'ControlLeft') {
+        if (event.getModifierState?.('AltGraph') && !suppressedAltGraphCtrl) {
+          suppressedAltGraphCtrl = true;
+          return;
+        }
+        suppressedAltGraphCtrl = false;
+      }
+
       if (event.ctrlKey || event.metaKey || event.altKey) {
         if (
           !['ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight', 'AltLeft', 'AltRight'].includes(
@@ -816,6 +828,10 @@
     };
 
     const onKeyUp = (event: KeyboardEvent) => {
+      if (event.code === 'ControlLeft' && suppressedAltGraphCtrl) {
+        suppressedAltGraphCtrl = false;
+        return;
+      }
       const matched = codeToKeyIndices.get(event.code);
       if (!matched) return;
 
@@ -830,6 +846,7 @@
         keys[i].held = false;
       }
       pointer.active = false;
+      suppressedAltGraphCtrl = false;
     };
 
     const onVisibilityChange = () => {

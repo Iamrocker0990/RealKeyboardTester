@@ -6,10 +6,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 <div class="main-card keyboard-studio-card" id="keyboard-stage">
   <div class="card-topbar">
     <div class="card-title-group">
-      <div class="card-kicker-row">
-        <span class="studio-live-dot" aria-hidden="true"></span>
-        <span class="card-kicker">Interactive Studio</span>
-      </div>
+      
       <h2 class="text-xl font-bold tracking-tight">Mechanical &amp; Laptop Keyboard Tester</h2>
     </div>
     <div class="card-controls">
@@ -112,10 +109,6 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
         <div class="shortcut-item">
           <span class="shortcut-label">Test any key</span>
           <span class="shortcut-val">Press or Click</span>
-        </div>
-        <div class="shortcut-item">
-          <span class="shortcut-label">Chatter threshold</span>
-          <span class="shortcut-val">&lt; 25 ms bounce</span>
         </div>
         <div class="shortcut-item">
           <span class="shortcut-label">Rollover matrix</span>
@@ -226,7 +219,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     'Backspace', 'Delete', 'Enter', 'Return', 'Del', 'PrtSc', 'ScrLk', 'Pause', '⌘',
     '↑', '↓', '←', '→', 'Ins', 'Home', 'PgUp', 'End', 'PgDn',
   ]);
-  const accentKeys = new Set(['Esc', 'Enter', 'Return']);
+  const accentKeys = new Set([]);
   const homingKeys = new Set(['F', 'J']);
 
   // State
@@ -246,6 +239,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     keyReleaseTimes: new Map<string, number>(),
   };
   const pressedCodes = new Set<string>();
+  let suppressedAltGraphCtrl = false;
 
   const surface = document.getElementById('keyboard-surface') as HTMLElement;
   const layoutSelect = document.getElementById('layout-select') as HTMLSelectElement;
@@ -493,6 +487,16 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
       event.preventDefault?.();
     }
 
+    // Windows/browsers report AltGr (Right Alt) as a synthetic ControlLeft press first.
+    // Ignore that phantom Ctrl so Right Alt doesn't light up Left Ctrl.
+    if (event.code === 'ControlLeft') {
+      if (event.getModifierState?.('AltGraph') && !state.active.has('Ctrl:0')) {
+        suppressedAltGraphCtrl = true;
+        return;
+      }
+      suppressedAltGraphCtrl = false;
+    }
+
     if (event.key === 'Shift') setShiftActive(true);
 
     if (event.repeat || pressedCodes.has(event.code)) return;
@@ -515,7 +519,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
       state.chatterCount += 1;
       state.chattered.add(id);
       if (reportStatus) {
-        reportStatus.textContent = `Possible chatter: ${displayKey} was released and pressed again within 25 ms (${interval.toFixed(1)} ms); auto-repeat is ignored. Suspected chatter, not proof of failure.`;
+        reportStatus.textContent = `Possible chatter: ${displayKey} was released and pressed again very quickly; auto-repeat is ignored. Suspected chatter, not proof of failure.`;
       }
     }
 
@@ -544,6 +548,11 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   }
 
   function handleKeyUp(event: KeyboardEvent) {
+    if (event.code === 'ControlLeft' && suppressedAltGraphCtrl) {
+      suppressedAltGraphCtrl = false;
+      event.preventDefault?.();
+      return;
+    }
     const wasPressed = pressedCodes.delete(event.code);
     if (!wasPressed && !isTestingTarget(event)) return;
     event.preventDefault?.();
@@ -562,6 +571,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   function clearPressedKeys() {
     if (!pressedCodes.size && !state.active.size) return;
     pressedCodes.clear();
+    suppressedAltGraphCtrl = false;
     state.active.clear();
     setShiftActive(false);
     renderKeyboard();
@@ -572,6 +582,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   function resetTest() {
     state.keysPressed = 0;
     pressedCodes.clear();
+    suppressedAltGraphCtrl = false;
     state.active.clear();
     state.tested.clear();
     state.chattered.clear();
