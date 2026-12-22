@@ -99,7 +99,6 @@ const translations: Record<string, string> = {
   "🎧 Web Audio Switches": "🎧 Tastenschalter mit Web Audio",
   "Switch Sound Lab": "Tastenschalter-Klanglabor",
   "NKRO Matrix": "NKRO-Matrix",
-  "Runs 100% in your browser · Keystrokes never uploaded · No account needed": "Läuft vollständig in Ihrem Browser · Tastenanschläge werden nie hochgeladen · Kein Konto erforderlich",
   "Interactive Studio": "Interaktives Studio",
   "ANSI / Full Size (104-Key)": "ANSI / Standardgröße (104 Tasten)",
   "ISO / European (88-Key)": "ISO / Europa (88 Tasten)",

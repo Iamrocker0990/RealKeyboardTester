@@ -86,8 +86,6 @@ const translations: Partial<Record<Language, Record<string, string>>> = {
     'Switch Sound Lab': 'Laboratorio de sonido de teclas',
     'NKRO Matrix': 'Matriz NKRO',
     'Privacy summary': 'Resumen de privacidad',
-    'Runs 100% in your browser · Keystrokes never uploaded · No account needed':
-      'Se ejecuta íntegramente en tu navegador · Las pulsaciones nunca se suben · No necesitas una cuenta',
     'Privacy details': 'Detalles de privacidad',
     'Keyboard tester': 'Probador de teclado',
     'Supported Hardware Ecosystem': 'Hardware compatible',

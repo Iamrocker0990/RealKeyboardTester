@@ -384,7 +384,6 @@ const translations: Record<string, string> = {
   '🎧 Web Audio Switches': '🎧 Sons de commutateurs avec Web Audio',
   'Switch Sound Lab': 'Laboratoire sonore des commutateurs',
   'NKRO Matrix': 'Matrice NKRO',
-  'Runs 100% in your browser · Keystrokes never uploaded · No account needed': 'Fonctionne entièrement dans votre navigateur · Aucune frappe n’est téléversée · Aucun compte requis',
   'Volume {percent}%': 'Volume : {percent} %',
   'Sound: Muted': 'Son : désactivé',
   'Sound: {percent}%': 'Son : {percent} %',

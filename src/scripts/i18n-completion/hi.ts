@@ -108,7 +108,6 @@ const translations: Record<string, string> = {
   "🎧 Web Audio Switches": "🎧 Web Audio स्विच",
   "Switch Sound Lab": "स्विच ध्वनि लैब",
   "NKRO Matrix": "NKRO मैट्रिक्स",
-  "Runs 100% in your browser · Keystrokes never uploaded · No account needed": "पूरी तरह आपके ब्राउज़र में चलता है · कीस्ट्रोक कभी अपलोड नहीं होते · खाते की ज़रूरत नहीं",
   "Interactive Studio": "इंटरैक्टिव स्टूडियो",
   "Mechanical & Laptop Keyboard Tester": "मैकेनिकल और लैपटॉप कीबोर्ड परीक्षक",
   "Keyboard Layout": "कीबोर्ड लेआउट",

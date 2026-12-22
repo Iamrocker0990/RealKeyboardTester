@@ -100,7 +100,6 @@ const translations: Record<string, string> = {
   "🎧 Web Audio Switches": "🎧 Web Audioによるスイッチ音",
   "Switch Sound Lab": "スイッチサウンドラボ",
   "NKRO Matrix": "NKROマトリックス",
-  "Runs 100% in your browser · Keystrokes never uploaded · No account needed": "すべてブラウザー内で処理 · キー入力は送信されません · アカウント不要",
   "Interactive Studio": "インタラクティブスタジオ",
   "ANSI / Full Size (104-Key)": "ANSI／フルサイズ（104キー）",
   "ISO / European (88-Key)": "ISO／欧州配列（88キー）",

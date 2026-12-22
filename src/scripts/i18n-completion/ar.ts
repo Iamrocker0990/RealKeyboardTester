@@ -108,7 +108,6 @@ const completion: Record<string, string> = {
   "🎧 Web Audio Switches": "🎧 أصوات المفاتيح عبر Web Audio",
   "Switch Sound Lab": "مختبر أصوات المفاتيح",
   "NKRO Matrix": "مصفوفة NKRO",
-  "Runs 100% in your browser · Keystrokes never uploaded · No account needed": "يعمل بالكامل في متصفحك · لا تُرفع ضغطات المفاتيح مطلقًا · لا حاجة إلى حساب",
   "Interactive Studio": "استوديو تفاعلي",
   "Mechanical & Laptop Keyboard Tester": "اختبار لوحات المفاتيح الميكانيكية والمحمولة",
   "Keyboard Layout": "تخطيط لوحة المفاتيح",

@@ -100,7 +100,6 @@ const completion: Record<string, string> = {
   "🎧 Web Audio Switches": "🎧 Web Audio 轴体音效",
   "Switch Sound Lab": "轴体声音实验室",
   "NKRO Matrix": "NKRO 矩阵",
-  "Runs 100% in your browser · Keystrokes never uploaded · No account needed": "完全在浏览器中运行 · 按键输入绝不上传 · 无需账户",
   "Interactive Studio": "交互式工作室",
   "ANSI / Full Size (104-Key)": "ANSI / 全尺寸（104 键）",
   "ISO / European (88-Key)": "ISO / 欧洲布局（88 键）",
