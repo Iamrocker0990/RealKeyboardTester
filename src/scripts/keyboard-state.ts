@@ -2,7 +2,7 @@
  * Keyboard state management and types
  */
 
-export type KeyboardLayout = 'ansi' | 'tkl' | 'compact75' | 'compact65' | 'compact60' | 'mac';
+export type KeyboardLayout = 'ansi' | 'tkl' | 'iso' | 'mac';
 
 export interface KeyboardState {
   layout: KeyboardLayout;
