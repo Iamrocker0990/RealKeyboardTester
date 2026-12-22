@@ -101,9 +101,25 @@ const faqs = [
         </p>
 
         <div class="landing-cta-row">
-          <button type="button" class="action-pill landing-cta" id="start-testing-btn">
-            <span aria-hidden="true">⌨</span>
-            <span>Start Testing</span>
+          <button type="button" class="start-push" id="start-testing-btn">
+            <span class="start-push-shadow" aria-hidden="true"></span>
+            <span class="start-push-base" aria-hidden="true"></span>
+            <span class="start-push-face">
+              <span class="start-push-label">Start Testing</span>
+              <svg
+                class="start-push-arrow"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  clip-rule="evenodd"
+                  fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                ></path>
+              </svg>
+            </span>
           </button>
         </div>
 
@@ -521,13 +537,103 @@ const faqs = [
     margin-top: 1.15rem;
   }
 
-  .landing-cta {
-    min-height: 46px;
-    padding: 0 1.4rem;
+  /* 3D push button used by the hero "Start Testing" CTA. */
+  .start-push {
+    position: relative;
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .start-push-shadow,
+  .start-push-base {
+    position: absolute;
+    inset: 0;
     border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 650;
-    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+
+  .start-push-shadow {
+    background: rgba(0, 0, 0, 0.28);
+    transform: translateY(2px);
+    transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  .start-push-base {
+    background: #075985;
+  }
+
+  .start-push-face {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 46px;
+    padding: 0 1.35rem;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9, #0284c7);
+    transform: translateY(-4px);
+    transition:
+      transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1),
+      filter 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  .start-push-label {
+    white-space: nowrap;
+  }
+
+  .start-push-arrow {
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    transition: transform 250ms ease;
+  }
+
+  .start-push:hover .start-push-shadow {
+    transform: translateY(4px);
+    transition-duration: 250ms;
+  }
+
+  .start-push:hover .start-push-face {
+    transform: translateY(-6px);
+    filter: brightness(1.1);
+    transition-duration: 250ms;
+  }
+
+  .start-push:hover .start-push-arrow {
+    transform: translateX(3px);
+  }
+
+  .start-push:active .start-push-shadow {
+    transform: translateY(1px);
+  }
+
+  .start-push:active .start-push-face {
+    transform: translateY(-2px);
+  }
+
+  .start-push:focus-visible .start-push-face {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .start-push-shadow,
+    .start-push-face,
+    .start-push-arrow {
+      transition: none;
+    }
   }
 
   .landing-quick-pills {
