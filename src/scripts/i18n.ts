@@ -1685,7 +1685,6 @@ for (const language of supportedLanguages) {
   Object.assign(catalog, completionTranslations[language]);
 }
 
-export const translationCatalogs = translations;
 
 const attributeNames = ['aria-label', 'aria-description', 'title', 'placeholder', 'alt', 'content'];
 const originalText = new WeakMap<Text, string>();

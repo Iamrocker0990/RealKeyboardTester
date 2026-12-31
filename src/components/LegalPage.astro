@@ -90,9 +90,7 @@ const { eyebrow, title, introduction, sections = [] } = Astro.props;
     --info-secondary: #702bff;
   }
 
-  /* Follow the active color palette on the legal pages too. */
-  :global(:root[data-palette='cyber-volt']) .legal-page,
-  :global(:root[data-palette='amber-carbon']) .legal-page,
+  /* Follow the active midnight-synth palette on the legal pages too. */
   :global(:root[data-palette='midnight-synth']) .legal-page {
     --info-bg: color-mix(in srgb, var(--bg-soft) 86%, var(--accent) 14%);
     --info-card: color-mix(in srgb, var(--panel) 92%, var(--accent) 8%);
@@ -334,8 +332,7 @@ const { eyebrow, title, introduction, sections = [] } = Astro.props;
     text-decoration-color: currentColor;
   }
 
-  .legal-content :global(.legal-note),
-  .legal-content :global(.legal-contact) {
+  .legal-content :global(.legal-note) {
     margin-top: 1rem;
     padding: 0.9rem 1rem;
     border: 1px solid var(--info-border);
@@ -344,18 +341,15 @@ const { eyebrow, title, introduction, sections = [] } = Astro.props;
     background: var(--info-bg);
   }
 
-  .legal-content :global(.legal-note p:first-child),
-  .legal-content :global(.legal-contact p:first-child) {
+  .legal-content :global(.legal-note p:first-child) {
     margin-top: 0;
   }
 
-  .legal-content :global(.legal-note p),
-  .legal-content :global(.legal-contact p) {
+  .legal-content :global(.legal-note p) {
     font-size: 0.84rem;
   }
 
-  .legal-content :global(.legal-note strong),
-  .legal-content :global(.legal-contact strong) {
+  .legal-content :global(.legal-note strong) {
     color: var(--info-text);
   }
 

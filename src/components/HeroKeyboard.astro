@@ -99,8 +99,8 @@
     );
     const white: RGB = [255, 255, 255];
     const black: RGB = [0, 0, 0];
-    // Accent slots follow --accent / --accent-secondary so color palettes
-    // (cyber-volt, amber-carbon, midnight-synth, ...) flow into the canvas.
+    // Accent slots follow --accent / --accent-secondary so the active theme
+    // palette flows into the canvas.
     const cyan: RGB = parseColor(tokens.getPropertyValue('--accent'), dark ? [56, 189, 248] : [2, 132, 199]);
     const purple: RGB = parseColor(
       tokens.getPropertyValue('--accent-secondary'),

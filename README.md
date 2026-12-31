@@ -1,46 +1,31 @@
-# Astro Starter Kit: Basics
+# Real Keyboard Tester
+
+Static Astro 7 site for testing keyboards in the browser: key tester, NKRO/rollover matrix, keycode inspector, typing speed and switch sound lab, plus guides and FAQ.
+
+## Commands
+
+Run from this directory:
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev      # local dev server at http://localhost:4321
+npm run build    # production build to dist/
+npm run preview  # preview the production build
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Requires Node `>=22.12.0` (see `.node-version`).
 
-## 🚀 Project Structure
+## Project layout
 
-Inside of your Astro project, you'll see the following folders and files:
+- `src/pages/` — routes (`/`, `/typing-lab/`, `/rollover-test/`, `/key-inspector/`, `/guides/`, `/faq/`, legal pages, `404`, `500`)
+- `src/components/` — layout and interactive components (`KeyboardTester`, `HeroKeyboard`, `Header`, `Footer`, etc.)
+- `src/layouts/Layout.astro` — shared HTML shell, metadata, JSON-LD, theme/language boot
+- `src/scripts/` — keyboard layouts, sound engine and Cherry MX timing tables, i18n, icons, theme
+- `src/styles/global.css` — Tailwind 4 entry and shared styles
+- `public/` — static assets (`_headers` CSP/security headers, favicons, sound files, `theme-init.js`)
+- `sounds/` — source Mechvibes switch packs used to generate `public/sounds/*.ogg` and timing tables
+- `scripts/check-i18n-coverage.mjs` — runtime translation coverage audit (run after `npm run build`)
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Deployment
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Deployed as a static site on Cloudflare Pages (`npm run build`, output `dist/`). See `DEPLOY.md` for the full runbook.

@@ -1,4 +1,4 @@
-export const NUMPAD_KEY_COUNT = 17;
+const NUMPAD_KEY_COUNT = 17;
 
 export const keyboardLayouts: Record<string, string[][]> = {
   ansi: [

@@ -27,7 +27,7 @@ function syncThemeToggles(theme: Theme): void {
   });
 }
 
-export function applyTheme(theme: Theme, persist = true): void {
+function applyTheme(theme: Theme, persist = true): void {
   const root = document.documentElement;
   root.dataset.theme = theme;
   if (theme === 'dark') {
@@ -65,6 +65,3 @@ export function initTheme(): void {
   });
 }
 
-export function setTheme(theme: Theme): void {
-  applyTheme(theme);
-}
