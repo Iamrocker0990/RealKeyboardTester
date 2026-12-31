@@ -300,7 +300,7 @@ const switchSpecs = [
 
   // Typing logic & acoustics
   typingInput?.addEventListener('keydown', (e) => {
-    soundEngine.playKeySound(e.key);
+    soundEngine.playKeySound(e.code);
 
     if (!typingState.startTime && e.key.length === 1) {
       typingState.startTime = Date.now();

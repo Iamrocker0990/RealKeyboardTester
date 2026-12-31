@@ -58,7 +58,15 @@ import Icon from './Icon.astro';
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; {new Date().getFullYear()} Real Keyboard Tester</p>
+      <div class="footer-legal">
+        <p>&copy; {new Date().getFullYear()} Real Keyboard Tester</p>
+        <p class="footer-credit">
+          <a href="https://mechvibes.com" target="_blank" rel="noopener noreferrer">Keyboard sounds from Mechvibes (https://mechvibes.com)</a>{' '}
+          <span>&copy; Hai Nguyen &mdash; licensed under</span>{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span>.</span>{' '}
+          <span>Key samples are trimmed and sliced for browser playback.</span>
+        </p>
+      </div>
       <a href="/contact-us/">Questions or feedback? Get in touch <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -182,6 +190,22 @@ import Icon from './Icon.astro';
     margin: 0;
     color: var(--text-soft);
     font-size: 0.72rem;
+  }
+
+  .footer-legal {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .footer-bottom .footer-credit {
+    max-width: 72ch;
+    line-height: 1.65;
+  }
+
+  .footer-credit a {
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .footer-bottom a span {

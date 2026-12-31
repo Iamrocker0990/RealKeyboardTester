@@ -5,6 +5,23 @@
 import type { KeyboardState } from './keyboard-state';
 import { LABEL_MAP } from './keyboard-state';
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => {
+    switch (char) {
+      case '&':
+        return '&amp;';
+      case '<':
+        return '&lt;';
+      case '>':
+        return '&gt;';
+      case '"':
+        return '&quot;';
+      default:
+        return '&#39;';
+    }
+  });
+}
+
 export interface DOMElements {
   surface: HTMLElement;
   totalPresses: HTMLElement;
@@ -45,7 +62,10 @@ export function renderKeyboard(
             .filter(Boolean)
             .join(' ');
           const label = LABEL_MAP[key] || key;
-          return `<div class="keycap ${widthClass} ${roleClass}" data-key="${key}" data-key-id="${keyId}" aria-label="${label}" role="img">${label}</div>`;
+          const safeKey = escapeHtml(key);
+          const safeKeyId = escapeHtml(keyId);
+          const safeLabel = escapeHtml(label);
+          return `<div class="keycap ${widthClass} ${roleClass}" data-key="${safeKey}" data-key-id="${safeKeyId}" aria-label="${safeLabel}" role="img">${safeLabel}</div>`;
         })
         .join('');
       return `<div class="keyboard-row ${rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;

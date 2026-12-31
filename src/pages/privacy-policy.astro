@@ -89,3 +89,14 @@ import LegalPage from '../components/LegalPage.astro';
     </section>
   </LegalPage>
 </Layout>
+
+<style>
+  :global(main > *),
+  :global(main > *::before),
+  :global(main > *::after) {
+    background: transparent !important;
+    background-image: none !important;
+    border-inline: none !important;
+    box-shadow: none !important;
+  }
+</style>

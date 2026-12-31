@@ -7,7 +7,7 @@ export const keyboardLayouts: Record<string, string[][]> = {
     ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Ins', 'Home', 'PgUp'],
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter', 'Del', 'End', 'PgDn'],
     ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'RWin', 'Menu', 'Ctrl', '←', '↓', '→'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Menu', 'Ctrl', '←', '↓', '→'],
   ],
   ansi_numpad: [
     ['NumLock', 'NumpadDivide', 'NumpadMultiply', 'NumpadSubtract'],
@@ -22,7 +22,7 @@ export const keyboardLayouts: Record<string, string[][]> = {
     ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', 'Ins', 'Home', 'PgUp'],
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", '#', 'Enter', 'Del', 'End', 'PgDn'],
     ['Shift', '\\', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'AltGr', 'RWin', 'Menu', 'Ctrl', '←', '↓', '→'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'AltGr', 'Menu', 'Ctrl', '←', '↓', '→'],
   ],
   tkl: [
     ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'PrtSc', 'ScrLk', 'Pause'],
@@ -30,7 +30,7 @@ export const keyboardLayouts: Record<string, string[][]> = {
     ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', 'Ins', 'Home', 'PgUp'],
     ['Caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter', 'Del', 'End', 'PgDn'],
     ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '↑'],
-    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'RWin', 'Menu', 'Ctrl', '←', '↓', '→'],
+    ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Menu', 'Ctrl', '←', '↓', '→'],
   ],
   mac: [
     ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],

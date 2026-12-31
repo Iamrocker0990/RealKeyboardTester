@@ -111,23 +111,23 @@
       dark,
       cyan,
       purple,
-      deckFill: rgba(dark ? panel : text, dark ? 0.78 : 0.045),
-      deckBorder: rgba(dark ? border : text, dark ? 0.9 : 0.12),
-      deckSheen: rgba(white, dark ? 0.05 : 0.62),
-      deckShade: rgba(black, dark ? 0.16 : 0.03),
-      underGlow: rgba(cyan, dark ? 0.26 : 0.16),
-      underGlowAlt: rgba(purple, dark ? 0.14 : 0.08),
-      shadow: rgba(black, dark ? 0.5 : 0.16),
-      keyIdle: dark ? rgba(panel, 0.68) : 'rgba(255, 255, 255, 0.94)',
-      keyHot: dark ? rgba(mix(panel, cyan, 0.18), 0.94) : 'rgba(240, 249, 255, 0.99)',
-      keyBorderIdle: dark ? rgba(mix(border, cyan, 0.45), 0.34) : rgba(text, 0.14),
-      keySheen: rgba(white, dark ? 0.08 : 0.75),
-      keyShade: rgba(black, dark ? 0.14 : 0.03),
-      mutedFeature: dark ? rgba(mix(border, text, 0.6), 0.55) : rgba(text, 0.26),
+      deckFill: dark ? rgba(mix(panel, cyan, 0.06), 0.86) : 'rgba(226, 232, 240, 0.84)',
+      deckBorder: dark ? rgba(mix(border, cyan, 0.25), 0.95) : 'rgba(148, 163, 184, 0.48)',
+      deckSheen: rgba(white, dark ? 0.07 : 0.72),
+      deckShade: rgba(black, dark ? 0.16 : 0.045),
+      underGlow: rgba(cyan, dark ? 0.3 : 0.12),
+      underGlowAlt: rgba(purple, dark ? 0.14 : 0.05),
+      shadow: rgba(black, dark ? 0.5 : 0.14),
+      keyIdle: dark ? rgba(mix(panel, [148, 163, 184], 0.14), 0.94) : 'rgba(255, 255, 255, 0.98)',
+      keyHot: dark ? rgba(mix(panel, cyan, 0.24), 0.96) : 'rgba(240, 249, 255, 0.99)',
+      keyBorderIdle: dark ? rgba(mix(border, cyan, 0.5), 0.52) : 'rgba(100, 116, 139, 0.3)',
+      keySheen: rgba(white, dark ? 0.1 : 0.85),
+      keyShade: rgba(black, dark ? 0.14 : 0.055),
+      mutedFeature: dark ? rgba(mix(border, text, 0.6), 0.55) : rgba(text, 0.3),
       label: (alpha: number, hot: boolean): string =>
         dark
-          ? rgba(hot ? [224, 242, 254] : [188, 214, 240], alpha)
-          : rgba(text, Math.min(0.95, alpha * (hot ? 0.92 : 0.65))),
+          ? rgba(hot ? [235, 247, 255] : [205, 224, 246], alpha)
+          : rgba(text, Math.min(0.95, alpha * (hot ? 0.94 : 0.78))),
     };
   };
 
@@ -564,9 +564,9 @@
           ctx.stroke();
 
           if (key.label) {
-            const labelAlpha = 0.58 + keyEnergy * 0.42;
+            const labelAlpha = 0.74 + keyEnergy * 0.26;
             ctx.fillStyle = palette.label(labelAlpha, keyEnergy > 0.35);
-            const fontSize = key.label.length > 2 ? 7.5 : 8.8;
+            const fontSize = key.label.length > 2 ? 7.6 : 9;
             ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'top';
@@ -965,8 +965,8 @@
   :global(:root[data-theme='dark']) .hero-keyboard__ambient {
     background: radial-gradient(
       ellipse 62% 46% at 50% 62%,
-      color-mix(in srgb, var(--accent) 30%, transparent),
-      color-mix(in srgb, var(--accent-secondary) 16%, transparent) 46%,
+      color-mix(in srgb, var(--accent) 38%, transparent),
+      color-mix(in srgb, var(--accent-secondary) 18%, transparent) 46%,
       transparent 74%
     );
   }

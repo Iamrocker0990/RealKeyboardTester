@@ -1690,6 +1690,8 @@ export const translationCatalogs = translations;
 const attributeNames = ['aria-label', 'aria-description', 'title', 'placeholder', 'alt', 'content'];
 const originalText = new WeakMap<Text, string>();
 const originalAttributes = new WeakMap<Element, Map<string, string>>();
+const lastTranslatedText = new WeakMap<Text, string>();
+const lastTranslatedAttributes = new WeakMap<Element, Map<string, string>>();
 
 function normalize(value: string) {
   return value.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1821,12 +1823,14 @@ function translateText(node: Text, language: Language) {
   const key = normalize(source);
   if (!key) return;
   const translated = getTranslation(key, language);
-  if (translated) {
-    const leading = source.match(/^\s*/)?.[0] ?? '';
-    const trailing = source.match(/\s*$/)?.[0] ?? '';
-    node.data = `${leading}${translated}${trailing}`;
-  } else if (language === 'en') {
-    node.data = source;
+  const next = translated
+    ? `${source.match(/^\s*/)?.[0] ?? ''}${translated}${source.match(/\s*$/)?.[0] ?? ''}`
+    : language === 'en'
+      ? source
+      : undefined;
+  if (next !== undefined) {
+    lastTranslatedText.set(node, next);
+    if (node.data !== next) node.data = next;
   }
 }
 
@@ -1836,14 +1840,22 @@ function translateElement(element: Element, language: Language) {
     originals = new Map();
     originalAttributes.set(element, originals);
   }
+  let applied = lastTranslatedAttributes.get(element);
+  if (!applied) {
+    applied = new Map();
+    lastTranslatedAttributes.set(element, applied);
+  }
 
   for (const name of attributeNames) {
     if (!element.hasAttribute(name)) continue;
     if (!originals.has(name)) originals.set(name, element.getAttribute(name) ?? '');
     const source = originals.get(name)!;
     const translated = getTranslation(normalize(source), language);
-    if (translated) element.setAttribute(name, translated);
-    else if (language === 'en') element.setAttribute(name, source);
+    const next = translated ?? (language === 'en' ? source : undefined);
+    if (next !== undefined) {
+      applied.set(name, next);
+      if (element.getAttribute(name) !== next) element.setAttribute(name, next);
+    }
   }
 }
 
@@ -1915,8 +1927,33 @@ export function initLanguage() {
   const observer = new MutationObserver((records) => {
     const language = (document.documentElement.dataset.language || 'en') as Language;
     records.forEach((record) => {
-      record.addedNodes.forEach((node) => translateSubtree(node, language));
+      if (record.type === 'childList') {
+        record.addedNodes.forEach((node) => translateSubtree(node, language));
+      } else if (record.type === 'characterData' && record.target instanceof Text) {
+        if (record.target.data !== lastTranslatedText.get(record.target)) {
+          originalText.set(record.target, record.target.data);
+          translateText(record.target, language);
+        }
+      } else if (record.type === 'attributes' && record.target instanceof Element && record.attributeName) {
+        const attr = record.attributeName;
+        const current = record.target.getAttribute(attr);
+        if (current !== null && current !== lastTranslatedAttributes.get(record.target)?.get(attr)) {
+          let originals = originalAttributes.get(record.target);
+          if (!originals) {
+            originals = new Map();
+            originalAttributes.set(record.target, originals);
+          }
+          originals.set(attr, current);
+          translateElement(record.target, language);
+        }
+      }
     });
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: attributeNames,
+  });
 }

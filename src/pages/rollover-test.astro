@@ -230,11 +230,18 @@ const presets = [
     // Update active keys cluster
     if (heldCluster) {
       if (size === 0) {
-        heldCluster.innerHTML = '<span class="text-sm text-[var(--text-muted)] italic">No keys currently held. Press multiple keys now!</span>';
+        const empty = document.createElement('span');
+        empty.className = 'text-sm text-[var(--text-muted)] italic';
+        empty.textContent = 'No keys currently held. Press multiple keys now!';
+        heldCluster.replaceChildren(empty);
       } else {
-        heldCluster.innerHTML = [...matrixState.activeLabels.values()]
-          .map((label) => `<span class="held-pill">${label}</span>`)
-          .join('');
+        const pills = [...matrixState.activeLabels.values()].map((label) => {
+          const pill = document.createElement('span');
+          pill.className = 'held-pill';
+          pill.textContent = label;
+          return pill;
+        });
+        heldCluster.replaceChildren(...pills);
       }
     }
 
@@ -302,7 +309,7 @@ const presets = [
 
     const label = e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key;
     if (!matrixState.activeCodes.has(e.code)) {
-      soundEngine.playKeySound(label);
+      soundEngine.playKeySound(e.code);
     }
 
     matrixState.activeCodes.add(e.code);

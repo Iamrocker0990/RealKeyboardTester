@@ -1,7 +1,100 @@
-// Procedural Mechanical Switch Sound Engine using Web Audio API
-// Generates zero-latency mechanical keyboard sounds without external audio assets.
+// Keyboard switch sound engine using Web Audio API.
+// Blue, red, brown, and black switches use recorded Mechvibes CherryMX sample packs
+// (keyboard sounds from Mechvibes, https://mechvibes.com, © Hai Nguyen,
+// licensed under CC BY 4.0; key samples trimmed/sliced for browser playback).
+
+import { BLUE_PACK_AUDIO_URL, BLUE_PACK_TIMINGS } from './cherrymx-blue-timings';
+import { RED_PACK_AUDIO_URL, RED_PACK_TIMINGS } from './cherrymx-red-timings';
+import { BROWN_PACK_AUDIO_URL, BROWN_PACK_TIMINGS } from './cherrymx-brown-timings';
+import { BLACK_PACK_AUDIO_URL, BLACK_PACK_TIMINGS } from './cherrymx-black-timings';
 
 export type SwitchProfile = 'blue' | 'red' | 'brown' | 'black';
+type SampleProfile = SwitchProfile;
+
+function readStorage(key: string): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    if (typeof window !== 'undefined') window.localStorage.setItem(key, value);
+  } catch {
+    // Storage may be unavailable (private mode / blocked cookies); keep in-memory state.
+  }
+}
+
+interface SamplePack {
+  url: string;
+  timings: Record<string, [number, number]>;
+  buffer: AudioBuffer | null;
+  loading: boolean;
+  failed: boolean;
+}
+
+const SAMPLE_PACKS: Record<SampleProfile, SamplePack> = {
+  blue: { url: BLUE_PACK_AUDIO_URL, timings: BLUE_PACK_TIMINGS, buffer: null, loading: false, failed: false },
+  red: { url: RED_PACK_AUDIO_URL, timings: RED_PACK_TIMINGS, buffer: null, loading: false, failed: false },
+  brown: { url: BROWN_PACK_AUDIO_URL, timings: BROWN_PACK_TIMINGS, buffer: null, loading: false, failed: false },
+  black: { url: BLACK_PACK_AUDIO_URL, timings: BLACK_PACK_TIMINGS, buffer: null, loading: false, failed: false },
+};
+
+const BLUE_KEY_ALIASES: Record<string, string> = {
+  Esc: 'Escape',
+  Caps: 'CapsLock',
+  Spacebar: 'Space',
+  Return: 'Enter',
+  Del: 'Delete',
+  Ctrl: 'ControlLeft',
+  Control: 'ControlLeft',
+  Shift: 'ShiftLeft',
+  Alt: 'AltLeft',
+  Win: 'MetaLeft',
+  Meta: 'MetaLeft',
+  OS: 'MetaLeft',
+  PrtSc: 'PrintScreen',
+  Print: 'PrintScreen',
+  ScrLk: 'ScrollLock',
+  '↑': 'ArrowUp',
+  '↓': 'ArrowDown',
+  '←': 'ArrowLeft',
+  '→': 'ArrowRight',
+  '`': 'Backquote',
+  '-': 'Minus',
+  '=': 'Equal',
+  '[': 'BracketLeft',
+  ']': 'BracketRight',
+  '\\': 'Backslash',
+  ';': 'Semicolon',
+  "'": 'Quote',
+  ',': 'Comma',
+  '.': 'Period',
+  '/': 'Slash',
+};
+
+function resolvePackTiming(timings: Record<string, [number, number]>, key: string): [number, number] | null {
+  if (!key) return null;
+  if (key === ' ') return timings.Space ?? null;
+
+  const direct = timings[key];
+  if (direct) return direct;
+
+  const alias = BLUE_KEY_ALIASES[key];
+  if (alias && timings[alias]) return timings[alias];
+
+  const lower = key.toLowerCase();
+  if (lower === 'space' || lower === 'spacebar') return timings.Space ?? null;
+  if (/^[a-z]$/.test(lower)) return timings[`Key${lower.toUpperCase()}`] ?? null;
+  if (/^[0-9]$/.test(lower)) return timings[`Digit${lower}`] ?? null;
+
+  const lowerAlias = BLUE_KEY_ALIASES[lower];
+  if (lowerAlias && timings[lowerAlias]) return timings[lowerAlias];
+
+  return null;
+}
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -12,15 +105,15 @@ class SoundEngine {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      const savedMute = localStorage.getItem('rkt_sound_muted');
+      const savedMute = readStorage('rkt_sound_muted');
       this.isMuted = savedMute === 'true';
 
-      const savedProfile = localStorage.getItem('rkt_switch_profile') as SwitchProfile;
+      const savedProfile = readStorage('rkt_switch_profile') as SwitchProfile | null;
       if (savedProfile && ['blue', 'red', 'brown', 'black'].includes(savedProfile)) {
         this.currentProfile = savedProfile;
       }
 
-      const savedVol = localStorage.getItem('rkt_sound_volume');
+      const savedVol = readStorage('rkt_sound_volume');
       if (savedVol !== null) {
         const parsed = parseFloat(savedVol);
         if (!Number.isNaN(parsed)) {
@@ -30,6 +123,14 @@ class SoundEngine {
           }
         }
       }
+
+      // Warm up the active sample pack on the first user gesture so it is
+      // decoded before the second key press.
+      const warmUp = () => {
+        this.preloadSamplePack(this.currentProfile);
+      };
+      window.addEventListener('pointerdown', warmUp, { once: true, capture: true, passive: true });
+      window.addEventListener('keydown', warmUp, { once: true, capture: true });
     }
   }
 
@@ -65,11 +166,11 @@ class SoundEngine {
     if (!muted && this.volume <= 0) {
       this.volume = this.lastNonZeroVolume > 0 ? this.lastNonZeroVolume : 0.6;
       if (typeof window !== 'undefined') {
-        localStorage.setItem('rkt_sound_volume', String(this.volume));
+        writeStorage('rkt_sound_volume', String(this.volume));
       }
     }
     if (typeof window !== 'undefined') {
-      localStorage.setItem('rkt_sound_muted', String(muted));
+      writeStorage('rkt_sound_muted', String(muted));
       this.dispatchStateChange();
     }
   }
@@ -91,12 +192,12 @@ class SoundEngine {
       if (this.isMuted) {
         this.isMuted = false;
         if (typeof window !== 'undefined') {
-          localStorage.setItem('rkt_sound_muted', 'false');
+          writeStorage('rkt_sound_muted', 'false');
         }
       }
     }
     if (typeof window !== 'undefined') {
-      localStorage.setItem('rkt_sound_volume', String(this.volume));
+      writeStorage('rkt_sound_volume', String(this.volume));
       this.dispatchStateChange();
     }
   }
@@ -112,14 +213,71 @@ class SoundEngine {
 
   public setProfile(profile: SwitchProfile): void {
     this.currentProfile = profile;
+    this.preloadSamplePack(profile);
     if (typeof window !== 'undefined') {
-      localStorage.setItem('rkt_switch_profile', profile);
+      writeStorage('rkt_switch_profile', profile);
       this.dispatchStateChange();
     }
   }
 
   public getProfile(): SwitchProfile {
     return this.currentProfile;
+  }
+
+  private preloadSamplePack(profile: SampleProfile): void {
+    const pack = SAMPLE_PACKS[profile];
+    if (pack.buffer || pack.loading || pack.failed) return;
+    if (typeof window === 'undefined') return;
+
+    const ctx = this.initContext();
+    if (!ctx) return;
+
+    pack.loading = true;
+    fetch(pack.url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then(
+        (data) =>
+          new Promise<AudioBuffer>((resolve, reject) => {
+            ctx.decodeAudioData(data, resolve, reject);
+          })
+      )
+      .then((buffer) => {
+        pack.buffer = buffer;
+      })
+      .catch(() => {
+        pack.failed = true;
+      })
+      .finally(() => {
+        pack.loading = false;
+      });
+  }
+
+  private playSamplePack(ctx: AudioContext, t: number, profile: SampleProfile, key: string): boolean {
+    const pack = SAMPLE_PACKS[profile];
+    this.preloadSamplePack(profile);
+    if (!pack.buffer) return false;
+
+    const timing = resolvePackTiming(pack.timings, key);
+    if (!timing) return false;
+
+    const [startMs, endMs] = timing;
+    const offset = startMs / 1000;
+    const buffer = pack.buffer;
+    if (offset >= buffer.duration) return false;
+
+    const duration = Math.min(Math.max(0.001, (endMs - startMs) / 1000), buffer.duration - offset);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(this.volume * 0.85, t);
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(t, offset, duration);
+    return true;
   }
 
   public playKeySound(key: string = '', profile?: SwitchProfile): void {
@@ -130,166 +288,23 @@ class SoundEngine {
 
     const activeProfile = profile || this.currentProfile;
     const now = ctx.currentTime;
-    const isSpecial = ['Space', 'Enter', 'Backspace', 'Shift'].some((k) => key.includes(k));
 
     switch (activeProfile) {
       case 'blue':
-        this.playClicky(ctx, now, isSpecial);
+        this.playSamplePack(ctx, now, 'blue', key);
         break;
       case 'red':
-        this.playLinear(ctx, now, isSpecial);
+        this.playSamplePack(ctx, now, 'red', key);
         break;
       case 'brown':
-        this.playTactile(ctx, now, isSpecial);
+        this.playSamplePack(ctx, now, 'brown', key);
         break;
       case 'black':
-        this.playHeavy(ctx, now, isSpecial);
+        this.playSamplePack(ctx, now, 'black', key);
         break;
       default:
-        this.playClicky(ctx, now, isSpecial);
+        this.playSamplePack(ctx, now, 'blue', key);
     }
-  }
-
-  // Cherry MX Blue: High-pitched click leaf + housing bottom out
-  private playClicky(ctx: AudioContext, t: number, isSpecial: boolean): void {
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(this.volume * (isSpecial ? 0.9 : 0.75), t);
-    masterGain.connect(ctx.destination);
-
-    // Click leaf (sharp snap)
-    const clickOsc = ctx.createOscillator();
-    const clickGain = ctx.createGain();
-    clickOsc.type = 'triangle';
-    clickOsc.frequency.setValueAtTime(3200 + Math.random() * 400, t);
-    clickOsc.frequency.exponentialRampToValueAtTime(1200, t + 0.012);
-
-    clickGain.gain.setValueAtTime(0.8, t);
-    clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.012);
-
-    clickOsc.connect(clickGain);
-    clickGain.connect(masterGain);
-    clickOsc.start(t);
-    clickOsc.stop(t + 0.012);
-
-    // Housing bottom out (thock)
-    const thockOsc = ctx.createOscillator();
-    const thockGain = ctx.createGain();
-    thockOsc.type = 'sine';
-    const baseFreq = isSpecial ? 220 : 380;
-    thockOsc.frequency.setValueAtTime(baseFreq + Math.random() * 40, t + 0.002);
-    thockOsc.frequency.exponentialRampToValueAtTime(80, t + 0.045);
-
-    thockGain.gain.setValueAtTime(0.7, t + 0.002);
-    thockGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-
-    thockOsc.connect(thockGain);
-    thockGain.connect(masterGain);
-    thockOsc.start(t + 0.002);
-    thockOsc.stop(t + 0.045);
-  }
-
-  // Cherry MX Red: Smooth, muted linear thock (no click leaf)
-  private playLinear(ctx: AudioContext, t: number, isSpecial: boolean): void {
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(this.volume * (isSpecial ? 0.8 : 0.65), t);
-    masterGain.connect(ctx.destination);
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    const baseFreq = isSpecial ? 190 : 320;
-    osc.frequency.setValueAtTime(baseFreq + Math.random() * 30, t);
-    osc.frequency.exponentialRampToValueAtTime(70, t + 0.038);
-
-    gain.gain.setValueAtTime(0.7, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.038);
-
-    // Subtle noise for switch stem glide
-    const bufferSize = ctx.sampleRate * 0.02;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      output[i] = Math.random() * 2 - 1;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = 'lowpass';
-    noiseFilter.frequency.setValueAtTime(1400, t);
-
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.18, t);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
-
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(masterGain);
-    noise.start(t);
-
-    osc.connect(gain);
-    gain.connect(masterGain);
-    osc.start(t);
-    osc.stop(t + 0.038);
-  }
-
-  // Cherry MX Brown: Tactile bump + medium bottom out
-  private playTactile(ctx: AudioContext, t: number, isSpecial: boolean): void {
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(this.volume * (isSpecial ? 0.85 : 0.7), t);
-    masterGain.connect(ctx.destination);
-
-    // Tactile bump
-    const bumpOsc = ctx.createOscillator();
-    const bumpGain = ctx.createGain();
-    bumpOsc.type = 'triangle';
-    bumpOsc.frequency.setValueAtTime(950 + Math.random() * 100, t);
-    bumpOsc.frequency.exponentialRampToValueAtTime(450, t + 0.008);
-
-    bumpGain.gain.setValueAtTime(0.4, t);
-    bumpGain.gain.exponentialRampToValueAtTime(0.001, t + 0.008);
-
-    bumpOsc.connect(bumpGain);
-    bumpGain.connect(masterGain);
-    bumpOsc.start(t);
-    bumpOsc.stop(t + 0.008);
-
-    // Bottom out
-    const bottomOsc = ctx.createOscillator();
-    const bottomGain = ctx.createGain();
-    bottomOsc.type = 'sine';
-    const baseFreq = isSpecial ? 200 : 340;
-    bottomOsc.frequency.setValueAtTime(baseFreq, t + 0.004);
-    bottomOsc.frequency.exponentialRampToValueAtTime(80, t + 0.04);
-
-    bottomGain.gain.setValueAtTime(0.65, t + 0.004);
-    bottomGain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-
-    bottomOsc.connect(bottomGain);
-    bottomGain.connect(masterGain);
-    bottomOsc.start(t + 0.004);
-    bottomOsc.stop(t + 0.04);
-  }
-
-  // Cherry MX Black: Heavy, solid mechanical thock
-  private playHeavy(ctx: AudioContext, t: number, isSpecial: boolean): void {
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(this.volume * (isSpecial ? 0.9 : 0.75), t);
-    masterGain.connect(ctx.destination);
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    const baseFreq = isSpecial ? 160 : 240;
-    osc.frequency.setValueAtTime(baseFreq + Math.random() * 20, t);
-    osc.frequency.exponentialRampToValueAtTime(50, t + 0.05);
-
-    gain.gain.setValueAtTime(0.85, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-
-    osc.connect(gain);
-    gain.connect(masterGain);
-    osc.start(t);
-    osc.stop(t + 0.05);
   }
 }
 

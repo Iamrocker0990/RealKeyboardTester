@@ -1,76 +1,41 @@
----
-import Layout from '../layouts/Layout.astro';
----
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | Real Keyboard Tester</title>
+<style is:global>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;background:#0b121b;color:#fff;font-family:Inter,system-ui,sans-serif}
+.keys{display:flex;gap:14px;margin-bottom:16px}
+kbd{width:clamp(76px,22vw,128px);aspect-ratio:1;display:grid;place-items:center;font:700 clamp(36px,11vw,64px) Inter,system-ui,sans-serif;background:#1d2234;border:1px solid #333a52;border-radius:16px;box-shadow:0 8px 0 #07090f;transition:transform .08s,box-shadow .08s}
+kbd.on{background:linear-gradient(#80d6fc,#3dbcf5);color:#08121c;transform:translateY(6px);box-shadow:0 2px 0 #0a78ad}
+h1{font-size:clamp(28px,6vw,44px);letter-spacing:-.02em}
+p{color:#94a3b8;line-height:1.6;max-width:46ch}
+.go{display:inline-block;padding:14px 28px;border:0;border-radius:10px;background:linear-gradient(#80d6fc,#3dbcf5);color:#08121c;font:600 16px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+small{color:#64748b;font-size:14px}
 
-<Layout
-  title="Page not found — Real Keyboard Tester"
-  description="This page could not be found. Return to the keyboard tester or browse the keyboard repair guides."
-  currentPath="/404/"
-  noindex
->
-  <section class="not-found" aria-labelledby="not-found-title">
-    <p class="not-found-code" aria-hidden="true">404</p>
-    <h1 id="not-found-title">Page not found</h1>
-    <p class="not-found-copy">
-      The page you're looking for doesn't exist or has moved. Check the address, or head back to one of the tools below.
-    </p>
-    <div class="not-found-actions">
-      <a class="action-pill" href="/">Back to the keyboard tester</a>
-      <a class="ghost-pill" href="/guides/">Browse the repair guides</a>
-    </div>
-  </section>
-</Layout>
-
-<style>
-  .not-found {
-    display: grid;
-    justify-items: center;
-    width: min(100%, 720px);
-    margin: 0 auto;
-    padding: clamp(3rem, 9vh, 6rem) 1rem 5rem;
-    text-align: center;
-  }
-
-  .not-found-code {
-    margin: 0;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: clamp(4.5rem, 18vw, 9rem);
-    font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 0.85;
-    opacity: 0.16;
-    user-select: none;
-  }
-
-  h1 {
-    margin: 0.5rem 0 0;
-    color: var(--text);
-    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
-    font-weight: 720;
-    letter-spacing: -0.045em;
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-
-  .not-found-copy {
-    max-width: 46ch;
-    margin: 1rem 0 0;
-    color: var(--text-muted);
-    font-size: 1rem;
-    line-height: 1.7;
-    text-wrap: pretty;
-  }
-
-  .not-found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-    margin-top: 1.9rem;
-  }
-
-  .not-found-actions a {
-    text-decoration: none;
-  }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+</head>
+<body>
+<div class="keys" role="img" aria-label="Error 404"><kbd>4</kbd><kbd>0</kbd><kbd>4</kbd></div>
+<h1>This key isn’t mapped</h1>
+<p>The page you’re looking for doesn’t exist or has moved. Check the address, or head back to the tester.</p>
+<a class="go" href="/">Back to the tester</a>
+<small>Press 4 or 0 to test these keys.</small>
+<script>
+const keys=[...document.querySelectorAll('kbd')];
+const set=(e,on)=>keys.forEach(k=>{if(k.textContent===e.key)k.classList.toggle('on',on)});
+addEventListener('keydown',e=>set(e,true));
+addEventListener('keyup',e=>set(e,false));
+addEventListener('blur',()=>keys.forEach(k=>k.classList.remove('on')));
+</script>
+<script>
+  import { initLanguage } from '../scripts/i18n';
+  initLanguage();
+</script>
+</body>
+</html>

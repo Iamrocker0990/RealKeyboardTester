@@ -72,7 +72,7 @@ function autoSitemap() {
         for (const { pathname } of pages) {
           const stripped = pathname.replace(/^\/+|\/+$/g, '');
           const normalized = stripped ? `/${stripped}/` : '/';
-          if (normalized === '/404/') continue;
+          if (normalized === '/404/' || normalized === '/500/') continue;
           const loc = `${site}${normalized}`;
           if (seen.has(loc)) continue;
           seen.add(loc);
@@ -106,9 +106,14 @@ function autoSitemap() {
 
 export default defineConfig({
   site,
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
   integrations: [autoSitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // Keep every event-handler script as an external file so a strict
+    // `script-src 'self'` CSP works without per-build inline hashes.
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
 });

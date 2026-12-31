@@ -85,16 +85,11 @@ const faqs = [
   faqSchema={faqs}
 >
   <section class="landing-hero" aria-label="Online keyboard tester overview">
-    <div class="landing-hero-glow" aria-hidden="true"></div>
     <div class="landing-hero-grid">
       <div class="landing-hero-main">
-        <button type="button" class="landing-eyebrow" data-open-privacy aria-haspopup="dialog">
-          <span class="landing-eyebrow-dot" aria-hidden="true"></span>
-          <span>Real-time keyboard diagnostics</span>
-        </button>
         <h1 class="hero-title">
-          Keyboard Tester Online<br />
-          <span class="gradient-text">Test every key, chatter & NKRO</span>
+          Keyboard Tester Online
+          <span class="hero-title-sub">Test every key, chatter &amp; NKRO</span>
         </h1>
         <p class="landing-subtitle">
           Check key response, review event timing, and test rollover with clear on-screen results.
@@ -106,52 +101,35 @@ const faqs = [
             <span class="start-push-base" aria-hidden="true"></span>
             <span class="start-push-face">
               <span class="start-push-label">Start Testing</span>
-              <svg
-                class="start-push-arrow"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  clip-rule="evenodd"
-                  fill-rule="evenodd"
-                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-                ></path>
-              </svg>
             </span>
           </button>
+
+          <a href="/typing-lab/" class="hero-sound-btn">
+            <Icon name="headphones" size={14} />
+            <span>Switch Sounds</span>
+          </a>
         </div>
 
-        <div class="landing-quick-pills" aria-label="Key capabilities">
-          <span class="landing-chip">⚡ Key-event timing</span>
-          <span class="landing-chip">🎮 Full NKRO matrix</span>
-          <span class="landing-chip">🎧 Switch sound</span>
-        </div>
       </div>
 
       <div class="landing-hero-visual">
         <HeroKeyboard />
       </div>
     </div>
-  </section>
 
-  <!-- Privacy and terms links -->
-  <section class="privacy-strip" aria-label="Privacy summary">
-    <div class="privacy-strip-inner">
-      <p class="privacy-strip-links">
-        <a class="privacy-strip-link" href="/privacy-policy/">Privacy policy</a>
-        <span class="privacy-strip-sep" aria-hidden="true">·</span>
-        <a class="privacy-strip-link" href="/terms-and-conditions/">Terms &amp; conditions</a>
-      </p>
-      <button type="button" class="privacy-strip-btn" data-open-privacy aria-haspopup="dialog">
-        Privacy details <span aria-hidden="true">→</span>
-      </button>
-    </div>
+    <p class="hero-legal-links" aria-label="Privacy summary">
+      <a class="hero-legal-link" href="/about-us/">About the project</a>
+      <span class="hero-legal-sep" aria-hidden="true">·</span>
+      <a class="hero-legal-link" href="/contact-us/">Contact</a>
+      <span class="hero-legal-sep" aria-hidden="true">·</span>
+      <a class="hero-legal-link" href="/privacy-policy/">Privacy policy</a>
+      <span class="hero-legal-sep" aria-hidden="true">·</span>
+      <a class="hero-legal-link" href="/terms-and-conditions/">Terms &amp; conditions</a>
+    </p>
   </section>
 
   <!-- Flagship Virtual Keyboard Stage -->
-  <section class="mt-3 mb-8" aria-label="Keyboard tester">
+  <section class="mt-5 mb-8" aria-label="Keyboard tester">
     <KeyboardTester />
   </section>
 
@@ -204,7 +182,7 @@ const faqs = [
           <p class="tool-desc">{tool.desc}</p>
           <div class="tool-cta">
             <span>Launch Tool</span>
-            <span>→</span>
+            <Icon name="arrow-right" size={14} class="tool-cta-arrow" />
           </div>
         </a>
       ))}
@@ -236,12 +214,13 @@ const faqs = [
     </div>
     <div class="mt-5 text-right">
       <a href="/guides/" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline">
-        Read the troubleshooting guides →
+        <span>Read the troubleshooting guides</span>
+        <Icon name="arrow-right" size={13} />
       </a>
     </div>
   </section>
 
-  <section class="mb-14 p-6 sm:p-10 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)] shadow-sm" aria-label="Keyboard testing guide">
+  <section class="mb-14 p-6 sm:p-10 rounded-2xl border border-[var(--panel-border)] bg-[var(--panel)]" aria-label="Keyboard testing guide">
     <div class="page-kicker">Testing guide</div>
     <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] mt-1 mb-4">
       What this keyboard tester can tell you
@@ -325,9 +304,9 @@ const faqs = [
         </h3>
         <p>
           Mechanical switches fail slowly, so small symptoms matter. Watch for a key that flickers
-          between pressed and released, or one that needs a firmer press than its neighbours. Use the
-          <a href="/guides/">repair and cleaning guides</a> for debris, isopropyl cleaning, and QMK
-          debounce settings, then retest. Hot-swap boards can be rechecked after a switch swap;
+          between pressed and released, or one that needs a firmer press than its neighbours. Use
+          the <a href="/guides/">repair and cleaning guides</a> for debris, isopropyl cleaning, and
+          QMK debounce settings, then retest. Hot-swap boards can be rechecked after a switch swap;
           soldered boards after cleaning. A clean pass is supporting evidence, not a guarantee.
         </p>
       </section>
@@ -399,20 +378,6 @@ const faqs = [
     </div>
   </section>
 
-  <footer class="inline-footer">
-    <nav class="inline-footer-links" aria-label="Company and legal information">
-      <a href="/about-us/">About</a>
-      <span class="inline-footer-sep" aria-hidden="true">·</span>
-      <a href="/privacy-policy/">Privacy</a>
-      <span class="inline-footer-sep" aria-hidden="true">·</span>
-      <a href="/terms-and-conditions/">Terms</a>
-      <span class="inline-footer-sep" aria-hidden="true">·</span>
-      <a href="/contact-us/">Contact</a>
-      <span class="inline-footer-sep" aria-hidden="true">·</span>
-      <span class="inline-footer-copy">© {new Date().getFullYear()}</span>
-    </nav>
-  </footer>
-
   <PrivacyDrawer />
 </Layout>
 
@@ -438,121 +403,115 @@ const faqs = [
     font-family: var(--font-mono);
   }
 
-  .landing-hero {
-    position: relative;
-    overflow: hidden;
-    margin-top: 0.9rem;
-    padding: 1.5rem 1.75rem;
-    border-radius: 16px;
-    border: 1px solid var(--panel-border);
-    background: var(--panel);
+  .seo-content a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    transition: text-decoration-color 0.15s ease, color 0.15s ease;
   }
 
-  .landing-hero-glow {
+  .seo-content a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .landing-hero {
+    position: relative;
+    isolation: isolate;
+    padding: 1.45rem 0 1.35rem;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .landing-hero::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 12% 18%, rgba(0, 112, 243, 0.12), transparent 44%),
-      radial-gradient(circle at 78% 45%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 48%),
-      radial-gradient(circle at 88% 20%, rgba(139, 92, 246, 0.1), transparent 42%);
+    inset: -1.5rem -2rem -1rem;
+    z-index: -1;
     pointer-events: none;
+    background:
+      radial-gradient(ellipse 46% 70% at 78% 42%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+      radial-gradient(ellipse 36% 60% at 6% 12%, color-mix(in srgb, var(--accent-secondary) 8%, transparent), transparent 72%);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
   }
 
   .landing-hero-grid {
-    position: relative;
-    z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
     align-items: center;
-    gap: 1.5rem;
+    gap: clamp(1.5rem, 4vw, 3.25rem);
   }
 
   .landing-hero-main {
-    max-width: 580px;
+    max-width: 560px;
   }
 
   .landing-hero-visual {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     min-width: 0;
   }
 
-  .landing-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-    border: 1px solid var(--panel-border);
-    background: var(--bg-soft);
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    margin-bottom: 0.65rem;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-
-  .landing-eyebrow:hover {
-    border-color: var(--accent);
-  }
-
-  .landing-eyebrow-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+  .landing-hero-visual :global(.hero-keyboard) {
+    margin: 0 0 0 auto;
+    max-width: 660px;
   }
 
   .hero-title {
     margin: 0;
-    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    font-size: clamp(2rem, 3.1vw, 2.75rem);
     font-weight: 700;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
     line-height: 1.08;
     color: var(--text);
   }
 
-  .gradient-text {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 60%, var(--accent-secondary) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .hero-title-sub {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--text-soft);
   }
 
   .landing-subtitle {
-    margin: 0.6rem 0 0;
-    font-size: 0.92rem;
-    line-height: 1.55;
+    margin: 0.85rem 0 0;
+    max-width: 44ch;
+    font-size: 0.95rem;
+    line-height: 1.6;
     color: var(--text-soft);
   }
 
   .landing-cta-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 1.15rem;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.35rem;
   }
 
-  /* 3D push button used by the hero "Start Testing" CTA. */
+  /* Tactile keycap push button used by the hero "Start Testing" CTA. */
   .start-push {
     position: relative;
     display: inline-flex;
     padding: 0;
     border: none;
     background: transparent;
-    color: #ffffff;
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
+    color: #061829;
+    font-family: 'Inter Variable', system-ui, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     line-height: 1;
-    text-transform: uppercase;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  :global(:root[data-theme='light']) .start-push {
+    color: #ffffff;
   }
 
   .start-push-shadow,
@@ -564,13 +523,17 @@ const faqs = [
   }
 
   .start-push-shadow {
-    background: rgba(0, 0, 0, 0.28);
+    background: rgba(2, 6, 23, 0.32);
     transform: translateY(2px);
-    transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    transition: transform 220ms cubic-bezier(0.3, 0.7, 0.4, 1);
   }
 
   .start-push-base {
-    background: #075985;
+    background: #0284c7;
+  }
+
+  :global(:root[data-theme='light']) .start-push-base {
+    background: #0051b3;
   }
 
   .start-push-face {
@@ -578,173 +541,144 @@ const faqs = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.7rem;
-    min-height: 46px;
-    padding: 0 1.35rem;
+    min-height: 44px;
+    padding: 0 1.4rem;
     border-radius: 10px;
-    background: linear-gradient(90deg, #38bdf8, #0ea5e9, #0284c7);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     transform: translateY(-4px);
     transition:
-      transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1),
-      filter 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+      transform 220ms cubic-bezier(0.3, 0.7, 0.4, 1),
+      filter 220ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  :global(:root[data-theme='light']) .start-push-face {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: linear-gradient(180deg, #1a85ff 0%, #0070f3 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
 
   .start-push-label {
     white-space: nowrap;
   }
 
-  .start-push-arrow {
-    flex-shrink: 0;
-    width: 1.05rem;
-    height: 1.05rem;
-    transition: transform 250ms ease;
-  }
-
   .start-push:hover .start-push-shadow {
-    transform: translateY(4px);
-    transition-duration: 250ms;
+    transform: translateY(3px);
   }
 
   .start-push:hover .start-push-face {
-    transform: translateY(-6px);
-    filter: brightness(1.1);
-    transition-duration: 250ms;
-  }
-
-  .start-push:hover .start-push-arrow {
-    transform: translateX(3px);
+    transform: translateY(-5px);
+    filter: brightness(1.05);
   }
 
   .start-push:active .start-push-shadow {
-    transform: translateY(1px);
+    transform: translateY(0);
   }
 
   .start-push:active .start-push-face {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .start-push:focus-visible .start-push-face {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline-offset: 4px;
+  }
+
+  .hero-sound-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    color: var(--text-soft);
+    font-size: 0.84rem;
+    font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+
+  .hero-sound-btn svg {
+    color: var(--accent);
+  }
+
+  .hero-sound-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .hero-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.1rem 0 0;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .hero-legal-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .hero-legal-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hero-legal-sep {
+    color: var(--text-muted);
+    opacity: 0.6;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .start-push-shadow,
-    .start-push-face,
-    .start-push-arrow {
+    .start-push-face {
       transition: none;
     }
   }
 
-  .landing-quick-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-top: 1rem;
-    max-width: 100%;
-  }
-
-  .landing-chip {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    gap: 0.35rem;
-    padding: 0.3rem 0.65rem;
-    border-radius: 8px;
-    border: 1px solid var(--panel-border);
-    background: var(--bg-soft);
-    font-size: 0.73rem;
-    font-weight: 500;
-    color: var(--text-soft);
-    white-space: nowrap;
-  }
-
   @media (max-width: 980px) {
+    .landing-hero {
+      padding: 1.25rem 0 1.25rem;
+    }
+
     .landing-hero-grid {
       grid-template-columns: 1fr;
-      gap: 1rem;
+      gap: 1.25rem;
     }
 
     .landing-hero-main {
       max-width: 100%;
     }
+
+    .landing-hero-visual {
+      justify-content: center;
+    }
+
+    .landing-hero-visual :global(.hero-keyboard) {
+      margin: 0 auto;
+    }
   }
 
   @media (max-width: 640px) {
     .landing-hero {
-      padding: 1rem 1.05rem;
+      padding: 1rem 0 1.15rem;
     }
   }
 
-  .privacy-strip {
-    margin: 0.25rem 0 0.75rem;
-  }
-
-  .privacy-strip-inner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 0.75rem;
-    max-width: 1400px;
-    margin: 0 auto;
-    min-height: 40px;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--text) 3%, var(--panel));
-  }
-
-  .privacy-strip-links {
-    grid-column: 2;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.4;
-  }
-
-  .privacy-strip-link {
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: none;
-    border-radius: 6px;
-  }
-
-  .privacy-strip-link:hover {
-    text-decoration: underline;
-  }
-
-  .privacy-strip-sep {
-    color: var(--text-muted);
-  }
-
-  .privacy-strip-btn {
-    grid-column: 3;
-    justify-self: end;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.1rem;
-    border: none;
-    background: none;
-    border-radius: 6px;
-    color: var(--text-soft);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .privacy-strip-btn:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  .privacy-strip-link:focus-visible,
-  .privacy-strip-btn:focus-visible,
+  .hero-sound-btn:focus-visible,
+  .hero-legal-link:focus-visible,
   .tool-card:focus-visible,
   .toc a:focus-visible {
     outline: 2px solid var(--accent);
@@ -757,12 +691,11 @@ const faqs = [
     align-items: center;
     justify-content: center;
     gap: 0.5rem 1.5rem;
-    margin: 1.5rem 0;
-    padding: 0.7rem 1rem;
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    background: var(--bg-soft);
-    font-size: 0.78rem;
+    margin: 1.75rem 0 2.5rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--panel-border);
+    border-bottom: 1px solid var(--panel-border);
+    font-size: 0.8rem;
     color: var(--text-soft);
   }
 
@@ -781,16 +714,20 @@ const faqs = [
     display: block;
   }
 
-  .ad-leaderboard {
+  .ad-box:not(:has(.ad-container)) {
+    display: none;
+  }
+
+  .ad-leaderboard:has(.ad-container) {
     min-height: 100px;
   }
 
-  .ad-inline {
+  .ad-inline:has(.ad-container) {
     min-height: 250px;
   }
 
   @media (min-width: 769px) {
-    .ad-leaderboard {
+    .ad-leaderboard:has(.ad-container) {
       min-height: 90px;
     }
   }
@@ -798,78 +735,26 @@ const faqs = [
   .toc {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1rem;
-    margin-bottom: 1.25rem;
-    font-size: 0.82rem;
+    gap: 0.45rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
   }
 
   .toc a {
-    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg-soft);
+    color: var(--text-soft);
     text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
   }
 
   .toc a:hover {
-    text-decoration: underline;
-  }
-
-  .inline-footer {
-    margin: 1.5rem 0 1rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--panel-border);
-  }
-
-  .inline-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-size: 0.82rem;
-  }
-
-  .inline-footer-links a {
-    color: var(--text-soft);
-    font-weight: 500;
-    text-decoration: none;
-    transition: color 0.15s ease;
-  }
-
-  .inline-footer-links a:hover {
+    border-color: var(--accent);
     color: var(--accent);
-  }
-
-  .inline-footer-links a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-
-  .inline-footer-sep {
-    color: var(--text-muted);
-  }
-
-  .inline-footer-copy {
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-  }
-
-  @media (max-width: 640px) {
-    .privacy-strip-inner {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      gap: 0.3rem;
-      padding: 0.5rem 0.9rem;
-    }
-
-    .privacy-strip-links,
-    .privacy-strip-btn {
-      grid-column: 1;
-    }
-
-    .privacy-strip-btn {
-      justify-self: center;
-    }
   }
 
   .section-header {
@@ -906,19 +791,40 @@ const faqs = [
   }
 
   .tool-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 1.5rem;
-    border-radius: 14px;
-    background: var(--panel);
+    border-radius: 16px;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 46%),
+      var(--panel);
     border: 1px solid var(--panel-border);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+    transition:
+      border-color 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .tool-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    opacity: 0;
+    transition: opacity 0.18s ease;
   }
 
   .tool-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    box-shadow: var(--shadow);
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--panel-border));
+    box-shadow: 0 16px 34px -20px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .tool-card:hover::after {
+    opacity: 1;
   }
 
   .tool-top {
@@ -929,16 +835,24 @@ const faqs = [
   }
 
   .tool-icon {
-    font-size: 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   .tool-badge {
     font-size: 0.68rem;
     font-weight: 600;
-    padding: 0.2rem 0.5rem;
+    padding: 0.25rem 0.6rem;
     border-radius: 999px;
-    background: var(--bg-soft);
-    border: 1px solid var(--panel-border);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--panel-border));
     color: var(--accent);
   }
 
@@ -967,8 +881,34 @@ const faqs = [
     color: var(--accent);
   }
 
+  .tool-cta :global(.tool-cta-arrow) {
+    transition: transform 0.18s ease;
+  }
+
+  .tool-card:hover .tool-cta :global(.tool-cta-arrow) {
+    transform: translateX(3px);
+  }
+
+  .faq-plus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    transition: transform 0.18s ease, color 0.18s ease;
+  }
+
+  .faq-item[open] .faq-plus {
+    transform: rotate(45deg);
+    color: var(--accent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .tool-card {
+    .tool-card,
+    .tool-card::after,
+    .tool-cta :global(.tool-cta-arrow),
+    .faq-plus {
       transition: none;
     }
 

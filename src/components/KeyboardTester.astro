@@ -48,18 +48,19 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 
   <div class="keyboard-stage">
     <div class="keyboard-column">
-      <div class="keyboard-chassis-wrap">
+      <div class="keyboard-chassis-wrap" id="keyboard-chassis">
         <div class="keyboard-bezel-bar" aria-hidden="true">
           <div class="bezel-brand">
             <span class="bezel-badge" id="bezel-badge">RKT-104</span>
-            <span class="bezel-sub">Full-Matrix Key Diagnostics</span>
-          </div>
-          <div class="bezel-leds">
-            <span class="bezel-led"><span class="led-dot led-active"></span>PWR</span>
-            <span class="bezel-led"><span id="led-active" class="led-dot"></span>ACT</span>
           </div>
         </div>
         <div class="keyboard-surface" id="keyboard-surface" aria-label="Keyboard visualizer; scroll horizontally to view all keys" aria-live="polite" tabindex="0"></div>
+        <div class="keyboard-focus-hint" id="keyboard-focus-hint" role="status">
+          <span class="focus-hint-icon" aria-hidden="true">⌨</span>
+          <span class="focus-hint-msg" data-focus-hint="initial">Click the keyboard, then press any key to begin.</span>
+          <span class="focus-hint-msg" data-focus-hint="ready" hidden>Ready — press any key to test it.</span>
+          <span class="focus-hint-msg" data-focus-hint="resume" hidden>Click the keyboard to keep testing.</span>
+        </div>
       </div>
     </div>
 
@@ -118,10 +119,6 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
           <span class="shortcut-label">Test any key</span>
           <span class="shortcut-val">Press or Click</span>
         </div>
-        <div class="shortcut-item">
-          <span class="shortcut-label">Rollover matrix</span>
-          <span class="shortcut-val">Full NKRO chord</span>
-        </div>
       </div>
     </div>
   </div>
@@ -148,6 +145,23 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 <script>
   import { soundEngine } from '../scripts/sound-engine';
   import { keyboardLayouts, keyWidths, layoutKeyCount } from '../scripts/keyboard-layouts';
+
+  function escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (char) => {
+      switch (char) {
+        case '&':
+          return '&amp;';
+        case '<':
+          return '&lt;';
+        case '>':
+          return '&gt;';
+        case '"':
+          return '&quot;';
+        default:
+          return '&#39;';
+      }
+    });
+  }
 
   // Dedicated Numpad Code Mapping - Separate from regular number row keys
   const numpadCodeMap: Record<string, { id: string; label: string }> = {
@@ -195,26 +209,41 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     AltLeft: 0, AltRight: 1, MetaLeft: 0, MetaRight: 1,
   };
 
+  function getEventCode(event: KeyboardEvent): string {
+    if (
+      event.code === 'PrintScreen' ||
+      event.code === 'Print' ||
+      event.key === 'PrintScreen' ||
+      event.key === 'Print' ||
+      event.keyCode === 44
+    ) {
+      return 'PrintScreen';
+    }
+    return event.code;
+  }
+
   function getEventKey(event: KeyboardEvent): { id: string; label: string; isNumpad: boolean } {
+    const eventCode = getEventCode(event);
+
     // 1. Check if it's a dedicated Numpad key
-    if (numpadCodeMap[event.code]) {
+    if (numpadCodeMap[eventCode]) {
       return {
-        ...numpadCodeMap[event.code],
+        ...numpadCodeMap[eventCode],
         isNumpad: true,
       };
     }
 
-    if (event.location === 3 || event.code.startsWith('Numpad')) {
+    if (event.location === 3 || eventCode.startsWith('Numpad')) {
       return {
-        id: event.code,
+        id: eventCode,
         label: `Num ${event.key}`,
         isNumpad: true,
       };
     }
 
     // 2. Main keyboard key
-    const label = mainCodeMap[event.code] || (event.key.length === 1 ? event.key.toUpperCase() : event.key || event.code || 'Key');
-    const sideIndex = sideIndexMap[event.code];
+    const label = mainCodeMap[eventCode] || (event.key.length === 1 ? event.key.toUpperCase() : event.key || eventCode || 'Key');
+    const sideIndex = sideIndexMap[eventCode];
     return {
       id: `${label}:${sideIndex === undefined ? 0 : sideIndex}`,
       label,
@@ -247,9 +276,15 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     keyReleaseTimes: new Map<string, number>(),
   };
   const pressedCodes = new Set<string>();
+  const orphanKeyUpsToIgnore = new Set<string>();
   let suppressedAltGraphCtrl = false;
 
   const surface = document.getElementById('keyboard-surface') as HTMLElement;
+  const chassis = document.getElementById('keyboard-chassis');
+  const focusHint = document.getElementById('keyboard-focus-hint');
+  const focusHintMessages = focusHint
+    ? Array.from(focusHint.querySelectorAll<HTMLElement>('[data-focus-hint]'))
+    : [];
   const layoutSelect = document.getElementById('layout-select') as HTMLSelectElement;
   const totalPresses = document.getElementById('total-presses') as HTMLElement;
   const issueCount = document.getElementById('issue-count') as HTMLElement;
@@ -259,7 +294,6 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   const heldKeys = document.getElementById('held-keys') as HTMLElement;
   const lastKey = document.getElementById('last-key') as HTMLElement;
   const reportStatus = document.getElementById('report-status') as HTMLElement;
-  const ledActive = document.getElementById('led-active') as HTMLElement | null;
   const recentKeysList = document.getElementById('recent-keys-list') as HTMLElement | null;
   const recentCount = document.getElementById('recent-count') as HTMLElement | null;
   const coveragePercentEl = document.getElementById('coverage-percent') as HTMLElement | null;
@@ -324,22 +358,46 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     if (surface) surface.classList.toggle('shift-active', active);
   }
 
+  function setFocusHintState(mode: 'hidden' | 'initial' | 'ready' | 'resume') {
+    if (!focusHint) return;
+    focusHint.hidden = mode === 'hidden';
+    focusHintMessages.forEach((el) => {
+      el.hidden = el.dataset.focusHint !== mode;
+    });
+  }
+
+  function updateFocusHint() {
+    if (!focusHint) return;
+    const active = document.activeElement;
+    const blockedByControl = active instanceof Element && active.matches('input, select, textarea');
+    if (!state.paused && state.keysPressed === 0) {
+      setFocusHintState(active === surface ? 'ready' : 'initial');
+    } else if (!state.paused && blockedByControl) {
+      setFocusHintState('resume');
+    } else {
+      setFocusHintState('hidden');
+    }
+  }
+
   function renderRecentKeys() {
     if (recentCount) {
       recentCount.textContent = `${state.keysPressed} ${state.keysPressed === 1 ? 'event' : 'events'}`;
     }
     if (!recentKeysList) return;
     if (!state.recentKeys.length) {
-      recentKeysList.innerHTML = '<span class="recent-empty">Press any key to inspect recent inputs</span>';
+      const empty = document.createElement('span');
+      empty.className = 'recent-empty';
+      empty.textContent = 'Press any key to inspect recent inputs';
+      recentKeysList.replaceChildren(empty);
       return;
     }
-    recentKeysList.innerHTML = state.recentKeys
-      .map((entry, idx) => {
-        const badgeClass = entry.isChatter ? 'recent-pill is-chatter' : idx === 0 ? 'recent-pill is-latest' : 'recent-pill';
-        const safeLabel = entry.label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return `<span class="${badgeClass}">${safeLabel}</span>`;
-      })
-      .join('');
+    const pills = state.recentKeys.map((entry, idx) => {
+      const pill = document.createElement('span');
+      pill.className = entry.isChatter ? 'recent-pill is-chatter' : idx === 0 ? 'recent-pill is-latest' : 'recent-pill';
+      pill.textContent = entry.label;
+      return pill;
+    });
+    recentKeysList.replaceChildren(...pills);
   }
 
   function recordRecentKey(label: string, isChatter: boolean = false) {
@@ -376,7 +434,11 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 
         const label = labelMap[key] || key;
         const shiftedLabel = shiftedSymbols[label] || '';
-        return `<div class="keycap ${widthClass} ${modClass} ${accentClass} ${homingClass} ${roleClass}" data-key="${key}" data-key-id="${keyId}" data-label="${label}" aria-label="${label}" role="img"><span class="base">${label}</span><span class="shifted">${shiftedLabel}</span></div>`;
+        const safeKey = escapeHtml(key);
+        const safeKeyId = escapeHtml(keyId);
+        const safeLabel = escapeHtml(label);
+        const safeShiftedLabel = escapeHtml(shiftedLabel);
+        return `<div class="keycap ${widthClass} ${modClass} ${accentClass} ${homingClass} ${roleClass}" data-key="${safeKey}" data-key-id="${safeKeyId}" data-label="${safeLabel}" aria-label="${safeLabel}" role="img"><span class="base">${safeLabel}</span><span class="shifted">${safeShiftedLabel}</span></div>`;
       }).join('');
       return `<div class="keyboard-row ${rowIndex === 0 ? 'function-row' : ''}">${rowHtml}</div>`;
     }).join('')}</div>`;
@@ -454,9 +516,6 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
         ? `${Math.round(state.latencySamples.reduce((sum, sample) => sum + sample, 0) / state.latencySamples.length)} ms`
         : '—';
     }
-    if (ledActive) {
-      ledActive.classList.toggle('led-active-on', state.active.size > 0);
-    }
     const rows = keyboardLayouts[state.layout] || keyboardLayouts.ansi;
     const seen: Record<string, number> = {};
     const ordered: Array<{ id: string; label: string }> = [];
@@ -491,9 +550,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   function handleKeyDown(event: KeyboardEvent) {
     if (state.paused || !isTestingTarget(event)) return;
 
-    if (!['F5', 'F12'].includes(event.key)) {
-      event.preventDefault?.();
-    }
+    event.preventDefault?.();
 
     // Windows/browsers report AltGr (Right Alt) as a synthetic ControlLeft press first.
     // Ignore that phantom Ctrl so Right Alt doesn't light up Left Ctrl.
@@ -507,7 +564,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 
     if (event.key === 'Shift') setShiftActive(true);
 
-    if (event.repeat || pressedCodes.has(event.code)) return;
+    if (event.repeat || pressedCodes.has(getEventCode(event))) return;
 
     // Reset shortcut: Esc + Shift
     if (event.key === 'Escape' && event.shiftKey) {
@@ -516,11 +573,13 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     }
 
     const { id, label: displayKey, isNumpad } = getEventKey(event);
-    pressedCodes.add(event.code);
+    const eventCode = getEventCode(event);
+    pressedCodes.add(eventCode);
+    orphanKeyUpsToIgnore.delete(eventCode);
     const now = performance.now();
 
-    const lastReleaseTime = state.keyReleaseTimes.get(event.code);
-    state.keyReleaseTimes.delete(event.code);
+    const lastReleaseTime = state.keyReleaseTimes.get(eventCode);
+    state.keyReleaseTimes.delete(eventCode);
     const interval = lastReleaseTime === undefined ? Number.POSITIVE_INFINITY : now - lastReleaseTime;
     const isChatterEvent = lastReleaseTime !== undefined && interval >= 0 && interval < 25;
     if (isChatterEvent) {
@@ -544,7 +603,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     state.maxSimultaneous = Math.max(state.maxSimultaneous, pressedCodes.size);
     if (lastKey) lastKey.textContent = displayKey;
 
-    soundEngine.playKeySound(displayKey);
+    soundEngine.playKeySound(eventCode);
     recordRecentKey(displayKey, isChatterEvent);
 
     if (isNumpad) {
@@ -553,6 +612,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
       renderKeyboard();
     }
     updateSummary();
+    updateFocusHint();
   }
 
   function handleKeyUp(event: KeyboardEvent) {
@@ -561,11 +621,33 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
       event.preventDefault?.();
       return;
     }
-    const wasPressed = pressedCodes.delete(event.code);
+    const eventCode = getEventCode(event);
+    const wasPressed = pressedCodes.delete(eventCode);
+    if (!wasPressed && orphanKeyUpsToIgnore.has(eventCode)) {
+      orphanKeyUpsToIgnore.delete(eventCode);
+      return;
+    }
     if (!wasPressed && !isTestingTarget(event)) return;
     event.preventDefault?.();
-    if (wasPressed) state.keyReleaseTimes.set(event.code, performance.now());
-    const { id, isNumpad } = getEventKey(event);
+    if (wasPressed) state.keyReleaseTimes.set(eventCode, performance.now());
+    const { id, label: displayKey, isNumpad } = getEventKey(event);
+
+    // Some OS/browser combos swallow PrintScreen keydown (e.g. Snipping Tool)
+    // but still deliver keyup. Register that as a physical tap.
+    if (!wasPressed && eventCode === 'PrintScreen' && !state.paused) {
+      state.keysPressed += 1;
+      state.tested.add(id);
+      state.active.delete(id);
+      if (lastKey) lastKey.textContent = displayKey;
+      soundEngine.playKeySound(eventCode);
+      recordRecentKey(displayKey, false);
+      if (isNumpad) renderNumpadKeys();
+      else renderKeyboard();
+      updateSummary();
+      updateFocusHint();
+      return;
+    }
+
     state.active.delete(id);
     if (event.key === 'Shift') setShiftActive(false);
     if (isNumpad) {
@@ -578,6 +660,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
 
   function clearPressedKeys() {
     if (!pressedCodes.size && !state.active.size) return;
+    pressedCodes.forEach((code) => orphanKeyUpsToIgnore.add(code));
     pressedCodes.clear();
     suppressedAltGraphCtrl = false;
     state.active.clear();
@@ -590,6 +673,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   function resetTest() {
     state.keysPressed = 0;
     pressedCodes.clear();
+    orphanKeyUpsToIgnore.clear();
     suppressedAltGraphCtrl = false;
     state.active.clear();
     state.tested.clear();
@@ -608,11 +692,20 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     renderKeyboard();
     renderNumpadKeys();
     updateSummary();
+    updateFocusHint();
   }
 
   window.addEventListener('keydown', handleKeyDown, { capture: true });
   window.addEventListener('keyup', handleKeyUp, { capture: true });
   window.addEventListener('blur', clearPressedKeys);
+  document.addEventListener('focusin', updateFocusHint);
+  document.addEventListener('focusout', () => setTimeout(updateFocusHint, 0));
+  chassis?.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('button, a, input, select, textarea')) return;
+    surface?.focus({ preventScroll: true });
+    updateFocusHint();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearPressedKeys();
   });
@@ -621,6 +714,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     state.layout = (event.target as HTMLSelectElement).value;
     renderKeyboard();
     updateSummary();
+    updateFocusHint();
   });
 
   document.getElementById('reset-keyboard')?.addEventListener('click', resetTest);
@@ -633,6 +727,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
       btn.textContent = state.paused ? 'Resume' : 'Pause';
       btn.setAttribute('aria-pressed', String(state.paused));
     }
+    updateFocusHint();
   });
 
   // Diagnostics Export
@@ -692,6 +787,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   renderRecentKeys();
   renderKeyboard();
   updateSummary();
+  updateFocusHint();
 </script>
 
 <style>

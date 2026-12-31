@@ -13,18 +13,28 @@ import Icon from '../components/Icon.astro';
     eyebrow="About the project"
     title="About Real Keyboard Tester"
     introduction="A practical set of browser-based tools for seeing how a keyboard responds—whether you're checking a new board, troubleshooting an issue, or simply curious about your setup."
+    sections={[
+      { id: 'toolkit', label: 'The toolkit' },
+      { id: 'tools', label: 'Explore the tools' },
+      { id: 'limits', label: 'A note on results' },
+      { id: 'sound-credits', label: 'Sound credits' },
+    ]}
   >
-    <section class="about-overview">
-      <div class="section-kicker">The toolkit</div>
-      <h2>Useful signals, right in your browser</h2>
+    <section id="toolkit" tabindex="-1">
+      <h2 aria-label="Section 1: Useful signals, right in your browser">
+        <span class="section-number" aria-hidden="true">01</span>
+        <span>Useful signals, right in your browser</span>
+      </h2>
       <p>
         Real Keyboard Tester brings together focused checks for key registration, input timing, repeated inputs associated with switch chatter, and simultaneous key rollover. A sound lab also lets you preview synthesized switch sounds. No separate app is needed to try the browser tools.
       </p>
     </section>
 
-    <section class="about-toolkit">
-      <div class="section-kicker">Explore the tools</div>
-      <h2>Four ways to inspect a keyboard</h2>
+    <section id="tools" tabindex="-1">
+      <h2 aria-label="Section 2: Four ways to inspect a keyboard">
+        <span class="section-number" aria-hidden="true">02</span>
+        <span>Four ways to inspect a keyboard</span>
+      </h2>
       <div class="feature-grid">
         <a class="feature-item" href="/">
           <span class="feature-icon"><Icon name="keyboard" size={21} /></span>
@@ -61,32 +71,40 @@ import Icon from '../components/Icon.astro';
       </div>
     </section>
 
-    <section class="about-limits">
-      <div class="section-kicker">A note on results</div>
-      <h2>Browser observations, not a hardware verdict</h2>
+    <section id="limits" tabindex="-1">
+      <h2 aria-label="Section 3: Browser observations, not a hardware verdict">
+        <span class="section-number" aria-hidden="true">03</span>
+        <span>Browser observations, not a hardware verdict</span>
+      </h2>
       <p>
         These tools show what a browser receives and when it receives it. Results depend on the browser, device, operating system, and keyboard setup, so they can help with basic troubleshooting but are not a complete inspection or diagnosis of the hardware.
       </p>
+    </section>
+
+    <section id="sound-credits" tabindex="-1">
+      <h2 aria-label="Section 4: Sound credits">
+        <span class="section-number" aria-hidden="true">04</span>
+        <span>Sound credits</span>
+      </h2>
+      <p>
+        <a href="https://mechvibes.com" target="_blank" rel="noopener noreferrer">Keyboard sounds from Mechvibes (https://mechvibes.com)</a>
+      </p>
+      <div class="legal-note">
+        <p>
+          <strong><span>&copy; Hai Nguyen &mdash; licensed under</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><span>.</span></strong>
+        </p>
+        <p>Key samples are trimmed and sliced for browser playback.</p>
+      </div>
     </section>
   </LegalPage>
 </Layout>
 
 <style>
-  .section-kicker {
-    margin-bottom: 0.6rem;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
-
   .feature-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    margin-top: 1.15rem;
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
 
   .feature-item {
@@ -97,9 +115,9 @@ import Icon from '../components/Icon.astro';
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--info-border, var(--panel-border));
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--info-bg, var(--bg-soft));
-    color: inherit;
+    color: var(--info-text, var(--text));
     text-decoration: none !important;
     transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
   }
@@ -107,8 +125,8 @@ import Icon from '../components/Icon.astro';
   .feature-item:hover,
   .feature-item:focus-visible {
     transform: translateY(-2px);
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--info-bg, var(--bg-soft)) 80%, var(--accent) 8%);
+    border-color: var(--info-accent, var(--accent));
+    background: color-mix(in srgb, var(--info-bg, var(--bg-soft)) 80%, var(--info-accent, var(--accent)) 8%);
   }
 
   .feature-icon {
@@ -116,10 +134,10 @@ import Icon from '../components/Icon.astro';
     width: 2.35rem;
     height: 2.35rem;
     place-items: center;
-    border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--info-border, var(--panel-border)));
+    border: 1px solid color-mix(in srgb, var(--info-accent, var(--accent)) 27%, var(--info-border, var(--panel-border)));
     border-radius: 7px;
-    background: color-mix(in srgb, var(--accent) 9%, var(--info-bg, var(--bg-soft)));
-    color: var(--accent);
+    background: color-mix(in srgb, var(--info-accent, var(--accent)) 9%, var(--info-bg, var(--bg-soft)));
+    color: var(--info-accent, var(--accent));
   }
 
   .feature-copy {
@@ -148,5 +166,16 @@ import Icon from '../components/Icon.astro';
     .feature-grid {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+</style>
+
+<style>
+  :global(main > *),
+  :global(main > *::before),
+  :global(main > *::after) {
+    background: transparent !important;
+    background-image: none !important;
+    border-inline: none !important;
+    box-shadow: none !important;
   }
 </style>

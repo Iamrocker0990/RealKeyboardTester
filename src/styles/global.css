@@ -247,15 +247,32 @@ html {
   overflow-x: clip;
 }
 
+[id] {
+  scroll-margin-top: 96px;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(circle at top, color-mix(in srgb, var(--accent) 8%, transparent), transparent 35%),
+    radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 42%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent-secondary) 5%, transparent), transparent 38%),
     var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 * {
@@ -887,12 +904,65 @@ h3 {
 }
 
 .keyboard-chassis-wrap {
+  position: relative;
   border: 1px solid var(--surface-border);
   border-radius: 18px;
   background: var(--chassis-bg);
   padding: 0.75rem;
   box-shadow: 0 14px 32px -14px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   min-width: 0;
+}
+
+.keyboard-focus-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.35rem;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.55rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--panel-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55), 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  animation: keyboard-hint-pulse 2.4s ease-in-out infinite;
+}
+
+.keyboard-focus-hint[hidden],
+.keyboard-focus-hint [hidden] {
+  display: none;
+}
+
+.keyboard-focus-hint .focus-hint-icon {
+  color: var(--accent);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@keyframes keyboard-hint-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55), 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  50% {
+    box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55), 0 0 0 7px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keyboard-focus-hint {
+    animation: none;
+  }
 }
 
 .keyboard-bezel-bar {
@@ -925,41 +995,6 @@ h3 {
   font-size: 0.78rem;
   color: var(--text-soft);
   font-weight: 500;
-}
-
-.bezel-leds {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.bezel-led {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-soft);
-}
-
-.led-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--panel-border);
-  transition: all 0.15s ease;
-}
-
-.led-dot.led-active {
-  background: #10b981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
-}
-
-.led-dot.led-active-on {
-  background: var(--accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 90%, transparent);
 }
 
 .keyboard-scaler {
@@ -1884,8 +1919,20 @@ h3 {
 .faq-item {
   border: 1px solid var(--panel-border);
   background: var(--card-bg);
-  border-radius: 6px;
+  border-radius: 12px;
   overflow: hidden;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.faq-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--panel-border));
+}
+
+.faq-item[open] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--panel-border));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 70%),
+    var(--card-bg);
 }
 
 .faq-item summary {
@@ -1896,7 +1943,23 @@ h3 {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.1rem;
-  font-weight: 500;
+  font-weight: 600;
+  transition: color 0.18s ease;
+}
+
+.faq-item summary:hover {
+  color: var(--accent);
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item,
+  .faq-item summary {
+    transition: none;
+  }
 }
 
 .faq-item p {

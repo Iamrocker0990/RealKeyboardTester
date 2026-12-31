@@ -581,14 +581,29 @@
         });
 
         // Save preference
-        localStorage.setItem('preferred-animation', animationType);
+        try {
+          localStorage.setItem('preferred-animation', animationType);
+        } catch {
+          // Storage may be unavailable; the animation still switches for this view.
+        }
       });
     });
 
-    // Restore saved animation preference
-    const savedAnimation = localStorage.getItem('preferred-animation') || 'wave';
-    const savedToggle = document.querySelector(
-      `.animation-toggle[data-animation="${savedAnimation}"]`
+    // Restore saved animation preference (validate against the known toggle values).
+    const allowedAnimations = new Set(
+      Array.from(toggles, (toggle) => toggle.getAttribute('data-animation')).filter(
+        (value): value is string => Boolean(value)
+      )
+    );
+    let savedAnimation = 'wave';
+    try {
+      const stored = localStorage.getItem('preferred-animation');
+      if (stored && allowedAnimations.has(stored)) savedAnimation = stored;
+    } catch {
+      // Ignore storage access errors.
+    }
+    const savedToggle = Array.from(toggles).find(
+      (toggle) => toggle.getAttribute('data-animation') === savedAnimation
     );
     if (savedToggle) {
       savedToggle.click();

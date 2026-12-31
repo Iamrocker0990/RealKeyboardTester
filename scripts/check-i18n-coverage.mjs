@@ -18,6 +18,11 @@ const entityMap = {
   mdash: '—',
   ndash: '–',
   middot: '·',
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  hellip: '…',
 };
 const runtimeStrings = [
   'Muted',

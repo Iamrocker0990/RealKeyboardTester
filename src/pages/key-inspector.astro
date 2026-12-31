@@ -149,7 +149,7 @@ import AdSlot from '../components/AdSlot.astro';
     if (!['F5', 'F12'].includes(e.key)) e.preventDefault?.();
 
     if (type === 'keydown') {
-      soundEngine.playKeySound(e.key);
+      soundEngine.playKeySound(e.code);
     }
 
     const keyWhich = e.which || e.keyCode;
@@ -194,12 +194,18 @@ import AdSlot from '../components/AdSlot.astro';
     if (stream) {
       const item = document.createElement('div');
       item.className = 'flex justify-between items-center py-1 px-2 rounded bg-[var(--bg-soft)] border border-[var(--panel-border)]';
-      item.innerHTML = `
-        <span class="${type === 'keydown' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'} font-semibold">${type}</span>
-        <span>${e.code}</span>
-        <span class="text-[var(--text-muted)]">${e.key}</span>
-        <span class="text-[var(--text-muted)]">${Math.round(e.timeStamp)}ms</span>
-      `;
+      const cells: Array<[string, string]> = [
+        [type, `${type === 'keydown' ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'} font-semibold`],
+        [e.code, ''],
+        [e.key, 'text-[var(--text-muted)]'],
+        [`${Math.round(e.timeStamp)}ms`, 'text-[var(--text-muted)]'],
+      ];
+      for (const [text, className] of cells) {
+        const cell = document.createElement('span');
+        if (className) cell.className = className;
+        cell.textContent = text;
+        item.appendChild(cell);
+      }
       stream.prepend(item);
       if (stream.children.length > 25) {
         stream.removeChild(stream.lastChild!);
@@ -211,7 +217,11 @@ import AdSlot from '../components/AdSlot.astro';
   window.addEventListener('keyup', (e) => handleEvent(e, 'keyup'), { capture: true });
 
   clearBtn?.addEventListener('click', () => {
-    if (stream) stream.innerHTML = '<div class="text-[var(--text-muted)] italic p-2">Stream cleared. Press keys to inspect...</div>';
+    if (!stream) return;
+    const empty = document.createElement('div');
+    empty.className = 'text-[var(--text-muted)] italic p-2';
+    empty.textContent = 'Stream cleared. Press keys to inspect...';
+    stream.replaceChildren(empty);
   });
 
   copyBtn?.addEventListener('click', async () => {
