@@ -23,7 +23,7 @@ Requires Node `>=22.12.0` (see `.node-version`).
 - `src/scripts/` — keyboard layouts, sound engine and Cherry MX timing tables, i18n, icons, theme
 - `src/styles/global.css` — Tailwind 4 entry and shared styles
 - `public/` — static assets (`_headers` CSP/security headers, favicons, sound files, `theme-init.js`)
-- `sounds/` — source Mechvibes switch packs used to generate `public/sounds/*.ogg` and timing tables
+- `sounds/` — Mechvibes switch pack configs (source metadata for the timing tables; runtime audio lives in `public/sounds/`)
 - `scripts/check-i18n-coverage.mjs` — runtime translation coverage audit (run after `npm run build`)
 
 ## Deployment
