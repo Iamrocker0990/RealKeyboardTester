@@ -3,7 +3,7 @@
   "name": "realkeyboardtest",
   "compatibility_date": "2026-12-31",
   "workers_dev": false,
-  "preview_urls": true,
+  "preview_urls": false,
   // Custom domains attached to the Worker (DNS + certs managed by Cloudflare).
   "routes": [
     { "pattern": "realkeyboardtest.com", "custom_domain": true },
