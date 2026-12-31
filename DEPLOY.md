@@ -4,33 +4,47 @@ Static Astro site. There is no backend, no database, and no server runtime.
 
 ## Hosting target
 
-Cloudflare Pages, connected to `github.com/Iamrocker0990/RealKeyboardTester`.
+Cloudflare Workers (Workers Static Assets), source at `github.com/Iamrocker0990/RealKeyboardTester`.
 
 > The GitHub repository holds the site **at its root** (`src/`, `public/`, `astro.config.mjs`).
 > The local `blue-belt/` folder is that repository's checkout. Do not set a subdirectory.
 
+Worker config lives in `wrangler.jsonc`:
+
 | Setting | Value |
 | --- | --- |
-| Production branch | `master` |
-| Framework preset | Astro |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory | *(leave empty)* |
+| Worker name | `realkeyboardtest` |
+| Asset directory | `./dist` |
+| HTML handling | `auto-trailing-slash` |
+| 404 handling | `404-page` (serves `dist/404.html` with status 404) |
 | Node version | from `.node-version` (`22.12.0`) |
 
-Every push to `master` triggers a production deploy. There is no CI and no test suite;
-`npm run build` is the only verification step, so run it locally before pushing.
+`public/_headers` is copied to `dist/_headers` and applied by Workers Static Assets
+(security headers, CSP, and immutable caching on `/_astro/*`). CSP allows the GTM/GA
+script, image, connection, and frame origins.
 
-## First deploy
+## Deploy
 
-1. Push the site repo: `cd blue-belt && git push origin master`.
-2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git.
-3. Select the repository and branch `master`, apply the settings above, save and deploy.
-4. Confirm `https://<project>.pages.dev/` renders the keyboard tester.
-5. Add the custom domain `realkeyboardtest.com` and `www.realkeyboardtest.com`.
-6. Create the DNS records Cloudflare asks for. If the registrar is not Cloudflare,
-   move the nameservers to Cloudflare first.
-7. Set the `www` → apex redirect (Cloudflare Redirect Rules) once both resolve.
+```sh
+npm install
+npx wrangler login      # one-time; or set CLOUDFLARE_API_TOKEN
+npm run deploy          # runs `astro build` then `wrangler deploy`
+```
+
+`npm run deploy` uploads `dist/` to the `realkeyboardtest` Worker and prints the
+`https://realkeyboardtest.<account>.workers.dev/` URL. Wrangler creates the Worker on
+first deploy if it does not exist.
+
+For CI, provide `CLOUDFLARE_API_TOKEN` (Workers Scripts:Edit) and `CLOUDFLARE_ACCOUNT_ID`
+as environment variables and run `npm run deploy`.
+
+## Custom domain
+
+1. Deploy once and confirm the `workers.dev` URL works.
+2. Cloudflare dashboard → Workers & Pages → `realkeyboardtest` → Settings → Domains & Routes.
+3. Add custom domains `realkeyboardtest.com` and `www.realkeyboardtest.com`.
+4. If the registrar is not Cloudflare, move the nameservers to Cloudflare first.
+5. Set the `www` → apex redirect (Cloudflare Redirect Rules) once both resolve.
 
 ## Post-deploy checklist
 
@@ -40,13 +54,14 @@ Every push to `master` triggers a production deploy. There is no CI and no test 
 - `/sitemap.xml` — lists 10 URLs, all absolute `https://realkeyboardtest.com/...`.
 - `/robots.txt` — allows crawling and points at the sitemap.
 - Response headers include `X-Content-Type-Options` and immutable caching on `/_astro/*`.
+- Google Tag Manager `GTM-NQZF22BC` loads (`/gtm-init.js` + `gtm.js`) with no CSP violations.
 - Add the domain to Google Search Console and Bing Webmaster Tools, then submit `/sitemap.xml`.
 - Check the site on a phone: the tester shows the "physical keyboard" notice.
 
 ## Rollback
 
-Cloudflare Pages keeps every deployment. Use **Deployments → … → Rollback** to return to a
-previous build. No database or migration steps are involved.
+Cloudflare dashboard → Workers & Pages → `realkeyboardtest` → Deployments → … → Rollback.
+No database or migration steps are involved.
 
 ## Two-repo warning
 

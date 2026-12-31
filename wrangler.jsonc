@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "realkeyboardtest",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "preview_urls": true,
+  // Custom domains attached to the Worker (DNS + certs managed by Cloudflare).
+  "routes": [
+    { "pattern": "realkeyboardtest.com", "custom_domain": true },
+    { "pattern": "www.realkeyboardtest.com", "custom_domain": true }
+  ],
+  // Static Astro output is uploaded as Workers Static Assets.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
