@@ -280,7 +280,6 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   let suppressedAltGraphCtrl = false;
 
   const surface = document.getElementById('keyboard-surface') as HTMLElement;
-  const chassis = document.getElementById('keyboard-chassis');
   const focusHint = document.getElementById('keyboard-focus-hint');
   const focusHintMessages = focusHint
     ? Array.from(focusHint.querySelectorAll<HTMLElement>('[data-focus-hint]'))
@@ -366,16 +365,19 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
     });
   }
 
+  function isKeyboardFocused() {
+    return document.activeElement === surface;
+  }
+
   function updateFocusHint() {
     if (!focusHint) return;
-    const active = document.activeElement;
-    const blockedByControl = active instanceof Element && active.matches('input, select, textarea');
-    if (!state.paused && state.keysPressed === 0) {
-      setFocusHintState(active === surface ? 'ready' : 'initial');
-    } else if (!state.paused && blockedByControl) {
-      setFocusHintState('resume');
-    } else {
+    const focused = isKeyboardFocused();
+    if (state.paused) {
       setFocusHintState('hidden');
+    } else if (focused) {
+      setFocusHintState(state.keysPressed === 0 ? 'ready' : 'hidden');
+    } else {
+      setFocusHintState(state.keysPressed === 0 ? 'initial' : 'resume');
     }
   }
 
@@ -548,7 +550,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (state.paused || !isTestingTarget(event)) return;
+    if (state.paused || !isKeyboardFocused() || !isTestingTarget(event)) return;
 
     event.preventDefault?.();
 
@@ -616,6 +618,7 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   }
 
   function handleKeyUp(event: KeyboardEvent) {
+    if (!isKeyboardFocused()) return;
     if (event.code === 'ControlLeft' && suppressedAltGraphCtrl) {
       suppressedAltGraphCtrl = false;
       event.preventDefault?.();
@@ -698,14 +701,26 @@ import { layoutOptions, keyboardLayouts, keyWidths } from '../scripts/keyboard-l
   window.addEventListener('keydown', handleKeyDown, { capture: true });
   window.addEventListener('keyup', handleKeyUp, { capture: true });
   window.addEventListener('blur', clearPressedKeys);
-  document.addEventListener('focusin', updateFocusHint);
-  document.addEventListener('focusout', () => setTimeout(updateFocusHint, 0));
-  chassis?.addEventListener('pointerdown', (event) => {
-    const target = event.target;
-    if (target instanceof Element && target.closest('button, a, input, select, textarea')) return;
-    surface?.focus({ preventScroll: true });
+  surface?.addEventListener('blur', () => {
+    clearPressedKeys();
     updateFocusHint();
   });
+  document.addEventListener('focusin', updateFocusHint);
+  document.addEventListener('focusout', () => setTimeout(updateFocusHint, 0));
+  const keyboardStage = document.getElementById('keyboard-stage');
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (keyboardStage?.contains(target)) {
+      if (target.closest('button, a, input, select, textarea')) return;
+      surface?.focus({ preventScroll: true });
+      updateFocusHint();
+      return;
+    }
+    clearPressedKeys();
+    if (isKeyboardFocused()) surface?.blur();
+    updateFocusHint();
+  }, { capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearPressedKeys();
   });
